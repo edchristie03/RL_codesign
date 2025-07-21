@@ -1026,7 +1026,7 @@ if __name__ == "__main__":
     # Option 4: Analyze surrogate results
     # Option 5: Test best model from a specific generation
 
-    OPTION = 1 # Change this to 1, 2, 3, 4, or 5 as needed
+    OPTION = 2 # Change this to 1, 2, 3, 4, or 5 as needed
 
     if OPTION == 1:
         # Run full surrogate co-design optimization

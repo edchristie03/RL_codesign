@@ -10,17 +10,17 @@ from datetime import datetime
 import cma
 from natsort import natsorted
 
-shape_name, vertex =  "Equi Triangle", [(-30, -30), (30, -30), (0, 30)] # "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)] #
+shape_name, vertex =  "Wide_rectangle", [(-150, -30), (150, -30), (150, 30), (-150, 30)] #"Equi Triangle", [(-30, -30), (30, -30), (0, 30)] # "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)] #
 
 # CMA-ES Parameters
-LAMBDA = 20  # Population size (offspring per generation)
-SIGMA0 = np.array([40, 40, 40, 40, 40])  # Initial standard deviation
+LAMBDA = 10  # Population size (offspring per generation)
+SIGMA0 = np.array([100, 40, 40, 40, 40])  # Initial standard deviation
 MAX_GENERATIONS = 10  # Maximum number of complete generations
 # MAX_EVALUATIONS will be calculated as LAMBDA * MAX_GENERATIONS
 
 # Design vector bounds
 BOUNDS = np.array([
-    [50, 400],  # base_width
+    [50, 450],  # base_width
     [30, 200],  # left_finger_1
     [30, 200],  # right_finger_1
     [30, 200],  # left_finger_2
@@ -289,7 +289,7 @@ def objective_function(design_vector, generation, id, experiment_id):
     print(f"Evaluating Gen{generation}_ID{id} with design: {np.round(design_vector).astype(int)}")
 
     # Train the model
-    if generation == 1:
+    if generation < 100:
         train_from_scratch(id, design_vector, generation, experiment_id)
     else:
         warm_start_train(id, design_vector, generation, experiment_id)
@@ -383,12 +383,23 @@ def cmaes_optimization(experiment_id):
         # Ask for new candidate solutions
         solutions = es.ask()
 
+        # Add the mean as the first solution
+        mean_solution = np.round(es.mean).astype(int)
+        mean_solution = clip_to_bounds(mean_solution, BOUNDS)
+
+        # Process the other solutions
         solutions = [np.round(arr).astype(int) for arr in solutions]
-        solutions = [clip_to_bounds(sol, BOUNDS) for sol in solutions]  # Clip to bounds
+        solutions = [clip_to_bounds(sol, BOUNDS) for sol in solutions]
+
+        # Replace the first solution with the mean
+        solutions[0] = mean_solution
 
         print(f"Generation {generation} solutions:")
-        for sol in solutions:
-            print(sol)
+        for i, sol in enumerate(solutions):
+            if i == 0:
+                print(f"{sol} (mean)")
+            else:
+                print(sol)
 
         # Evaluate ALL solutions in this generation
         fitness_values = []
@@ -664,7 +675,7 @@ if __name__ == "__main__":
     # Option 2: Load and test best model after optimization
     # Option 3: Just get best model info without running anything
 
-    OPTION = 2  # Change this to 1, 2, or 3 as needed
+    OPTION = 1  # Change this to 1, 2, or 3 as needed
 
     if OPTION == 1:
         # Run full CMA-ES optimization

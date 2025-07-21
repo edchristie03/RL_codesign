@@ -23,7 +23,7 @@ class Ball():
 class Poly():
     def __init__(self, space, vertices):
         self.body = pymunk.Body(body_type=pymunk.Body.DYNAMIC)
-        self.body.position = (400, 100)
+        self.body.position = (400, 300)
         self.shape = pymunk.Poly(self.body, vertices, radius=0)
         self.shape.density = 5
         self.shape.elasticity = 0.2
