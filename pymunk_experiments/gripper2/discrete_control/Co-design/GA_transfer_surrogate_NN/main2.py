@@ -6,12 +6,14 @@ from environment import Environment
 import random
 import numpy as np
 import pickle
+import json
 import os
 from datetime import datetime
 from natsort import natsorted
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics.pairwise import euclidean_distances
+import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -31,9 +33,13 @@ OFFSPRING_SIZE = 15  # Candidates generated per generation
 TOP_CANDIDATES = 5  # Top candidates to evaluate each generation
 NUM_GENERATIONS = 10  # Number of co-design generations
 UCB_KAPPA = 2.0  # UCB exploration parameter
-MUTATION_RATE = 0.3
+MUTATION_RATE = 0.5
 CROSSOVER_RATE = 0.7
+TOURNAMENT_SIZE = 3  # Tournament size for selection
+
 FINETUNE_THRESHOLD = 20000  # Uncertainty threshold for fine-tuning
+MAX_NEW_POLICIES_PER_GENERATION = 5  # Limit expensive retraining
+QUALITY_THRESHOLD = 80000
 
 # Neural Network Parameters
 NN_HIDDEN_SIZES = [128, 64, 32]  # Smaller network
@@ -51,7 +57,6 @@ BOUNDS = {
     'left_finger_2': (30, 200),
     'right_finger_2': (30, 200)
 }
-
 
 class SurrogateNN(nn.Module):
     """Neural network surrogate model with dropout for uncertainty estimation"""
@@ -374,7 +379,7 @@ class SurrogateCoDesign:
         for i, value in enumerate(individual):
             if random.random() < MUTATION_RATE:
                 # Add Gaussian noise
-                noise_scale = (bounds_list[i][1] - bounds_list[i][0]) * 0.1
+                noise_scale = (bounds_list[i][1] - bounds_list[i][0]) * 0.3
                 new_value = value + random.gauss(0, noise_scale)
                 # Clamp to bounds
                 new_value = max(bounds_list[i][0], min(bounds_list[i][1], new_value))
@@ -531,10 +536,17 @@ class SurrogateCoDesign:
 
         # Save nn_data
         os.makedirs(f"Data/{self.experiment_id}", exist_ok=True)
-        with open(f"Data/{self.experiment_id}/data.pkl", 'wb') as f:
+        with open(f"Data/{self.experiment_id}/nn_data.pkl", 'wb') as f:
             pickle.dump(self.nn_data, f)
 
-        print(f"Saved nn_data to Data/{self.experiment_id}/data.pkl")
+        # Save cluster data
+        with open(f"Data/{self.experiment_id}/cluster_data.pkl", 'wb') as f:
+            pickle.dump(self.clusters, f)
+
+        with open(f"Data/{self.experiment_id}/evaluated_designs_data.pkl", 'wb') as f:
+            pickle.dump(self.evaluated_designs, f)
+
+        print(f"Saved surrogate dataset")
 
     def step3_fit_joint_nn(self):
         """Train Neural Network ensemble on the surrogate dataset"""
@@ -611,15 +623,19 @@ class SurrogateCoDesign:
         # Get ALL evaluated designs with their fitness
         all_candidates = []
         for design, info in self.evaluated_designs.items():
-            all_candidates.append((design, info['fitness']))
+            all_candidates.append((design, info['fitness'], info['cluster']))
 
         # Sort ALL candidates by fitness (not just first 20!)
         all_candidates.sort(key=lambda x: x[1], reverse=True)
 
         # Take the actual top 10 designs
-        self.population = [design for design, _ in all_candidates[:POPULATION_SIZE]]
+        self.population = [(design, fitness, cluster) for design, fitness, cluster in all_candidates[:POPULATION_SIZE]]
 
-        print(f"Initialized population with {len(self.population)} designs")
+        print(f"Initialized population:")
+
+        for i, (design, fitness, cluster) in enumerate(self.population):
+            print(f"  {i + 1}. Design: {design}, Cluster Policy: {cluster}, Fitness: {fitness:.2f}")
+
         print(f"Population fitness range: {all_candidates[0][1]:.2f} to {all_candidates[POPULATION_SIZE - 1][1]:.2f}")
 
     def step5_propose_offspring(self):
@@ -627,15 +643,13 @@ class SurrogateCoDesign:
         print("=== Step 5: Propose Offspring ===")
 
         # Sort population by fitness
-        pop_with_fitness = [(design, self.evaluated_designs[design]['fitness'])
-                            for design in self.population if design in self.evaluated_designs]
-        pop_with_fitness.sort(key=lambda x: x[1], reverse=True)
+        self.population.sort(key=lambda x: x[1], reverse=True)
 
         # Select top performers for breeding
-        top_performers = [design for design, _ in pop_with_fitness[:POPULATION_SIZE // 2]]
+        top_performers = [design for design, _, _ in self.population[:TOURNAMENT_SIZE]]
 
-        offspring = []
-        for _ in range(OFFSPRING_SIZE):
+        offspring = set()
+        while len(offspring) < OFFSPRING_SIZE:
             if random.random() < CROSSOVER_RATE and len(top_performers) >= 2:
                 # Crossover
                 parent1, parent2 = random.sample(top_performers, 2)
@@ -645,9 +659,14 @@ class SurrogateCoDesign:
                 parent = random.choice(top_performers)
                 child = self.mutate(parent)
 
-            offspring.append(child)
+            offspring.add(child)
 
         print(f"Generated {len(offspring)} offspring")
+
+        offspring = list(offspring)
+        for i, design in enumerate(offspring):
+            print(f"  {i + 1}. Design: {design}")
+
         return offspring
 
     def step6_surrogate_scoring(self, candidates):
@@ -689,25 +708,35 @@ class SurrogateCoDesign:
         return scored_candidates
 
     def step7_select_and_evaluate(self, scored_candidates, generation):
-        """Select top candidates and evaluate them"""
+        """Select top candidates and evaluate them with smart retraining decisions"""
         print("=== Step 7: Select & Evaluate ===")
 
         # Take top m candidates
-        top_candidates = scored_candidates[:TOP_CANDIDATES]
         evaluated_candidates = []
+        new_policies_trained = 0
 
-        for candidate, ucb_score, mu, sigma, cluster_id in top_candidates:
-            # Decide whether to fine-tune based on uncertainty
-            fine_tune = sigma > FINETUNE_THRESHOLD
+        for i, (candidate, ucb_score, mu, sigma, cluster_id) in enumerate(scored_candidates):
+            # Multi-criteria decision for retraining
+            should_retrain, reason = self._should_retrain_policy(
+                candidate, ucb_score, mu, sigma, cluster_id, generation, new_policies_trained
+            )
 
-            if fine_tune:
+            trained_already = False
+            for _, cluster_info in self.clusters.items():
+                if cluster_info['centroid'] == candidate:
+                    trained_already = True
+                    break
+
+            if should_retrain and not trained_already:
                 new_cluster_id = max(self.clusters.keys()) + 1
-                print(
-                    f"High Uncertainty: Training new policy for candidate {candidate} with cluster ID {new_cluster_id}")
-                # retrain from scratch
-                new_policy = self.train_policy(candidate, new_cluster_id, generation)
-                # store it as its own "cluster":
+                print(f"🔄 Retraining: {reason}")
+                print(f"   Training new policy for {candidate} → Cluster {new_cluster_id}")
+                print(f"   Predicted fitness: {mu:.0f} ± {sigma:.0f}, UCB: {ucb_score:.0f}")
 
+                # Train new policy
+                new_policy = self.train_policy(candidate, new_cluster_id, generation)
+
+                # Store as new cluster
                 self.clusters[new_cluster_id] = {
                     'centroid': candidate,
                     'policy': new_policy,
@@ -717,14 +746,82 @@ class SurrogateCoDesign:
 
                 policy = new_policy
                 cluster_id = new_cluster_id
+                new_policies_trained += 1
             else:
+                print(f"🔄 Using transfer: Cluster {cluster_id} policy for {candidate}")
+                print(f"   Predicted fitness: {mu:.0f} ± {sigma:.0f}")
                 policy = self.clusters[cluster_id]['policy']
 
+            # Evaluate the design
             fitness, success_rate = self.evaluate_design(candidate, policy, cluster_id)
             evaluated_candidates.append((candidate, fitness, cluster_id, generation))
-            print(f"  Actual fitness: {fitness:.2f}, Success rate: {success_rate:.2f}")
 
+            # Report prediction accuracy
+            prediction_error = abs(fitness - mu)
+            print(f"   Actual fitness: {fitness:.2f}, Success rate: {success_rate:.2f}")
+            print(f"   Prediction error: {prediction_error:.0f} ({prediction_error / fitness * 100:.1f}%)")
+
+            # Update surrogate model performance tracking
+            self._track_surrogate_performance(mu, sigma, fitness, should_retrain, generation)
+
+        print(f"💰 Cost summary: Trained {new_policies_trained} new policies this generation")
         return evaluated_candidates
+
+    def _should_retrain_policy(self, candidate, ucb_score, mu, sigma, cluster_id, generation,
+                                       policies_trained_so_far):
+        # Hard constraints
+        if policies_trained_so_far >= MAX_NEW_POLICIES_PER_GENERATION:
+            return False, "Failed constraints"
+
+        # Criterion 5: Distance from cluster centroid (exploration)
+        centroid = self.clusters[cluster_id]['centroid']
+        distance = np.linalg.norm(np.array(candidate) - np.array(centroid))
+
+        # Logical OR conditions (any one triggers retraining)
+        conditions = [
+            mu < QUALITY_THRESHOLD,
+            sigma > FINETUNE_THRESHOLD,  # High uncertainty on good designs
+            distance > 50
+        ]
+
+        if any(conditions):
+            return True, f"Triggered: Mu too low={conditions[0]}, HighUnc={conditions[1]}, Distance={conditions[3]}"
+        else:
+            return False, "No conditions triggered"
+
+    def _track_surrogate_performance(self, predicted_mu, predicted_sigma, actual_fitness, was_retrained, generation):
+        """Track how well the surrogate model is performing by generation"""
+        if not hasattr(self, 'surrogate_stats'):
+            self.surrogate_stats = {}
+
+        self.surrogate_stats[generation] = {
+            'predictions': [],
+            'actual_values': [],
+            'errors': [],
+            'uncertainties': [],
+            'retraining_decisions': []
+        }
+
+        prediction_error = abs(actual_fitness - predicted_mu)
+
+        # Store data for this generation
+        gen_stats = self.surrogate_stats[generation]
+        gen_stats['predictions'].append(predicted_mu)
+        gen_stats['actual_values'].append(actual_fitness)
+        gen_stats['errors'].append(prediction_error)
+        gen_stats['uncertainties'].append(predicted_sigma)
+        gen_stats['retraining_decisions'].append(was_retrained)
+
+        # Print running stats every few evaluations within the generation
+        if len(gen_stats['errors']) % 10 == 0:
+            recent_errors = gen_stats['errors'][-10:]
+            recent_uncertainties = gen_stats['uncertainties'][-10:]
+            recent_retraining = gen_stats['retraining_decisions'][-10:]
+
+            print(f"📊 Surrogate model stats - Generation {generation} (last 10 predictions):")
+            print(f"   Mean absolute error: {np.mean(recent_errors):.0f}")
+            print(f"   Mean uncertainty: {np.mean(recent_uncertainties):.0f}")
+            print(f"   Retraining rate: {sum(recent_retraining)}/10")
 
     def step8_update_surrogate(self, evaluated_candidates):
         """Update NN with new evaluation data"""
@@ -750,47 +847,41 @@ class SurrogateCoDesign:
 
         # Add new candidates to population
         for candidate, fitness, cluster_id, generation in evaluated_candidates:
-            if candidate not in self.population:
-                self.population.append(candidate)
+            self.population.append((candidate, fitness, cluster_id))
 
-        # Sort all population members by fitness
-        pop_with_fitness = []
-        for design in self.population:
-            if design in self.evaluated_designs:
-                fitness = self.evaluated_designs[design]['fitness']
-                pop_with_fitness.append((design, fitness))
-
-        pop_with_fitness.sort(key=lambda x: x[1], reverse=True)
+        # Sort population by fitness
+        self.population.sort(key=lambda x: x[1], reverse=True)
 
         # Keep top N
-        self.population = [design for design, _ in pop_with_fitness[:POPULATION_SIZE]]
+        self.population = self.population[:POPULATION_SIZE]
 
-        print(f"Updated population (size {len(self.population)})")
-        print(f"Fitness range: {pop_with_fitness[0][1]:.2f} to {pop_with_fitness[POPULATION_SIZE - 1][1]:.2f}")
+        print(f"Updated population")
+
+        print("Top 10 designs in population:")
+        for i, (design, fitness, cluster) in enumerate(self.population):
+            print(f"  {i + 1}. Design: {design}, Fitness: {fitness:.2f}, Cluster Policy: {cluster}")
 
     def save_generation_data(self, generation):
         """Save generation data"""
         os.makedirs(f"Experiments/{self.experiment_id}/evolution_data", exist_ok=True)
 
-        # Get population fitness data
-        pop_fitness = {}
-        for design in self.population:
-            if design in self.evaluated_designs:
-                pop_fitness[design] = self.evaluated_designs[design]['fitness']
-
         # Find best
-        best_design = max(pop_fitness.keys(), key=lambda x: pop_fitness[x])
-        best_fitness = pop_fitness[best_design]
+        best_design = self.population[0][0]
+        best_fitness = self.population[0][1]
+        best_cluster = self.population[0][2]
+        best_cluster_generation = self.evaluated_designs[best_design].get('cluster_generation', 0)
 
         data = {
             'generation': generation,
             'population': self.population,
-            'population_fitness': pop_fitness,
             'best_individual': best_design,
             'best_fitness': best_fitness,
+            'best_cluster': best_cluster,  # Add this
+            'best_cluster_generation': best_cluster_generation,  # Add this
             'global_best_design': self.global_best_design,
             'global_best_fitness': self.global_best_fitness,
             'global_best_generation': self.global_best_generation,
+            'global_best_cluster': self.global_best_cluster,  # Also include global best cluster
             'nn_data_size': len(self.nn_data),
             'evaluated_designs_count': len(self.evaluated_designs),
             'timestamp': datetime.now().isoformat()
@@ -809,9 +900,10 @@ class SurrogateCoDesign:
             for i, model in enumerate(self.nn_model.models):
                 torch.save(model.state_dict(), f"{model_dir}/ensemble_model_{i}.pth")
 
-            # Save the scaler
-            with open(f"{model_dir}/scaler.pkl", 'wb') as f:
-                pickle.dump(self.nn_model.scaler, f)
+            with open(f"{model_dir}/scaler_X.pkl", 'wb') as f:
+                pickle.dump(self.nn_model.scaler_X, f)
+            with open(f"{model_dir}/scaler_y.pkl", 'wb') as f:
+                pickle.dump(self.nn_model.scaler_y, f)
 
             # Save model configuration
             config = {
@@ -845,8 +937,28 @@ class SurrogateCoDesign:
             model.eval()
 
         # Load the scaler
-        with open(f"{model_dir}/scaler.pkl", 'rb') as f:
-            self.nn_model.scaler = pickle.load(f)
+        with open(f"{model_dir}/scaler_X.pkl", 'rb') as f:
+            self.nn_model.scaler_X = pickle.load(f)
+        with open(f"{model_dir}/scaler_y.pkl", 'rb') as f:
+            self.nn_model.scaler_y = pickle.load(f)
+
+    def save_surrogate_stats(self):
+        """Save surrogate statistics to a JSON file"""
+
+        # Convert numpy arrays to lists for JSON serialization
+        stats_to_save = {}
+        for generation, gen_data in self.surrogate_stats.items():
+            stats_to_save[str(generation)] = {
+                key: [float(x) if isinstance(x, (np.integer, np.floating)) else x for x in values]
+                for key, values in gen_data.items()
+            }
+
+        filepath = f"Data/{self.experiment_id}/surrogate_predictions.json"
+
+        with open(filepath, 'w') as f:
+            json.dump(stats_to_save, f, indent=2)
+
+        print(f"💾 Surrogate stats saved to {filepath}")
 
     def run_codesign_loop(self):
         """Run the complete surrogate-based co-design algorithm"""
@@ -889,8 +1001,8 @@ class SurrogateCoDesign:
             self.save_generation_data(generation)
 
             # Print generation statistics
-            pop_fitness = [self.evaluated_designs[d]['fitness'] for d in self.population
-                           if d in self.evaluated_designs]
+            pop_fitness = [self.evaluated_designs[d]['fitness'] for d, _, _ in self.population]
+
             if pop_fitness:
                 print(f"Generation {generation} Statistics:")
                 print(f"  Best fitness: {max(pop_fitness):.2f}")
@@ -940,6 +1052,8 @@ class SurrogateCoDesign:
         with open(f"Experiments/{self.experiment_id}/evolution_data/final_results_surrogate_nn.pkl", 'wb') as f:
             pickle.dump(final_results, f)
 
+        self.save_surrogate_stats()
+
         return best_design, best_fitness, best_cluster
 
 def test_best_design_surrogate_nn(experiment_id):
@@ -953,7 +1067,7 @@ def test_best_design_surrogate_nn(experiment_id):
             # Get the generation for this cluster
             cluster_generation = results['clusters'][best_cluster]['generation']  # Note: might be string key
 
-            print(f"Testing best design: {best_design} from cluster {best_cluster} (generation {cluster_generation})")
+            print(f"Testing best design: {best_design} using policy from cluster {best_cluster} (generation {cluster_generation})")
 
             # Use the actual generation in paths
             model_path = f"Experiments/{experiment_id}/models/{shape_name}_Cluster{best_cluster}_Gen{cluster_generation}/best_model"
@@ -992,7 +1106,7 @@ def test_best_design_surrogate_nn(experiment_id):
         except FileNotFoundError:
             print("No NN surrogate results found. Run optimization first.")
 
-def analyze_surrogate_nn_results(experiment_id):
+def analyze_results(experiment_id):
         """Analyze NN surrogate optimization results"""
         try:
             with open(f"Experiments/{experiment_id}/evolution_data/final_results_surrogate_nn.pkl", 'rb') as f:
@@ -1023,21 +1137,23 @@ def analyze_surrogate_nn_results(experiment_id):
 
             if generation_files:
                 print(f"\nOptimization progression:")
-                print("Gen | Best Fitness | Avg Fitness | NN Size | Evaluations")
-                print("-" * 55)
+                print("Gen | Best Fitness | Avg Fitness | Best Cluster | NN Size | Evaluations | Best Design")
+                print("-" * 100)
 
                 for gen_file in generation_files:
                     with open(f"Experiments/{experiment_id}/evolution_data/{gen_file}", 'rb') as f:
                         gen_data = pickle.load(f)
 
+                    pop_fitness = [fitness for _, fitness, _ in gen_data['population']]
                     gen_num = gen_data['generation']
                     best_fit = gen_data['best_fitness']
-                    pop_fitness = list(gen_data['population_fitness'].values())
-                    avg_fitness = np.mean(pop_fitness) if pop_fitness else 0
+                    avg_fitness = np.mean(pop_fitness)
                     nn_size = gen_data.get('nn_data_size', 0)
                     eval_count = gen_data.get('evaluated_designs_count', 0)
+                    best_design = gen_data['best_individual']
+                    best_cluster = gen_data['best_cluster']
 
-                    print(f"{gen_num:3d} | {best_fit:11.2f} | {avg_fitness:11.2f} | {nn_size:7d} | {eval_count:11d}")
+                    print(f"{gen_num:3d} | {best_fit:11.2f} | {avg_fitness:11.2f} | {best_cluster:11.2f} | {nn_size:7d} | {eval_count:11d} | {best_design} ")
 
         except FileNotFoundError:
             print("No NN surrogate results found. Run optimization first.")
@@ -1068,66 +1184,219 @@ def get_best_surrogate_nn_model_info(experiment_id):
             return None
 
 def test_generation_best_surrogate_nn(experiment_id, generation):
-        """Test the best NN model from a specific generation"""
-        try:
-            with open(f"Experiments/{experiment_id}/evolution_data/generation_{generation}.pkl", 'rb') as f:
-                gen_data = pickle.load(f)
+    """Test the best NN model from a specific generation"""
+    try:
+        with open(f"Experiments/{experiment_id}/evolution_data/generation_{generation}.pkl", 'rb') as f:
+            gen_data = pickle.load(f)
 
-            best_design = gen_data['best_individual']
-            best_fitness = gen_data['best_fitness']
+        best_design = gen_data['best_individual']
+        best_fitness = gen_data['best_fitness']
+        best_cluster = gen_data['best_cluster']
+        best_cluster_generation = gen_data.get('best_cluster_generation', 0)
 
-            print(f"Testing best design from generation {generation}")
-            print(f"Design: {best_design}")
-            print(f"Fitness: {best_fitness:.2f}")
+        print(f"Testing best design from generation {generation}")
+        print(f"Design: {best_design}")
+        print(f"Fitness: {best_fitness:.2f}")
+        print(f"Using policy from cluster {best_cluster}, generation {best_cluster_generation}")
 
-            # Find which cluster this design belongs to
-            codesign = SurrogateCoDesign(experiment_id)
+        # Load and test with the correct cluster/generation policy
+        model_path = f"Experiments/{experiment_id}/models/{shape_name}_Cluster{best_cluster}_Gen{best_cluster_generation}/best_model"
+        stats_path = f"Experiments/{experiment_id}/normalise_stats/vecnormalize_stats_{shape_name}_Cluster{best_cluster}_Gen{best_cluster_generation}.pkl"
 
-            # Load cluster information from final results to get centroids
-            with open(f"Experiments/{experiment_id}/evolution_data/final_results_surrogate_nn.pkl", 'rb') as f:
-                results = pickle.load(f)
+        model = PPO.load(model_path)
 
-            # Reconstruct clusters for finding nearest
-            codesign.clusters = {}
-            for cluster_id, info in results['clusters'].items():
-                codesign.clusters[int(cluster_id)] = {'centroid': info['centroid']}
+        test_env = DummyVecEnv(
+            [lambda: Environment(vertex, training=False, render_mode="human", design_vector=best_design)])
 
-            nearest_cluster = codesign.find_nearest_cluster(best_design)
+        if os.path.exists(stats_path):
+            test_env = VecNormalize.load(stats_path, test_env)
+        else:
+            test_env = VecNormalize(test_env, norm_obs=True, norm_reward=False, training=False)
 
-            # Load and test with the cluster's policy
-            model_path = f"Experiments/{experiment_id}/models/{shape_name}_Cluster{nearest_cluster}_Gen0/best_model"
-            model = PPO.load(model_path)
+        test_env.training = False
 
-            test_env = DummyVecEnv(
-                [lambda: Environment(vertex, training=False, render_mode="human", design_vector=best_design)])
-            stats_path = f"Experiments/{experiment_id}/normalise_stats/vecnormalize_stats_{shape_name}_Cluster{nearest_cluster}_Gen0.pkl"
+        # Run test episodes
+        for ep in range(3):
+            obs = test_env.reset()
+            done = False
+            total_reward = 0.0
+            print(f"Starting test episode {ep + 1}")
 
-            if os.path.exists(stats_path):
-                test_env = VecNormalize.load(stats_path, test_env)
-            else:
-                test_env = VecNormalize(test_env, norm_obs=True, norm_reward=False, training=False)
+            while not done:
+                action, _ = model.predict(obs, deterministic=True)
+                obs, reward, done, info = test_env.step(action)
+                total_reward += reward
+                test_env.render()
 
-            test_env.training = False
+            print(f"Episode {ep + 1} finished with total reward {total_reward}")
 
-            # Run test episodes
-            for ep in range(3):
-                obs = test_env.reset()
-                done = False
-                total_reward = 0.0
-                print(f"Starting test episode {ep + 1}")
+        test_env.close()
 
-                while not done:
-                    action, _ = model.predict(obs, deterministic=True)
-                    obs, reward, done, info = test_env.step(action)
-                    total_reward += reward
-                    test_env.render()
+    except FileNotFoundError:
+        print(f"Generation {generation} data not found.")
 
-                print(f"Episode {ep + 1} finished with total reward {total_reward}")
+def load_and_analyze_surrogate_stats(filepath, experiment_id):
+    """Load surrogate statistics and print summary with plots"""
 
-            test_env.close()
+    with open(filepath, 'r') as f:
+        stats = json.load(f)
 
-        except FileNotFoundError:
-            print(f"Generation {generation} data not found.")
+    # Convert string keys back to integers and organize data
+    generations = sorted([int(gen) for gen in stats.keys()])
+
+    print("🔍 SURROGATE MODEL PERFORMANCE SUMMARY")
+    print("=" * 50)
+
+    # Calculate and print overall statistics
+    all_errors = []
+    all_uncertainties = []
+    all_retraining_decisions = []
+    generation_summaries = []
+
+    for gen in generations:
+        gen_str = str(gen)
+        gen_data = stats[gen_str]
+
+        errors = gen_data['errors']
+        uncertainties = gen_data['uncertainties']
+        retraining_decisions = gen_data['retraining_decisions']
+
+        all_errors.extend(errors)
+        all_uncertainties.extend(uncertainties)
+        all_retraining_decisions.extend(retraining_decisions)
+
+        # Per-generation summary
+        gen_summary = {
+            'generation': gen,
+            'num_evaluations': len(errors),
+            'mean_error': np.mean(errors),
+            'std_error': np.std(errors),
+            'mean_uncertainty': np.mean(uncertainties),
+            'retraining_rate': np.mean(retraining_decisions)
+        }
+        generation_summaries.append(gen_summary)
+
+        print(f"\nGeneration {gen}:")
+        print(f"  Evaluations: {gen_summary['num_evaluations']}")
+        print(f"  Mean error: {gen_summary['mean_error']:.2f} ± {gen_summary['std_error']:.2f}")
+        print(f"  Mean uncertainty: {gen_summary['mean_uncertainty']:.2f}")
+        print(f"  Retraining rate: {gen_summary['retraining_rate']:.1%}")
+
+    # Overall summary
+    print(f"\n📈 OVERALL STATISTICS:")
+    print(f"Total generations: {len(generations)}")
+    print(f"Total evaluations: {len(all_errors)}")
+    print(f"Overall mean error: {np.mean(all_errors):.2f}")
+    print(f"Overall mean uncertainty: {np.mean(all_uncertainties):.2f}")
+    print(f"Overall retraining rate: {np.mean(all_retraining_decisions):.1%}")
+
+    # Filter data for non-retrained predictions only
+    no_retrain_errors = []
+    no_retrain_uncertainties = []
+    no_retrain_gen_summaries = []
+
+    for gen in generations:
+        gen_str = str(gen)
+        gen_data = stats[gen_str]
+
+        # Filter for predictions where retraining decision was False
+        errors = gen_data['errors']
+        uncertainties = gen_data['uncertainties']
+        retraining_decisions = gen_data['retraining_decisions']
+
+        no_retrain_indices = [i for i, retrain in enumerate(retraining_decisions) if not retrain]
+
+        if no_retrain_indices:  # Only process if there are non-retrained predictions
+            gen_no_retrain_errors = [errors[i] for i in no_retrain_indices]
+            gen_no_retrain_uncertainties = [uncertainties[i] for i in no_retrain_indices]
+
+            no_retrain_errors.extend(gen_no_retrain_errors)
+            no_retrain_uncertainties.extend(gen_no_retrain_uncertainties)
+
+            # Calculate stats for this generation (non-retrained only)
+            gen_summary = {
+                'generation': gen,
+                'num_evaluations': len(gen_no_retrain_errors),
+                'mean_error': np.mean(gen_no_retrain_errors),
+                'std_error': np.std(gen_no_retrain_errors),
+                'mean_uncertainty': np.mean(gen_no_retrain_uncertainties)
+            }
+            no_retrain_gen_summaries.append(gen_summary)
+
+    print(f"\n📊 NON-RETRAINED PREDICTIONS ONLY:")
+    print(f"Total non-retrained evaluations: {len(no_retrain_errors)}")
+    if no_retrain_errors:
+        print(f"Mean error (no retrain): {np.mean(no_retrain_errors):.2f}")
+        print(f"Mean uncertainty (no retrain): {np.mean(no_retrain_uncertainties):.2f}")
+
+    # Create plots
+    fig, axes = plt.subplots(2, 2, figsize=(15, 10))
+    fig.suptitle('Surrogate Model Performance Over Generations (Non-Retrained Predictions Only)', fontsize=16)
+
+    # Plot 1: Mean error per generation (non-retrained only)
+    if no_retrain_gen_summaries:
+        gen_nums = [s['generation'] for s in no_retrain_gen_summaries]
+        mean_errors = [s['mean_error'] for s in no_retrain_gen_summaries]
+        error_stds = [s['std_error'] for s in no_retrain_gen_summaries]
+
+        axes[0, 0].errorbar(gen_nums, mean_errors, yerr=error_stds,
+                            marker='o', capsize=5, capthick=2)
+        axes[0, 0].set_title('Mean Prediction Error by Generation (No Retrain)')
+        axes[0, 0].set_xlabel('Generation')
+        axes[0, 0].set_ylabel('Mean Absolute Error')
+        axes[0, 0].grid(True, alpha=0.3)
+    else:
+        axes[0, 0].text(0.5, 0.5, 'No non-retrained predictions',
+                        ha='center', va='center', transform=axes[0, 0].transAxes)
+        axes[0, 0].set_title('Mean Prediction Error by Generation (No Retrain)')
+
+    # Plot 2: Mean uncertainty per generation (non-retrained only)
+    if no_retrain_gen_summaries:
+        mean_uncertainties = [s['mean_uncertainty'] for s in no_retrain_gen_summaries]
+        axes[0, 1].plot(gen_nums, mean_uncertainties, marker='s', color='orange')
+        axes[0, 1].set_title('Mean Uncertainty by Generation (No Retrain)')
+        axes[0, 1].set_xlabel('Generation')
+        axes[0, 1].set_ylabel('Mean Uncertainty')
+        axes[0, 1].grid(True, alpha=0.3)
+    else:
+        axes[0, 1].text(0.5, 0.5, 'No non-retrained predictions',
+                        ha='center', va='center', transform=axes[0, 1].transAxes)
+        axes[0, 1].set_title('Mean Uncertainty by Generation (No Retrain)')
+
+    # Plot 3: Retraining rate per generation (for reference)
+    retraining_rates = [s['retraining_rate'] for s in generation_summaries]
+    gen_nums_all = [s['generation'] for s in generation_summaries]
+    axes[1, 0].bar(gen_nums_all, retraining_rates, alpha=0.7, color='green')
+    axes[1, 0].set_title('Retraining Rate by Generation (Reference)')
+    axes[1, 0].set_xlabel('Generation')
+    axes[1, 0].set_ylabel('Retraining Rate')
+    axes[1, 0].set_ylim(0, 1)
+    axes[1, 0].grid(True, alpha=0.3)
+
+    # Plot 4: Error vs Uncertainty scatter (non-retrained only)
+    if no_retrain_errors:
+        axes[1, 1].scatter(no_retrain_uncertainties, no_retrain_errors, alpha=0.5, s=20)
+        axes[1, 1].set_title('Prediction Error vs Uncertainty (No Retrain)')
+        axes[1, 1].set_xlabel('Uncertainty')
+        axes[1, 1].set_ylabel('Absolute Error')
+        axes[1, 1].grid(True, alpha=0.3)
+
+        # Add correlation coefficient
+        correlation = np.corrcoef(no_retrain_uncertainties, no_retrain_errors)[0, 1]
+        axes[1, 1].text(0.05, 0.95, f'Correlation: {correlation:.3f}',
+                        transform=axes[1, 1].transAxes, bbox=dict(boxstyle="round", facecolor='wheat'))
+    else:
+        axes[1, 1].text(0.5, 0.5, 'No non-retrained predictions',
+                        ha='center', va='center', transform=axes[1, 1].transAxes)
+        axes[1, 1].set_title('Prediction Error vs Uncertainty (No Retrain)')
+
+    plt.tight_layout()
+
+    plt.savefig(f"Data/{experiment_id}/surrogate_predictions_chart")
+
+    plt.show()
+
+    return stats, generation_summaries
 
 def get_next_experiment_id():
         """Get the next experiment ID based on existing directories"""
@@ -1146,7 +1415,7 @@ if __name__ == "__main__":
         # Option 4: Analyze NN surrogate results
         # Option 5: Test best NN model from a specific generation
 
-        OPTION = 6 # Change this to 1, 2, 3, 4, or 5 as needed
+        OPTION = 1 # Change this to 1, 2, 3, 4, or 5 as needed
 
         if OPTION == 1:
             # Run full NN surrogate co-design optimization
@@ -1161,7 +1430,7 @@ if __name__ == "__main__":
             print(f"Best fitness: {best_fitness:.2f}")
             print(f"Best cluster: {best_cluster}")
 
-            analyze_surrogate_nn_results(experiment_id)
+            analyze_results(experiment_id)
 
         elif OPTION == 2:
             # Load and test best NN model from most recent experiment
@@ -1189,17 +1458,9 @@ if __name__ == "__main__":
                     print(f"Model path: {info['model_path']}")
                     print(f"Stats path: {info['stats_path']}")
 
-                analyze_surrogate_nn_results(experiment_id)
+                analyze_results(experiment_id)
 
         elif OPTION == 4:
-            # Analyze NN surrogate results
-            experiment_id = get_next_experiment_id() - 1
-            if experiment_id < 1:
-                print("No experiments found. Run optimization first (OPTION = 1).")
-            else:
-                analyze_surrogate_nn_results(experiment_id)
-
-        elif OPTION == 5:
             # Test best NN model from each generation
             experiment_id = get_next_experiment_id() - 1
             if experiment_id < 1:
@@ -1222,16 +1483,29 @@ if __name__ == "__main__":
                         if response.lower() == 'q':
                             break
 
-        elif OPTION == 6:
+        elif OPTION == 5:
 
             experiment_id = get_next_experiment_id() - 1
             codesign = SurrogateCoDesign(experiment_id)
 
-            with open(f"Data/{experiment_id}/data.pkl", 'rb') as f:
-                nn_data = pickle.load(f)
+            with open(f"Data/{experiment_id}/nn_data.pkl", 'rb') as f:
+                codesign.nn_data = pickle.load(f)
 
-            codesign.nn_data = nn_data
+            with open(f"Data/{experiment_id}/cluster_data.pkl", 'rb') as f:
+                codesign.clusters = pickle.load(f)
+
+            with open(f"Data/{experiment_id}/evaluated_designs_data.pkl", 'rb') as f:
+                codesign.evaluated_designs = pickle.load(f)
 
             codesign.step3_fit_joint_nn()
+        
+        elif OPTION == 6:
+
+            experiment_id = get_next_experiment_id() - 1
+
+            filepath = f"Data/{experiment_id}/surrogate_predictions.json"
+
+            load_and_analyze_surrogate_stats(filepath, experiment_id)
+
 
 
