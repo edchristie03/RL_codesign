@@ -118,7 +118,7 @@ class NeuralNetworkEnsemble:
         y_val_tensor = torch.FloatTensor(y_val_scaled).to(self.device)
 
         dataset = TensorDataset(X_train_tensor, y_train_tensor)
-        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, drop_last=True)
 
         for i, model in enumerate(self.models):
             print(f"Training ensemble model {i + 1}/{self.ensemble_size}")
