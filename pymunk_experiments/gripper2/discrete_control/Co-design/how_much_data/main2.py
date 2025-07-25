@@ -271,7 +271,7 @@ class SampleSizeStudy:
 
         set_all_seeds(training_seed)
 
-        N_ENVS = 6  # Slightly fewer envs for faster training
+        N_ENVS = 8  # Slightly fewer envs for faster training
         policy_kwargs = {'net_arch': [256, 256], "log_std_init": 2}
 
         def make_env(vertex, rank, design_vector, render=False):
@@ -342,7 +342,7 @@ class SampleSizeStudy:
             seed=training_seed,  # Seed the PPO model
         )
 
-        model.learn(total_timesteps=80000, callback=[callback])  # Slightly shorter training
+        model.learn(total_timesteps=3000000, callback=[callback])  # Slightly shorter training
 
         train_env.close()
         eval_env.close()
