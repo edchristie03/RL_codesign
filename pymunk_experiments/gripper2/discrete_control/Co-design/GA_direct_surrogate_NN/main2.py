@@ -24,8 +24,8 @@ shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 # Simplified Co-Design Parameters
 INITIAL_SAMPLES = 10  # Much smaller - only train policies for promising designs
 POPULATION_SIZE = 10
-OFFSPRING_SIZE = 50  # Generate many candidates but only train the best
-TOP_CANDIDATES = 10  # How many to consider for training each generation
+OFFSPRING_SIZE = 5  # 50 Generate many candidates but only train the best
+TOP_CANDIDATES = 5  # How many to consider for training each generation
 NUM_GENERATIONS = 10
 UCB_KAPPA = 2.0
 MUTATION_RATE = 0.3
@@ -33,8 +33,8 @@ CROSSOVER_RATE = 0.8
 TOURNAMENT_SIZE = 3
 
 # Surrogate filtering thresholds
-MIN_PREDICTED_FITNESS = 100000  # Don't train policies below this predicted fitness
-MAX_POLICIES_PER_GENERATION = 5  # Limit expensive training
+MIN_PREDICTED_FITNESS = -10000000  # Don't train policies below this predicted fitness
+MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training
 
 # Neural Network Parameters
 NN_HIDDEN_SIZES = [256, 128, 64]
@@ -502,6 +502,7 @@ class SimplifiedCoDesign:
         """Track how well the surrogate predicted fitness for trained designs"""
         if generation not in self.surrogate_stats:
             self.surrogate_stats[generation] = {
+                'designs': [],
                 'predictions': [],
                 'actual_values': [],
                 'errors': [],
@@ -514,6 +515,7 @@ class SimplifiedCoDesign:
         for (design, predicted, uncertainty, ucb), actual_fitness in zip(predictions_data, actual_results):
             error = abs(actual_fitness - predicted)
 
+            gen_stats['designs'].append(design)
             gen_stats['predictions'].append(predicted)
             gen_stats['actual_values'].append(actual_fitness)
             gen_stats['errors'].append(error)
@@ -743,9 +745,9 @@ def analyze_results(experiment_id):
 
         # Print all trained designs
         print(f"\nAll Trained Designs:")
-        trained_designs = [(design, info['fitness'], info['generation'])
-                           for design, info in results['trained_designs'].items()]
-        trained_designs.sort(key=lambda x: x[1], reverse=True)
+        trained_designs = [(design, info['fitness'], info['generation']) for design, info in
+                           results['trained_designs'].items()]
+        trained_designs.sort(key=lambda x: x[1], reverse=False)
 
         for i, (design, fitness, gen) in enumerate(trained_designs):
             print(f"  {i + 1}. {design} | Fitness: {fitness:.2f} | Gen: {gen}")
@@ -757,24 +759,87 @@ def analyze_results(experiment_id):
 
         if generation_files:
             print(f"\nOptimization Progression:")
-            print("Gen | Best Fitness | Designs Trained | Population Size")
-            print("-" * 50)
+            print("Gen | Best Fitness | Avg Fitness | Std Fitness | Designs Trained | Population Size")
+            print("-" * 75)
+
+            # Data for plotting
+            generations = []
+            avg_fitnesses = []
+            std_fitnesses = []
+            best_fitnesses = []
+            designs_trained_cum = []
 
             for gen_file in generation_files:
                 with open(f"Experiments/{experiment_id}/evolution_data/{gen_file}", 'rb') as f:
                     gen_data = pickle.load(f)
 
                 gen_num = gen_data['generation']
+                generations.append(gen_num)
+
                 if gen_data['population']:
-                    best_fitness = max(fitness for _, fitness in gen_data['population'])
+                    fitnesses = [fitness for _, fitness in gen_data['population']]
+                    best_fitness = max(fitnesses)
+                    avg_fitness = np.mean(fitnesses)
+                    std_fitness = np.std(fitnesses) if len(fitnesses) > 1 else 0
                     pop_size = len(gen_data['population'])
                 else:
                     best_fitness = 0
+                    avg_fitness = 0
+                    std_fitness = 0
                     pop_size = 0
 
                 designs_trained = gen_data['total_designs_trained']
 
-                print(f"{gen_num:3d} | {best_fitness:11.2f} | {designs_trained:15d} | {pop_size:15d}")
+                # Store for plotting
+                avg_fitnesses.append(avg_fitness)
+                std_fitnesses.append(std_fitness)
+                best_fitnesses.append(best_fitness)
+                designs_trained_cum.append(designs_trained)
+
+
+                print(
+                    f"{gen_num:3d} | {best_fitness:11.2f} | {avg_fitness:11.2f} | {std_fitness:11.2f} | {designs_trained:15d} | {pop_size:15d}")
+
+            # Create the plot
+            if generations:
+                fig, ax1 = plt.subplots(figsize=(12, 8))
+
+                # First y-axis (left) - Fitness
+                ax1.errorbar(generations, avg_fitnesses, yerr=std_fitnesses,
+                             label='Average Fitness ± Std Dev', marker='o', capsize=5, color='blue')
+
+                ax1.plot(generations, best_fitnesses, 'r-', marker='s',
+                         label='Best Fitness', linewidth=2)
+
+                ax1.set_xlabel('Generation', fontsize=14)
+                ax1.set_ylabel('Fitness', fontsize=14, color='black')
+                ax1.tick_params(axis='y', labelcolor='black', labelsize=11)
+                ax1.tick_params(axis='x', labelsize=11)
+                ax1.grid(True, alpha=0.3)
+
+                # Second y-axis (right) - Cumulative Designs Trained
+                ax2 = ax1.twinx()
+                ax2.plot(generations, designs_trained_cum, 'g--', marker='^',
+                         label='Cumulative Designs Trained', linewidth=2, color='green')
+
+                ax2.set_ylabel('Cumulative Designs Trained', fontsize=14, color='green')
+                ax2.tick_params(axis='y', labelcolor='green', labelsize=11)
+                ax2.set_ylim(0, 100)  # Set scale to 0-100
+
+                # Combine legends from both axes
+                lines1, labels1 = ax1.get_legend_handles_labels()
+                lines2, labels2 = ax2.get_legend_handles_labels()
+                ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=12, loc='upper left')
+
+                plt.title(f'Fitness Evolution - Experiment {experiment_id}', fontsize=16)
+                plt.tight_layout()
+
+                # Save plot
+                plot_path = f"Experiments/{experiment_id}/fitness_evolution.png"
+                plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+                print(f"\nFitness evolution plot saved to: {plot_path}")
+
+                plt.show()
 
     except FileNotFoundError:
         print("No results found. Run optimization first.")
@@ -821,6 +886,7 @@ def analyze_surrogate_predictions(experiment_id):
             gen_str = str(gen)
             gen_data = stats[gen_str]
 
+            designs = gen_data.get('designs', [])
             predictions = gen_data['predictions']
             actual_values = gen_data['actual_values']
             errors = gen_data['errors']
@@ -848,12 +914,17 @@ def analyze_surrogate_predictions(experiment_id):
             print(f"  Mean Relative Error: {mean_relative_error:.1f}%")
             print(f"  Mean Uncertainty: {mean_uncertainty:.1f}")
 
-            # Individual predictions
-            for i, (pred, actual, error, unc, ucb) in enumerate(
-                    zip(predictions, actual_values, errors, uncertainties, ucb_scores)):
+            if not designs:
+                designs = [f"{i + 1}" for i in range(len(predictions))]
+
+            # Individual predictions - now including designs in the zip
+            for i, (design, pred, actual, error, unc, ucb) in enumerate(
+                    zip(designs, predictions, actual_values, errors, uncertainties, ucb_scores)):
+
                 rel_error = abs(pred - actual) / max(actual, 1) * 100
+
                 print(
-                    f"    {i + 1}. Pred: {pred:.1f}±{unc:.1f} | Actual: {actual:.1f} | Error: {error:.1f} ({rel_error:.1f}%) | UCB: {ucb:.1f}")
+                    f"   Design: {design} | Pred: {pred:.1f}±{unc:.1f} | Actual: {actual:.1f} | Error: {error:.1f} ({rel_error:.1f}%) | UCB: {ucb:.1f}")
 
             # Collect for overall stats
             all_errors.extend(errors)
