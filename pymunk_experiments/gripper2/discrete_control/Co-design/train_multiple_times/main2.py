@@ -304,7 +304,7 @@ def main(experiment_id, seed=42):
     designs = cluster()
 
     shape_vertices = {
-        "Circle": [],
+        #"Circle": [],
         "Square": [(-30, -30), (30, -30), (30, 30), (-30, 30)],
         "RA_triangle": [(-30, -30), (30, -30), (30, 30)],
         "Equi_Triangle": [(-30, -30), (30, -30), (0, 30)]
@@ -374,7 +374,7 @@ def main(experiment_id, seed=42):
 
 if __name__ == "__main__":
     # Get experiment ID
-    experiment_id = get_next_experiment_id()
+    experiment_id = 1 #get_next_experiment_id()
     print(f"Starting experiment {experiment_id}")
 
     # Set master seed for reproducibility
