@@ -22,7 +22,7 @@ warnings.filterwarnings('ignore')
 shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 
 # Simplified Co-Design Parameters
-INITIAL_SAMPLES = 10  # Much smaller - only train policies for promising designs
+INITIAL_SAMPLES = 10
 POPULATION_SIZE = 10
 OFFSPRING_SIZE = 5  # 50 Generate many candidates but only train the best
 TOP_CANDIDATES = 5  # How many to consider for training each generation
@@ -723,7 +723,7 @@ def test_best_design(experiment_id):
                 total_reward += reward
                 test_env.render()
 
-            print(f"Episode {ep + 1} finished with reward {total_reward:.2f}")
+            print(f"Episode {ep + 1} finished with reward {total_reward}")
 
         test_env.close()
 
@@ -1028,7 +1028,7 @@ def analyze_surrogate_predictions(experiment_id):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 3  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()
@@ -1050,7 +1050,7 @@ if __name__ == "__main__":
             test_best_design(experiment_id)
 
     elif OPTION == 3:
-        experiment_id = get_next_experiment_id() - 1
+        experiment_id = get_next_experiment_id() - 2
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
