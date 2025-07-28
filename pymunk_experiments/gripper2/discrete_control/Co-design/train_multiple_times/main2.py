@@ -311,9 +311,9 @@ def main(experiment_id, seed=42):
     designs = cluster()
 
     shape_vertices = {
-        #"Circle": [],
-        "Square": [(-30, -30), (30, -30), (30, 30), (-30, 30)],
-        "RA_triangle": [(-30, -30), (30, -30), (30, 30)],
+        # "Circle": [],
+        # "Square": [(-30, -30), (30, -30), (30, 30), (-30, 30)],
+        # "RA_triangle": [(-30, -30), (30, -30), (30, 30)],
         "Equi_Triangle": [(-30, -30), (30, -30), (0, 30)]
     }
 
@@ -380,6 +380,8 @@ def main(experiment_id, seed=42):
 
 
 if __name__ == "__main__":
+
+
     # Get experiment ID
     experiment_id = 1 #get_next_experiment_id()
     print(f"Starting experiment {experiment_id}")
@@ -387,3 +389,14 @@ if __name__ == "__main__":
     # Set master seed for reproducibility
     MASTER_SEED = 42  # Change this value to get different but reproducible results
     main(experiment_id, MASTER_SEED)
+
+    # # Get experiment ID from file
+    # experiment_id = 1
+    # results_dir = f"Experiments/{experiment_id}/results"
+    #
+    # with open(f"{results_dir}/experiment_results_circle.json", 'r') as f:
+    #     results = json.load(f)
+    #
+    #
+    #
+    # plot_results(results, experiment_id)

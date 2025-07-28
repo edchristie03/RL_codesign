@@ -1463,7 +1463,7 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 3  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 2  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()
@@ -1477,7 +1477,7 @@ if __name__ == "__main__":
         print(f"Best fitness: {best_fitness:.2f}")
 
     elif OPTION == 2:
-        experiment_id = get_next_experiment_id() - 1
+        experiment_id = get_next_experiment_id() - 2
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
