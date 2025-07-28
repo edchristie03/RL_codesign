@@ -738,7 +738,7 @@ if __name__ == "__main__":
     OPTION = 1  # 1: Run new study, 2: Analyze existing study
 
     if OPTION == 1:
-        study_id = get_next_study_id()
+        study_id = 1 #get_next_study_id()
         print(f"Starting sample size study {study_id}")
         print(f"Will generate {TOTAL_DATASET_SIZE} designs and test sample sizes: {SAMPLE_SIZES}")
 
