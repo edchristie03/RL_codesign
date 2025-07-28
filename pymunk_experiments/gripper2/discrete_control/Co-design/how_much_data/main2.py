@@ -395,24 +395,41 @@ class SampleSizeStudy:
             print("Loading existing dataset...")
             with open(dataset_path, 'rb') as f:
                 self.dataset = pickle.load(f)
-            print(f"Loaded {len(self.dataset)} design-fitness pairs")
+            print(f"Loaded {len(self.dataset)} existing design-fitness pairs")
+        else:
+            print("No existing dataset found. Starting fresh.")
+            self.dataset = []
+
+        # Check if dataset is already complete
+        if len(self.dataset) >= TOTAL_DATASET_SIZE:
+            print(f"Dataset already complete with {len(self.dataset)} designs!")
             return
 
-        # Generate random designs
+        # Extract existing designs to avoid duplicates
+        existing_designs = [design for design, fitness in self.dataset]
+        print(f"Found {len(existing_designs)} existing designs")
+
+        # Generate remaining designs
+        remaining_needed = TOTAL_DATASET_SIZE - len(self.dataset)
+        print(f"Need to generate {remaining_needed} more designs")
+
         designs = []
-        count = 0
-        while len(designs) < TOTAL_DATASET_SIZE:
+        count = len(existing_designs)  # Continue counting from where we left off
+
+        while len(designs) < remaining_needed:
             design = self.create_random_design(count)
             count += 1
-            if design not in designs:  # Avoid duplicates
+            if design not in existing_designs and design not in designs:  # Avoid duplicates with both existing and new
                 designs.append(design)
 
-        # Evaluate each design
+        # Evaluate each new design
         start_time = time.time()
         for i, design in enumerate(designs):
-            print(f"Progress: {i+1}/{len(designs)} ({(i+1)/len(designs)*100:.1f}%)")
+            current_total = len(self.dataset) + i + 1
+            print(
+                f"Progress: {current_total}/{TOTAL_DATASET_SIZE} ({current_total / TOTAL_DATASET_SIZE * 100:.1f}%) - Evaluating new design {i + 1}/{len(designs)}")
 
-            fitness = self.train_and_evaluate_design(design, i)
+            fitness = self.train_and_evaluate_design(design, len(self.dataset) + i)
             self.dataset.append((design, fitness))
 
             # Save progress periodically
@@ -420,15 +437,15 @@ class SampleSizeStudy:
                 with open(dataset_path, 'wb') as f:
                     pickle.dump(self.dataset, f)
                 elapsed = time.time() - start_time
-                print(f"    💾 Saved progress. Elapsed time: {elapsed/3600:.1f} hours")
+                print(f"    💾 Saved progress. Elapsed time: {elapsed / 3600:.1f} hours")
 
         # Final save
         with open(dataset_path, 'wb') as f:
             pickle.dump(self.dataset, f)
 
         elapsed = time.time() - start_time
-        print(f"Dataset generation complete! Total time: {elapsed/3600:.1f} hours")
-        print(f"Generated {len(self.dataset)} design-fitness pairs")
+        print(f"Dataset generation complete! Total time: {elapsed / 3600:.1f} hours")
+        print(f"Final dataset contains {len(self.dataset)} design-fitness pairs")
 
     def evaluate_sample_size(self, sample_size, seed):
         """Evaluate surrogate performance for a specific sample size and random seed"""
