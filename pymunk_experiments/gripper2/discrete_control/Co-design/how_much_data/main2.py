@@ -433,7 +433,7 @@ class SampleSizeStudy:
             self.dataset.append((design, fitness))
 
             # Save progress periodically
-            if (i + 1) % 50 == 0:
+            if (i + 1) % 10 == 0:
                 with open(dataset_path, 'wb') as f:
                     pickle.dump(self.dataset, f)
                 elapsed = time.time() - start_time
