@@ -1,5 +1,5 @@
 {
-  "Square": {
+  "Equi_Triangle": {
     "design_0": {
       "design_vector": [
         243,
@@ -11,53 +11,53 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 163764.953125,
+          "fitness": 78083.015625,
           "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 145921.28125,
-          "success_rate": 1.0
+          "fitness": 69282.2578125,
+          "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 207952.40625,
-          "success_rate": 1.0
+          "fitness": 70639.8984375,
+          "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 103529.0625,
+          "fitness": 74418.5,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 100088.4375,
+          "fitness": 76146.4375,
           "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 161817.96875,
+          "fitness": 75549.015625,
           "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 242989.84375,
-          "success_rate": 1.0
+          "fitness": 85650.3515625,
+          "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 239129.46875,
-          "success_rate": 1.0
+          "fitness": 77100.171875,
+          "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 156327.9375,
+          "fitness": 77677.640625,
           "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 190944.703125,
-          "success_rate": 0.9
+          "fitness": 69385.484375,
+          "success_rate": 0.0
         }
       ]
     },
@@ -72,52 +72,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 164144.375,
-          "success_rate": 1.0
+          "fitness": 79246.8046875,
+          "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 81666.890625,
+          "fitness": 77570.3125,
           "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 85290.703125,
-          "success_rate": 0.5
+          "fitness": 79845.9140625,
+          "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 244585.84375,
-          "success_rate": 0.9
+          "fitness": 49305.1796875,
+          "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 173940.15625,
-          "success_rate": 0.9
+          "fitness": 149300.640625,
+          "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 93185.765625,
-          "success_rate": 0.1
+          "fitness": 78491.0859375,
+          "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 126744.546875,
+          "fitness": 49321.3671875,
           "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 91412.1328125,
+          "fitness": 78263.9609375,
           "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 111749.4375,
-          "success_rate": 0.4
+          "fitness": 79818.4296875,
+          "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 94718.921875,
+          "fitness": 78622.828125,
           "success_rate": 0.0
         }
       ]
@@ -133,52 +133,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 79828.171875,
+          "fitness": 81079.15625,
           "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 59520.8203125,
+          "fitness": 81782.1796875,
           "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 134457.75,
+          "fitness": 81980.765625,
           "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 129930.5390625,
+          "fitness": 81355.6484375,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 129263.359375,
+          "fitness": 81447.890625,
           "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 110828.265625,
-          "success_rate": 0.0
+          "fitness": 115765.6875,
+          "success_rate": 1.0
         },
         {
           "run": 6,
-          "fitness": 178250.203125,
-          "success_rate": 0.9
+          "fitness": 81654.9375,
+          "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 81265.234375,
+          "fitness": 76171.1171875,
           "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 86680.4375,
+          "fitness": 81912.859375,
           "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 109409.0859375,
+          "fitness": 81024.765625,
           "success_rate": 0.0
         }
       ]
@@ -194,52 +194,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 79996.3515625,
+          "fitness": 70910.546875,
           "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 211145.375,
-          "success_rate": 1.0
+          "fitness": 78910.75,
+          "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 100392.4140625,
+          "fitness": 78120.234375,
           "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 58098.3515625,
+          "fitness": 71065.515625,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 170655.40625,
-          "success_rate": 0.0
+          "fitness": 173788.765625,
+          "success_rate": 1.0
         },
         {
           "run": 5,
-          "fitness": 58270.875,
+          "fitness": 70988.421875,
           "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 119371.7890625,
+          "fitness": 71971.2890625,
           "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 270983.6875,
-          "success_rate": 1.0
+          "fitness": 70997.859375,
+          "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 77759.4453125,
+          "fitness": 70905.828125,
           "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 58498.0703125,
+          "fitness": 78868.984375,
           "success_rate": 0.0
         }
       ]
@@ -255,52 +255,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 136133.21875,
+          "fitness": 64018.80078125,
           "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 73345.015625,
+          "fitness": 72656.7109375,
           "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 76879.3984375,
+          "fitness": 73810.3984375,
           "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 108799.0234375,
+          "fitness": 74041.125,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 147251.125,
+          "fitness": 72557.75,
           "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 249036.59375,
-          "success_rate": 1.0
+          "fitness": 67489.4140625,
+          "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 94787.625,
+          "fitness": 74962.203125,
           "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 203242.5,
-          "success_rate": 1.0
+          "fitness": 73150.3828125,
+          "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 89299.9921875,
+          "fitness": 59734.6875,
           "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 85748.390625,
+          "fitness": 46284.3359375,
           "success_rate": 0.0
         }
       ]
@@ -316,53 +316,53 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 143071.015625,
+          "fitness": 70283.6484375,
           "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 58003.4375,
+          "fitness": 78762.890625,
           "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 89878.6328125,
+          "fitness": 79295.7890625,
           "success_rate": 1.0
         },
         {
           "run": 3,
-          "fitness": 171689.65625,
+          "fitness": 79388.8359375,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 106162.8125,
+          "fitness": 74493.171875,
           "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 192031.0,
-          "success_rate": 1.0
+          "fitness": 78416.578125,
+          "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 198908.734375,
-          "success_rate": 1.0
+          "fitness": 78990.7734375,
+          "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 224376.15625,
+          "fitness": 232455.46875,
           "success_rate": 1.0
         },
         {
           "run": 8,
-          "fitness": 116416.390625,
+          "fitness": 79218.984375,
           "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 234324.28125,
-          "success_rate": 1.0
+          "fitness": 79185.6640625,
+          "success_rate": 0.0
         }
       ]
     },
@@ -377,52 +377,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 169335.75,
+          "fitness": 46585.2578125,
           "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 149852.015625,
+          "fitness": 47029.25,
           "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 196090.15625,
-          "success_rate": 1.0
+          "fitness": 46772.9921875,
+          "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 174431.296875,
+          "fitness": 46977.17578125,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 191261.546875,
-          "success_rate": 1.0
+          "fitness": 73833.546875,
+          "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 123204.359375,
-          "success_rate": 0.4
+          "fitness": 46970.0546875,
+          "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 199136.71875,
-          "success_rate": 1.0
+          "fitness": 54553.9765625,
+          "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 225493.703125,
-          "success_rate": 1.0
+          "fitness": 46759.40234375,
+          "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 175008.328125,
-          "success_rate": 0.1
+          "fitness": 46964.90625,
+          "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 166263.84375,
+          "fitness": 74423.5546875,
           "success_rate": 0.0
         }
       ]
@@ -438,52 +438,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 127474.046875,
-          "success_rate": 0.9
+          "fitness": 79475.265625,
+          "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 85249.6796875,
+          "fitness": 79109.015625,
           "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 107229.171875,
+          "fitness": 80369.0546875,
           "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 119429.921875,
+          "fitness": 79405.203125,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 99095.4921875,
+          "fitness": 49202.53515625,
           "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 49644.36328125,
+          "fitness": 78156.09375,
           "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 49632.59375,
+          "fitness": 49153.59375,
           "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 49626.6953125,
+          "fitness": 79378.9375,
           "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 142949.96875,
-          "success_rate": 0.2
+          "fitness": 49191.3046875,
+          "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 138582.453125,
+          "fitness": 80413.3203125,
           "success_rate": 0.0
         }
       ]
@@ -499,52 +499,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 212044.65625,
-          "success_rate": 1.0
-        },
-        {
-          "run": 1,
-          "fitness": 49951.97265625,
+          "fitness": 82556.0625,
           "success_rate": 0.0
         },
         {
+          "run": 1,
+          "fitness": 155335.71875,
+          "success_rate": 0.7
+        },
+        {
           "run": 2,
-          "fitness": 188635.390625,
-          "success_rate": 0.4
+          "fitness": 73448.921875,
+          "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 133521.15625,
+          "fitness": 79355.265625,
           "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 221125.953125,
-          "success_rate": 1.0
+          "fitness": 74513.390625,
+          "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 198503.953125,
-          "success_rate": 1.0
+          "fitness": 82791.4453125,
+          "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 108303.9609375,
+          "fitness": 75371.8203125,
           "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 57246.8359375,
+          "fitness": 82861.765625,
           "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 49949.0078125,
+          "fitness": 82220.671875,
           "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 49959.9921875,
+          "fitness": 73487.703125,
           "success_rate": 0.0
         }
       ]
@@ -560,52 +560,52 @@
       "runs": [
         {
           "run": 0,
-          "fitness": 189331.6875,
-          "success_rate": 1.0
+          "fitness": 71095.5078125,
+          "success_rate": 0.0
         },
         {
           "run": 1,
-          "fitness": 200251.8125,
-          "success_rate": 0.9
+          "fitness": 70319.359375,
+          "success_rate": 0.0
         },
         {
           "run": 2,
-          "fitness": 216836.328125,
-          "success_rate": 1.0
+          "fitness": 70626.7265625,
+          "success_rate": 0.0
         },
         {
           "run": 3,
-          "fitness": 223439.078125,
-          "success_rate": 0.8
+          "fitness": 61659.7421875,
+          "success_rate": 0.0
         },
         {
           "run": 4,
-          "fitness": 218229.453125,
-          "success_rate": 1.0
+          "fitness": 77160.640625,
+          "success_rate": 0.0
         },
         {
           "run": 5,
-          "fitness": 229346.171875,
-          "success_rate": 1.0
+          "fitness": 73585.7265625,
+          "success_rate": 0.0
         },
         {
           "run": 6,
-          "fitness": 178790.71875,
-          "success_rate": 0.6
+          "fitness": 70755.0,
+          "success_rate": 0.0
         },
         {
           "run": 7,
-          "fitness": 172513.078125,
-          "success_rate": 0.6
+          "fitness": 74586.7421875,
+          "success_rate": 0.0
         },
         {
           "run": 8,
-          "fitness": 205403.84375,
-          "success_rate": 1.0
+          "fitness": 66615.796875,
+          "success_rate": 0.0
         },
         {
           "run": 9,
-          "fitness": 155455.40625,
+          "fitness": 71702.984375,
           "success_rate": 0.0
         }
       ]
