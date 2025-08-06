@@ -22,12 +22,12 @@ warnings.filterwarnings('ignore')
 shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 
 # CMA-ES Co-Design Parameters
-INITIAL_SAMPLES = 5  # Initial random samples to bootstrap surrogate
+INITIAL_SAMPLES = 10  # Initial random samples to bootstrap surrogate
 NUM_GENERATIONS = 10
 UCB_KAPPA = 2.0
 
 # CMA-ES specific parameters (configurable)
-CMAES_POPULATION_SIZE = 5  # Configurable - default based on 4 + 3*ln(n) for n=5
+CMAES_POPULATION_SIZE = 10  # Configurable - default based on 4 + 3*ln(n) for n=5
 CMAES_SIGMA = 50.0  # Initial step size (configurable)
 CMAES_BOUNDS_WEIGHT = 1e3  # Weight for bounds penalty (configurable)
 
@@ -1463,7 +1463,7 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 2  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 3  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

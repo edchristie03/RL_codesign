@@ -39,8 +39,8 @@ CMAES_SIGMA = 50.0  # Initial step size (configurable)
 CMAES_BOUNDS_WEIGHT = 1e3  # Weight for bounds penalty (configurable)
 
 # Surrogate filtering thresholds
-MIN_PREDICTED_FITNESS = 30000  # Don't train policies below this predicted fitness
-MAX_POLICIES_PER_GENERATION = 5  # Limit expensive training (configurable)
+MIN_PREDICTED_FITNESS = -25000  # Don't train policies below this predicted fitness
+MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training (configurable)
 
 # Neural Network Parameters (configurable)
 NN_HIDDEN_SIZES = [256, 128, 64]
@@ -54,9 +54,9 @@ NN_ENSEMBLE_SIZE = 5
 BOUNDS = {
     'base_width': (50, 300),
     'left_finger_1': (30, 200),
-    'right_finger_1': (30, 200),
+    'right_finger_1': (30, 100),
     'left_finger_2': (30, 200),
-    'right_finger_2': (30, 200)
+    'right_finger_2': (30, 100)
 }
 
 
@@ -338,6 +338,8 @@ class CMAESCoDesign:
         # Track generation data
         self.generation_data = []  # Store mean, best fitness, etc. for each generation
         self.surrogate_stats = {}
+
+        self.save_experiment_config(experiment_id)
 
     def design_tuple_to_array(self, design_tuple):
         """Convert design tuple to numpy array"""
@@ -659,11 +661,26 @@ class CMAESCoDesign:
         if not self.surrogate_stats:
             return
 
+        def convert_to_json_serializable(obj):
+            """Convert numpy types to native Python types"""
+            if isinstance(obj, (np.integer, np.int64, np.int32)):
+                return int(obj)
+            elif isinstance(obj, (np.floating, np.float64, np.float32)):
+                return float(obj)
+            elif isinstance(obj, np.ndarray):
+                return obj.tolist()
+            elif isinstance(obj, list):
+                return [convert_to_json_serializable(item) for item in obj]
+            elif isinstance(obj, tuple):
+                return [convert_to_json_serializable(item) for item in obj]
+            else:
+                return obj
+
         # Convert to JSON-serializable format
         stats_to_save = {}
         for generation, gen_data in self.surrogate_stats.items():
             stats_to_save[str(generation)] = {
-                key: [float(x) if isinstance(x, (np.integer, np.floating)) else x for x in values]
+                key: convert_to_json_serializable(values)
                 for key, values in gen_data.items()
             }
 
@@ -672,6 +689,64 @@ class CMAESCoDesign:
 
         with open(filepath, 'w') as f:
             json.dump(stats_to_save, f, indent=2)
+
+    def save_experiment_config(self, experiment_id, additional_params=None):
+        """
+        Save all experiment configuration parameters to a JSON file
+
+        Args:
+            experiment_id: Experiment ID for saving
+            additional_params: Optional dictionary of additional parameters to save
+        """
+
+        # Collect all configuration parameters
+        config = {
+            # CMA-ES Co-Design Parameters
+            'INITIAL_SAMPLES': INITIAL_SAMPLES,
+            'NUM_GENERATIONS': NUM_GENERATIONS,
+            'UCB_KAPPA': UCB_KAPPA,
+
+            # CMA-ES specific parameters
+            'CMAES_POPULATION_SIZE': CMAES_POPULATION_SIZE,
+            'CMAES_SIGMA': CMAES_SIGMA,
+            'CMAES_BOUNDS_WEIGHT': CMAES_BOUNDS_WEIGHT,
+
+            # Surrogate filtering thresholds
+            'MIN_PREDICTED_FITNESS': MIN_PREDICTED_FITNESS,
+            'MAX_POLICIES_PER_GENERATION': MAX_POLICIES_PER_GENERATION,
+
+            # Neural Network Parameters
+            'NN_HIDDEN_SIZES': NN_HIDDEN_SIZES,
+            'NN_LEARNING_RATE': NN_LEARNING_RATE,
+            'NN_BATCH_SIZE': NN_BATCH_SIZE,
+            'NN_EPOCHS': NN_EPOCHS,
+            'NN_DROPOUT': NN_DROPOUT,
+            'NN_ENSEMBLE_SIZE': NN_ENSEMBLE_SIZE,
+
+            # Design vector bounds
+            'BOUNDS': BOUNDS,
+
+            # Metadata
+            'experiment_id': experiment_id,
+            'timestamp': datetime.now().isoformat(),
+            'config_version': '1.0'
+        }
+
+        # Add any additional parameters
+        if additional_params:
+            config.update(additional_params)
+
+        # Create directory if it doesn't exist
+        config_dir = f"Experiments/{experiment_id}/config"
+        os.makedirs(config_dir, exist_ok=True)
+
+        # Save to JSON file
+        config_path = f"{config_dir}/experiment_config.json"
+        with open(config_path, 'w') as f:
+            json.dump(config, f, indent=4, sort_keys=True)
+
+        print(f"✅ Configuration saved to: {config_path}")
+        return config_path
 
     def run_optimization(self):
         """Run CMA-ES co-design optimization"""
@@ -714,18 +789,25 @@ class CMAESCoDesign:
 
             # Generate candidates from CMA-ES
             candidate_arrays = self.cmaes.ask()
-            candidates = [self.design_array_to_tuple(arr) for arr in candidate_arrays]
 
             # Add the mean as the first solution
             mean_solution = np.round(self.cmaes.get_mean()).astype(int)
             mean_solution = self.cmaes.clip_to_bounds(mean_solution)
 
-            # Process the other solutions
-            candidates = [np.round(arr).astype(int) for arr in candidates]
-            candidates = [self.cmaes.clip_to_bounds(sol) for sol in candidates]
+            # Process all solutions (including replacing first with mean)
+            processed_arrays = []
+            for i, arr in enumerate(candidate_arrays):
+                if i == 0:
+                    # Replace first solution with mean
+                    processed_arrays.append(mean_solution)
+                else:
+                    # Process other solutions
+                    processed = np.round(arr).astype(int)
+                    processed = self.cmaes.clip_to_bounds(processed)
+                    processed_arrays.append(processed)
 
-            # Replace the first solution with the mean
-            candidates[0] = mean_solution
+            # Convert all to tuples at the end
+            candidates = [self.design_array_to_tuple(arr) for arr in processed_arrays]
 
             print(f"Generation {generation} solutions:")
             for i, sol in enumerate(candidates):
@@ -819,7 +901,6 @@ class CMAESCoDesign:
         self.save_surrogate_stats()
 
         return self.global_best_design, self.global_best_fitness
-
 
 def test_best_design(experiment_id):
     """Test the best design from optimization"""
@@ -1502,6 +1583,105 @@ def analyze_surrogate_predictions(experiment_id):
         print(e)
         return None
 
+def load_experiment_config(experiment_id):
+    """
+    Load experiment configuration from JSON file
+
+    Args:
+        experiment_id: Experiment ID to load config for
+
+    Returns:
+        dict: Configuration parameters
+    """
+    config_path = f"Experiments/{experiment_id}/config/experiment_config.json"
+
+    if not os.path.exists(config_path):
+        print(f"❌ Configuration file not found: {config_path}")
+        return None
+
+    try:
+        with open(config_path, 'r') as f:
+            config = json.load(f)
+
+        print(f"✅ Configuration loaded from: {config_path}")
+        return config
+
+    except Exception as e:
+        print(f"❌ Error loading configuration: {e}")
+        return None
+
+def print_experiment_config(experiment_id):
+    """
+    Load and print experiment configuration in a formatted way
+
+    Args:
+        experiment_id: Experiment ID to print config for
+    """
+    config = load_experiment_config(experiment_id)
+
+    if config is None:
+        return
+
+    print("\n" + "=" * 60)
+    print(f"EXPERIMENT {experiment_id} CONFIGURATION")
+    print("=" * 60)
+
+    # Print metadata first
+    print(f"\n📋 METADATA:")
+    print(f"  Experiment ID: {config.get('experiment_id', 'N/A')}")
+    print(f"  Timestamp: {config.get('timestamp', 'N/A')}")
+    print(f"  Config Version: {config.get('config_version', 'N/A')}")
+
+    # CMA-ES Co-Design Parameters
+    print(f"\n🧬 CMA-ES CO-DESIGN PARAMETERS:")
+    print(f"  Initial Samples: {config.get('INITIAL_SAMPLES', 'N/A')}")
+    print(f"  Number of Generations: {config.get('NUM_GENERATIONS', 'N/A')}")
+    print(f"  UCB Kappa: {config.get('UCB_KAPPA', 'N/A')}")
+
+    # CMA-ES specific parameters
+    print(f"\n⚙️  CMA-ES PARAMETERS:")
+    print(f"  Population Size: {config.get('CMAES_POPULATION_SIZE', 'N/A')}")
+    print(f"  Initial Sigma: {config.get('CMAES_SIGMA', 'N/A')}")
+    print(f"  Bounds Weight: {config.get('CMAES_BOUNDS_WEIGHT', 'N/A')}")
+
+    # Surrogate filtering thresholds
+    print(f"\n🎯 SURROGATE FILTERING:")
+    print(f"  Min Predicted Fitness: {config.get('MIN_PREDICTED_FITNESS', 'N/A')}")
+    print(f"  Max Policies per Generation: {config.get('MAX_POLICIES_PER_GENERATION', 'N/A')}")
+
+    # Neural Network Parameters
+    print(f"\n🧠 NEURAL NETWORK PARAMETERS:")
+    print(f"  Hidden Sizes: {config.get('NN_HIDDEN_SIZES', 'N/A')}")
+    print(f"  Learning Rate: {config.get('NN_LEARNING_RATE', 'N/A')}")
+    print(f"  Batch Size: {config.get('NN_BATCH_SIZE', 'N/A')}")
+    print(f"  Epochs: {config.get('NN_EPOCHS', 'N/A')}")
+    print(f"  Dropout: {config.get('NN_DROPOUT', 'N/A')}")
+    print(f"  Ensemble Size: {config.get('NN_ENSEMBLE_SIZE', 'N/A')}")
+
+    # Design vector bounds
+    print(f"\n📏 DESIGN BOUNDS:")
+    bounds = config.get('BOUNDS', {})
+    for param, (min_val, max_val) in bounds.items():
+        print(f"  {param}: [{min_val}, {max_val}]")
+
+    # Print any additional parameters
+    standard_keys = {
+        'INITIAL_SAMPLES', 'NUM_GENERATIONS', 'UCB_KAPPA',
+        'CMAES_POPULATION_SIZE', 'CMAES_SIGMA', 'CMAES_BOUNDS_WEIGHT',
+        'MIN_PREDICTED_FITNESS', 'MAX_POLICIES_PER_GENERATION',
+        'NN_HIDDEN_SIZES', 'NN_LEARNING_RATE', 'NN_BATCH_SIZE',
+        'NN_EPOCHS', 'NN_DROPOUT', 'NN_ENSEMBLE_SIZE',
+        'BOUNDS', 'experiment_id', 'timestamp', 'config_version'
+    }
+
+    additional_params = {k: v for k, v in config.items() if k not in standard_keys}
+    if additional_params:
+        print(f"\n🔧 ADDITIONAL PARAMETERS:")
+        for key, value in additional_params.items():
+            print(f"  {key}: {value}")
+
+    print("\n" + "=" * 60)
+
 def get_next_experiment_id():
     """Get the next experiment ID"""
     if not os.path.exists("Experiments"):
@@ -1514,10 +1694,10 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 2  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
-        experiment_id = get_next_experiment_id()
+        experiment_id = 2 # get_next_experiment_id()
         print(f"Starting CMA-ES co-design experiment {experiment_id}")
 
         codesign = CMAESCoDesign(experiment_id)
@@ -1528,7 +1708,7 @@ if __name__ == "__main__":
         print(f"Best fitness: {best_fitness:.2f}")
 
     elif OPTION == 2:
-        experiment_id = get_next_experiment_id() - 2
+        experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
@@ -1550,3 +1730,8 @@ if __name__ == "__main__":
         else:
             print(f"Analyzing surrogate predictions from experiment {experiment_id}")
             analyze_surrogate_predictions(experiment_id)
+
+    elif OPTION == 5:
+
+        experiment_id = get_next_experiment_id() - 1
+        print_experiment_config(experiment_id=experiment_id)

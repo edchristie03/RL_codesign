@@ -564,7 +564,7 @@ def test_best_design(design_vector, generation, id, experiment_id):
     test_env.training = False
 
     # Run test episodes
-    N = 10
+    N = 1
     for ep in range(1, N + 1):
         obs = test_env.reset()
         done = False
@@ -584,26 +584,26 @@ def test_best_design(design_vector, generation, id, experiment_id):
 def analyze_cmaes_results(experiment_id):
     """Analyze and visualize CMA-ES optimization results with comprehensive plots"""
     try:
-        # Load final results
-        with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
-            results = pickle.load(f)
-
-        print("\n=== CMA-ES Co-Design Results ===")
-        print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
-        print(f"Best fitness: {results['best_fitness']:.2f}")
-        print(f"Found in generation: {results['best_generation']}")
-        print(f"Total designs trained: {results['total_designs_trained']}")
-        print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
-        print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
-
-        # Print all trained designs
-        print(f"\nAll Trained Designs:")
-        trained_designs = [(design, info['fitness'], info['generation']) for design, info in
-                           results['trained_designs'].items()]
-        trained_designs.sort(key=lambda x: x[1], reverse=True)
-
-        for i, (design, fitness, gen) in enumerate(trained_designs):
-            print(f"  {i + 1}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
+        # # Load final results
+        # with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
+        #     results = pickle.load(f)
+        #
+        # print("\n=== CMA-ES Co-Design Results ===")
+        # print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
+        # print(f"Best fitness: {results['best_fitness']:.2f}")
+        # print(f"Found in generation: {results['best_generation']}")
+        # print(f"Total designs trained: {results['total_designs_trained']}")
+        # print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
+        # print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
+        #
+        # # Print all trained designs
+        # print(f"\nAll Trained Designs:")
+        # trained_designs = [(design, info['fitness'], info['generation']) for design, info in
+        #                    results['trained_designs'].items()]
+        # trained_designs.sort(key=lambda x: x[1], reverse=True)
+        #
+        # for i, (design, fitness, gen) in enumerate(trained_designs):
+        #     print(f"  {i + 1}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
 
         # Load generation progression
         generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
@@ -1144,7 +1144,7 @@ if __name__ == "__main__":
     # Option 3: Just get best model info without running anything
     # Option 4: Analyze and visualize best result from each generation
 
-    OPTION = 1  # Change this to 1, 2, 3, or 4 as needed
+    OPTION = 4 # Change this to 1, 2, 3, or 4 as needed
 
     if OPTION == 1:
         # Run full CMA-ES optimization

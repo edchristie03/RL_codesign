@@ -24,7 +24,7 @@ shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 # Simplified Co-Design Parameters
 INITIAL_SAMPLES = 10
 POPULATION_SIZE = 10
-OFFSPRING_SIZE = 5  # 50 Generate many candidates but only train the best
+OFFSPRING_SIZE = 50  # 50 Generate many candidates but only train the best
 TOP_CANDIDATES = 5  # How many to consider for training each generation
 NUM_GENERATIONS = 10
 UCB_KAPPA = 2.0
@@ -33,8 +33,8 @@ CROSSOVER_RATE = 0.8
 TOURNAMENT_SIZE = 3
 
 # Surrogate filtering thresholds
-MIN_PREDICTED_FITNESS = -10000000  # Don't train policies below this predicted fitness
-MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training
+MIN_PREDICTED_FITNESS = 200000  # Don't train policies below this predicted fitness
+MAX_POLICIES_PER_GENERATION = 5  # Limit expensive training
 
 # Neural Network Parameters
 NN_HIDDEN_SIZES = [256, 128, 64]

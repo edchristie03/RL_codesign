@@ -204,7 +204,7 @@ class Environment(gym.Env):
 
         # Reward for distance to surface
         r1 = 10 if l_surf_dist < 10 else 10 - 10 * np.tanh((l_surf_dist - 10) / 100)
-        r2 = 10 if r_surf_dist < 10 else 10 - 10 * np.tanh((r_surf_dist - 10) / 100)
+        # r2 = 10 if r_surf_dist < 10 else 10 - 10 * np.tanh((r_surf_dist - 10) / 100)
 
         # Reward based on distance of object to the right
         r6 = (self.object.body.position.x - 100) / 70
@@ -212,7 +212,7 @@ class Environment(gym.Env):
         r6 = max(0, r6)
         r6 = min(10, r6)
 
-        reward = (r1 + r2 + r6)
+        reward = (r1 + r6)
 
         # Penalty for fingers touching floor
         a = 3 if self.gripper.left_finger2.shape.shapes_collide(self.floor.shape).points else 0.0
@@ -221,11 +221,13 @@ class Environment(gym.Env):
         # Penalty for fingers touching tunnel
         c = 3 if self.gripper.left_finger2.shape.shapes_collide(self.walls.block.shape).points else 0.0
         d = 3 if self.gripper.right_finger2.shape.shapes_collide(self.walls.block.shape).points else 0.0
+        e = 3 if self.gripper.left_finger1.shape.shapes_collide(self.walls.block.shape).points else 0.0
 
         # Penalty for fingers touching walls
-        e = 3 if self.gripper.left_finger2.shape.shapes_collide(self.walls.wall1.shape).points else 0.0
+        f = 3 if self.gripper.left_finger2.shape.shapes_collide(self.walls.wall1.shape).points else 0.0
+        g = 3 if self.gripper.left_finger1.shape.shapes_collide(self.walls.wall1.shape).points else 0.0
 
-        reward -= (a + b + c + d + e)
+        reward -= (a + b + c + d + e + f + g)
 
         done = False
         success = False
@@ -238,7 +240,7 @@ class Environment(gym.Env):
                 success = True
                 # print("Success!")
 
-        if a or b or c or d or e:
+        if a or b or c or d or e or f or g:
             done = True
             # print("Failed due to touching floor or walls")
 
