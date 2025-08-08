@@ -3,17 +3,16 @@ import pymunk
 import numpy as np
 
 
-from pymunk_experiments_scoop.objects import Ball, Poly, Floor, Walls
 from pymunk_experiments_scoop.grippers import Gripper2
+from pymunk_experiments_scoop.objects import Ball, Floor, Poly, Walls
 from pymunk_experiments_scoop import objects, grippers
 
-from pymunk_experiments_scoop.sensing import Sensors
-
-def game(space, object):
+def game(space):
 
     floor = Floor(space, 20)
-    gripper = Gripper2(space)
+    gripper = Gripper2(space, (200, 100, 50))  # finger_length, number_of_fingers
     walls = Walls(space)
+    object = Ball(space, 30)  # radius
 
     while True:
         for event in pygame.event.get():
@@ -21,16 +20,15 @@ def game(space, object):
                 return
 
         # Function to get action from observation
-
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LEFT:
-                    gripper.arm.body.velocity = (-500, 0)
+                    gripper.left_fingers[-1].body.angle += 0.1
                 if event.key == pygame.K_RIGHT:
-                    gripper.arm.body.velocity = (500, 0)
+                    gripper.left_fingers[-1].body.angle -= 0.1
                 if event.key == pygame.K_UP:
-                    gripper.arm.body.velocity = (0, 500)
+                    gripper.left_fingers[-2].body.angle += 0.1
                 if event.key == pygame.K_DOWN:
-                    gripper.arm.body.velocity = (0, -500)
+                    gripper.left_fingers[-2].body.angle -= 0.1
                 # Left finger 1
                 if event.key == pygame.K_q:  # open
                     gripper.left_finger1.body.angle -= 0.1 if gripper.left_finger1.body.angle > -1 else 0.0
@@ -52,19 +50,11 @@ def game(space, object):
                 if event.key == pygame.K_f:  # close
                     gripper.right_finger2.body.angle -= 0.1 if gripper.right_finger2.body.angle > -1.5 else 0.0
 
-        # sensors = Sensors(gripper, object)
-        #
-        # touch_forces = sensors.get_three_segment_forces()
-        #
-        # print("Touch forces:", touch_forces)
 
+        # Reward for being vertical (sin(angle) close to 0)
+        angle = gripper.left_fingers[-1].body.angle - gripper.left_fingers[-2].body.angle
 
-
-        r0 = 10 - 7*abs(gripper.left_finger2.body.angle - 1.5)
-
-        print(r0)
-
-
+        print(angle)
 
 
         # White background
@@ -79,7 +69,7 @@ def game(space, object):
         pygame.display.update()
         clock.tick(FPS)
         space.step(1/FPS)
-        gripper.arm.body.velocity = (0, 0)
+        # gripper.arm.body.velocity = (0, 0)
 
 
 if __name__ == "__main__":
@@ -109,12 +99,12 @@ if __name__ == "__main__":
         space.gravity = (0, -1000)  # gravity
         FPS = 200
 
-        if vertex:
-            object = Poly(space, vertex)
-        else:
-            object = Ball(space, 30)
+        # if vertex:
+        #     object = Poly(space, vertex)
+        # else:
+        #     object = Ball(space, 30)
 
-        game(space, object)
+        game(space)
         pygame.quit()
 
 

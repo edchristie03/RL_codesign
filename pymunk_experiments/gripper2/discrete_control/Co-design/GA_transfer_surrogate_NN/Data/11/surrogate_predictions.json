@@ -1,0 +1,36 @@
+{
+  "1": {
+    "predictions": [
+      42198.3828125
+    ],
+    "actual_values": [
+      168665.515625
+    ],
+    "errors": [
+      126467.1328125
+    ],
+    "uncertainties": [
+      2092.012517184209
+    ],
+    "retraining_decisions": [
+      false
+    ]
+  },
+  "2": {
+    "predictions": [
+      106001.8359375
+    ],
+    "actual_values": [
+      51521.65234375
+    ],
+    "errors": [
+      54480.18359375
+    ],
+    "uncertainties": [
+      3614.3051951322855
+    ],
+    "retraining_decisions": [
+      false
+    ]
+  }
+}

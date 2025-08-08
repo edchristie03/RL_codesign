@@ -8,11 +8,11 @@ def convert_coordinates(point):
 class Ball():
     def __init__(self, space, radius):
         self.body = pymunk.Body(body_type=pymunk.Body.DYNAMIC)      # point like object
-        self.body.position = (400, 100)
+        self.body.position = (450, 150)
         self.shape = pymunk.Circle(self.body, radius)
-        self.shape.density = 5
+        self.shape.density = 1
         self.shape.elasticity = 0.2
-        self.shape.friction = 1.5
+        self.shape.friction = 0.7
         self.body.angular_damping = 0.1
         space.add(self.body, self.shape)
 
@@ -23,7 +23,7 @@ class Ball():
 class Poly():
     def __init__(self, space, vertices):
         self.body = pymunk.Body(body_type=pymunk.Body.DYNAMIC)
-        self.body.position = (400, 300)
+        self.body.position = (100, 100)
         self.shape = pymunk.Poly(self.body, vertices, radius=0)
         self.shape.density = 5
         self.shape.elasticity = 0.2
@@ -52,22 +52,34 @@ class Floor():
 
 class Walls():
     def __init__(self, space):
-        self.wall1 = Wall(space, 'left')
-        self.wall2 = Wall(space, 'right')
+        # self.wall1 = Wall(space, 'left')
+        # self.wall2 = Wall(space, 'right')
+        # self.left_peg = Wall(space, 'left_peg')
+        self.right_peg = Wall(space, 'right_peg')
 
     def draw(self):
-        self.wall1.draw()
-        self.wall2.draw()
+        # self.wall1.draw()
+        # self.wall2.draw()
+        # self.left_peg.draw()
+        self.right_peg.draw()
+
 
 class Wall():
     def __init__(self, space, side):
         self.body = pymunk.Body(body_type=pymunk.Body.STATIC)
         if side == 'left':
             self.shape = pymunk.Segment(self.body, (0, 0), (0, 800), 1)
-        else:
+        elif side == 'right':
             self.shape = pymunk.Segment(self.body, (800, 0), (800, 800), 1)
+        elif side == 'top':
+            self.shape = pymunk.Segment(self.body, (0, 800), (800, 800), 1)
+        elif side == 'left_peg':
+            self.shape = pymunk.Segment(self.body, (80, 50), (80, 300), 10)
+        elif side == 'right_peg':
+            self.shape = pymunk.Segment(self.body, (500, 50), (500, 300), 10)
+
         self.shape.elasticity = 0.5
-        self.shape.friction = 0.7
+        self.shape.friction = 0.2
         space.add(self.body, self.shape)
 
 

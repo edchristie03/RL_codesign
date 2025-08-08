@@ -3,11 +3,11 @@ import pymunk
 import numpy as np
 
 
-from pymunk_experiments_scoop.objects import Ball, Poly, Floor, Walls
-from pymunk_experiments_scoop.grippers import Gripper2
-from pymunk_experiments_scoop import objects, grippers
+from pymunk_experiments_scoop_multilinks.objects import Ball, Poly, Floor, Walls
+from pymunk_experiments_scoop_multilinks.grippers import Gripper2
+from pymunk_experiments_scoop_multilinks import objects, grippers
 
-from pymunk_experiments_scoop.sensing import Sensors
+from pymunk_experiments_scoop_multilinks.sensing import Sensors
 
 def game(space, object):
 

@@ -1,0 +1,57 @@
+{
+  "experiment_metadata": {
+    "experiment_id": 1,
+    "timestamp": "2025-08-06T21:30:47.364827",
+    "shape_name": "Peg",
+    "vertex": [
+      [
+        -30,
+        -30
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        0,
+        30
+      ]
+    ]
+  },
+  "co_design_parameters": {
+    "INITIAL_SAMPLES": 10,
+    "POPULATION_SIZE": 10,
+    "OFFSPRING_SIZE": 50,
+    "NUM_GENERATIONS": 10,
+    "UCB_KAPPA": 2.0,
+    "MUTATION_RATE": 0.8,
+    "CROSSOVER_RATE": 0.8,
+    "TOURNAMENT_SIZE": 3
+  },
+  "surrogate_filtering": {
+    "MIN_PREDICTED_FITNESS": 15000,
+    "MAX_POLICIES_PER_GENERATION": 5
+  },
+  "neural_network_parameters": {
+    "NN_HIDDEN_SIZES": [
+      256,
+      128,
+      64
+    ],
+    "NN_LEARNING_RATE": 0.001,
+    "NN_BATCH_SIZE": 4,
+    "NN_EPOCHS": 500,
+    "NN_DROPOUT": 0.2,
+    "NN_ENSEMBLE_SIZE": 5
+  },
+  "design_bounds": {
+    "finger_length": [
+      30,
+      600
+    ],
+    "amount": [
+      1,
+      5
+    ]
+  }
+}

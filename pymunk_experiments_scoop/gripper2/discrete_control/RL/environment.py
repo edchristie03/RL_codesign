@@ -1,6 +1,12 @@
+# Update
+
 import numpy as np
 import pygame
 import pymunk
+import os
+
+import time
+import psutil
 
 import gymnasium as gym
 from gymnasium import spaces
@@ -13,11 +19,10 @@ from pymunk_experiments_scoop.grippers import Gripper2
 from pymunk_experiments_scoop.objects import Ball, Floor, Poly, Walls
 from pymunk_experiments_scoop import objects, grippers
 
-from pymunk_experiments_scoop.sensing import Sensors
 
 class Environment(gym.Env):
 
-    def __init__(self, vertex, training=True, render_mode=None, design_vector=(200, 120, 120, 120, 120)):
+    def __init__(self, vertex, training=True, render_mode=None, design_vector=(350, 350, 350, 80)):
 
         self.render_mode = render_mode
 
@@ -33,31 +38,24 @@ class Environment(gym.Env):
         grippers.display = self.surface
 
         # Define objects in the environment
-        self.gripper = Gripper2(self.space, design_vector=design_vector)
+        self.gripper = Gripper2(self.space, design_vector)
         self.floor = Floor(self.space, 20)
         self.walls = Walls(self.space)
-        self.vertex = vertex
         self.design_vector = design_vector
+        self.links = len(design_vector)
+        self.object = Ball(self.space, radius=30)
 
-        self.reward_phase = 0
+        # Define action space - variable based on number of links
+        # 4 movement actions + 2 actions per finger + 1 do nothing
+        self.action_space = spaces.Discrete(2 * (self.links-1) + 1)
 
-
-        if self.vertex:
-            self.object = Poly(self.space, self.vertex)
-        else:
-            self.object = Ball(self.space, 30)
-
-        self.sensors = Sensors(self.gripper, self.object)
-
-        # Define action space
-        self.action_space = spaces.Discrete(13)
-
-        # Define 8D (continuous) observation space
-        high = np.array([np.inf] * 41, dtype=np.float32)
+        # Define observation space - variable based on number of links
+        obs_dim = 13 + 3 * self.links
+        high = np.array([np.inf] * obs_dim, dtype=np.float32)
         self.observation_space = spaces.Box(-high, high, dtype=np.float32)
 
         # Other simulation parameters
-        self.pickup_height = 400
+        self.pickup_height = 600
         self.max_steps = 2500
         self.current_step = 0
         self.training = training
@@ -72,19 +70,12 @@ class Environment(gym.Env):
             self.space.remove(obj)
 
         # Recreate the objects
-        self.gripper = Gripper2(self.space, design_vector=self.design_vector)
+        self.gripper = Gripper2(self.space, self.design_vector)
         self.floor = Floor(self.space, radius=20)
         self.walls = Walls(self.space)
-
-        if self.vertex:
-            self.object = Poly(self.space, self.vertex)
-        else:
-            self.object = Ball(self.space, 30)
-
-        self.sensors = Sensors(self.gripper, self.object)
+        self.object = Ball(self.space, radius=30)
 
         self.current_step = 0
-        self.reward_phase = 0
 
         # initial observation and info
         obs = self.get_observation()
@@ -92,45 +83,26 @@ class Environment(gym.Env):
         return obs, info
 
     def step(self, action):
+        if self.current_step % 5 == 0:
+            pygame.event.pump()
 
-        pygame.event.pump()
-        dx = dy = 0
-        move = 200
-        rotation1 = 0.01
-        rotation2 = 0.01
+        rotation = 0.01
 
-        if action == 0:     # Move left
-            dx = -move
-        elif action == 1:   # Move right
-            dx = move
-        elif action == 2:   # Move up
-            dy = move
-        elif action == 3:   # Move down
-            dy = -move
-        elif action == 4:   # Open gripper left finger 1
-            self.gripper.left_finger1.body.angle -= rotation1 if self.gripper.left_finger1.body.angle > -0.5 else 0.0
-        elif action == 5:   # Open gripper right finger 1
-            self.gripper.right_finger1.body.angle += rotation1 if self.gripper.right_finger1.body.angle < 0.5 else 0.0
-        elif action == 6:   # Close gripper left finger 1
-            self.gripper.left_finger1.body.angle += rotation1 if self.gripper.left_finger1.body.angle < 0.2 else 0.0
-        elif action == 7:   # Close gripper right finger 1
-            self.gripper.right_finger1.body.angle -= rotation1 if self.gripper.right_finger1.body.angle > -0.2 else 0.0
-        elif action == 8:   # Open gripper left finger 2
-            self.gripper.left_finger2.body.angle -= rotation2 if self.gripper.left_finger2.body.angle - self.gripper.left_finger1.body.angle > 0 else 0.0
-        elif action == 9:   # Open gripper right finger 2
-            self.gripper.right_finger2.body.angle += rotation2 if self.gripper.right_finger2.body.angle - self.gripper.right_finger1.body.angle < 0 else 0.0
-        elif action == 10:  # Close gripper left finger 2
-            self.gripper.left_finger2.body.angle += rotation2 if self.gripper.left_finger2.body.angle < 1.5 else 0.0
-        elif action == 11:  # Close gripper right finger 2
-            self.gripper.right_finger2.body.angle -= rotation2 if self.gripper.right_finger2.body.angle > -1.5 else 0.0
-        elif action == 12:   # Do nothing
-            None
+        if action < 2 * (self.links - 1):  # Exclude finger 0 from action count
+            # Map action to fingers 1, 2, 3... (skip finger 0)
+            finger_idx = (action // 2) + 1  # Start from finger 1
+            direction = action % 2
 
-        # Apply the action to the gripper
-        self.gripper.arm.body.velocity = (dx, dy)
+            if finger_idx < len(self.gripper.left_fingers):
+                if direction == 0:
+                    self.gripper.left_fingers[finger_idx].body.angle += rotation
+                else:
+                    self.gripper.left_fingers[finger_idx].body.angle -= rotation
+        else:  # Do nothing action
+            pass
 
-        # Step the simulation
-        self.space.step(1/self.FPS)
+        # Step the simulation (no gripper movement)
+        self.space.step(1 / self.FPS)
         self.current_step += 1
 
         # Get the observation
@@ -138,8 +110,6 @@ class Environment(gym.Env):
 
         # Get the reward
         reward, done, success = self.get_reward(observation)
-
-        self.gripper.arm.body.velocity = (0, 0)
 
         truncated = False
         info = {'success': success}
@@ -151,110 +121,80 @@ class Environment(gym.Env):
         base = self.gripper.base.body
         obj = self.object.body
 
-        # Fingertip positions
-        l_tip = self.gripper.left_finger2.body.local_to_world(self.gripper.left_finger2.shape.b)
-        r_tip = self.gripper.right_finger2.body.local_to_world(self.gripper.right_finger2.shape.b)
-
         # Object relative to base
         rel_obj_pos = obj.position - base.position
         rel_obj_vel = obj.velocity - base.velocity
 
-        # Object relative to fingertips
-        l_tip_rel = l_tip - obj.position
-        r_tip_rel = r_tip - obj.position
-
         # Object orientation
         obj_orient = (np.cos(obj.angle), np.sin(obj.angle))
 
-        # Finger Angles and angular velocities
-        fingers = [self.gripper.left_finger1.body, self.gripper.left_finger2.body, self.gripper.right_finger1.body, self.gripper.right_finger2.body]
+        # Get all left finger bodies
+        finger_bodies = [f.body for f in self.gripper.left_fingers]
+
+        # Finger Angles and angular velocities (only left fingers)
         finger_feats = []
-        for j in fingers:
-            finger_feats.extend([np.cos(j.angle), np.sin(j.angle), j.angular_velocity])
+        for finger_body in finger_bodies:
+            finger_feats.extend([np.cos(finger_body.angle), np.sin(finger_body.angle), finger_body.angular_velocity])
 
-        # Gap between fingertips
-        gap = np.linalg.norm(l_tip - r_tip) / 200
+        # Get fingertip position (assuming last finger is the tip)
+        tip_finger = self.gripper.left_fingers[-1]
 
-        # Distance of fingertips to the floor
-        floor_y = self.floor.shape.a[1] + self.floor.shape.radius  # floor y-coordinate
-        l_tip_floor = l_tip.y - floor_y
-        r_tip_floor = r_tip.y - floor_y
+        tip = tip_finger.body.local_to_world(tip_finger.shape.b)
+        tip_rel = tip - obj.position
 
-        # Three-segment touch forces for each finger
-        touch_forces = self.sensors.get_three_segment_forces()  # Returns 12 values (4 fingers × 3 segments)
+        floor_y = self.floor.shape.a[1] + self.floor.shape.radius
+        tip_floor = tip.y - floor_y
 
-        obs = np.array([ base.position.x, base.position.y,  # 2 values,  # 2 values
-                                l_tip_floor, r_tip_floor,
-                                obj.position.x, obj.position.y,
-                                rel_obj_pos.x, rel_obj_pos.y,
-                                rel_obj_vel.x, rel_obj_vel.y,
-                                *finger_feats,                  # 12 values
-                                l_tip_rel.x, l_tip_rel.y,
-                                r_tip_rel.x, r_tip_rel.y,
-                                gap,
-                                obj_orient[0], obj_orient[1],
-                                *touch_forces
-                                ], dtype=np.float32)
+        # Distance to object surface
+        tip_query = self.object.shape.point_query(tip)
+        tip_surf_dist = max(tip_query.distance, 0.0)
+
+        # Touch BOOL
+        touch = 1.0 if tip_finger.shape.shapes_collide(self.object.shape).points else 0.0
+
+        obs = np.array([tip_floor,
+                        obj.position.x, obj.position.y,
+                        rel_obj_pos.x, rel_obj_pos.y,
+                        rel_obj_vel.x, rel_obj_vel.y,
+                        *finger_feats,
+                        tip_rel[0], tip_rel[1],
+                        tip_surf_dist,
+                        touch,
+                        obj_orient[0], obj_orient[1],
+                        ], dtype=np.float32)
 
         return obs
 
     def get_reward(self, obs):
 
-        # Reward for right finger being horizontal
-        r0 = 10 - 10 * abs(self.gripper.right_finger2.body.angle + 1.5)
+        # Get the fingertip world position
+        tip_finger = self.gripper.left_fingers[-1]
 
-        # Reward for right finger being close to floor
-        floor_y = self.floor.shape.a[1] + self.floor.shape.radius
-        r1 = 10 - abs(self.gripper.right_finger2.body.position.y - floor_y) / 10.0
+        tip = tip_finger.body.local_to_world(tip_finger.shape.b)
+        bottom = self.object.body.position - (0, self.object.shape.radius)
+        tip_bottom_dist = np.linalg.norm(tip - bottom)
 
-        # Reward for right tip being 50 away from object
-        r_tip = self.gripper.right_finger2.body.local_to_world(self.gripper.right_finger2.shape.b)
-        target = 50.0
-        r_x_dist = r_tip.x - self.object.body.position.x
-        err = r_x_dist - target
-        scale = 50.0  # roughly the “width” of the transition region
-        r2 = 10 - 10 * np.abs(np.tanh(err / scale))
+        r1 = 100 if tip_bottom_dist < 5 else 100 - 100 * np.tanh((tip_bottom_dist) / 400)
+        reward = r1
 
-        # print(f"r0: {r0}, r1: {r1}, r2: {r2}, sum: {r0 + r1 + r2}")
+        # Check collisions for all left fingers
+        collision_penalty = 0
+        for finger in self.gripper.left_fingers:
+            if finger.shape.shapes_collide(self.floor.shape).points:
+                collision_penalty += 0
+            if finger.shape.shapes_collide(self.walls.right_peg.shape).points:
+                collision_penalty += 10
 
-        # Reward for left finger being close to object
-        if r0 + r1 + r2 > 29 and self.reward_phase == 0:
-            self.reward_phase = 1
-            # print("Reward phase 1 started")
 
-        if self.reward_phase == 1:
+        # Reward based on distance of object to the right
+        r6 = (self.object.body.position.y - 100) / 2
+        r6 = max(0, r6)
+        r6 = min(150, r6)
+        reward += r6
 
-            l_tip = self.gripper.left_finger2.body.local_to_world(self.gripper.left_finger2.shape.b)
-            dist_to_object = np.linalg.norm(l_tip - r_tip)
-            r3 = 10 - 10 * np.abs(np.tanh(dist_to_object / 10))
-        else:
-            r3 = 0
+        # print(r1, r6)
 
-        # # Reward based on height of object if under gripper. Diminishes to a max of 100 at the target pickup height
-        condition1 = self.object.body.position[1] < self.gripper.base.body.position[1]
-        condition2 = self.gripper.left_finger1.body.position[0] < self.object.body.position[0] < self.gripper.right_finger1.body.position[0]
-        height_off_floor = self.object.body.position[1] - 100
-        norm_height = max(height_off_floor, 0) / (self.pickup_height - 100)
-        r6 = 50 * np.tanh(norm_height) if (condition1 and condition2) else 0
-
-        reward = (r0 + r1 + r2 + r3 + r6)
-
-        # # Touch Penalties
-        a = 5 if self.gripper.left_finger2.shape.shapes_collide(self.gripper.right_finger1.shape).points else 0.0
-        b = 5 if self.gripper.left_finger1.shape.shapes_collide(self.gripper.right_finger2.shape).points else 0.0
-
-        # Penalty for fingers touching floor
-        c = 20 if self.gripper.left_finger2.shape.shapes_collide(self.floor.shape).points else 0.0
-        d = 5 if self.gripper.right_finger2.shape.shapes_collide(self.floor.shape).points else 0.0
-
-        # Penalty for object too fast
-        obj_speed = np.linalg.norm([self.object.body.velocity.x, self.object.body.velocity.y])
-        e = 5 if obj_speed > 200 else 0.0
-
-        # Penalty for excessive forces on the object
-        f = 5 if any(force > 30 for force in obs[-12:]) else 0.0
-
-        reward -= (a + b + c + d + e + f)
+        reward -= collision_penalty
 
         done = False
         success = False
@@ -262,10 +202,11 @@ class Environment(gym.Env):
         # Episode termination if max steps reached
         if self.current_step >= self.max_steps:
             done = True
-            # Reward based on success
-            if self.object.body.position.y > self.pickup_height - 100 and (condition1 and condition2):
+            if self.object.body.position.x > self.pickup_height:
                 success = True
-                print("Success!")
+
+        if collision_penalty > 0:
+            done = True
 
         return reward, done, success
 
@@ -294,156 +235,94 @@ class Environment(gym.Env):
     def close(self):
         pygame.quit()
 
-class CustomLoggingCallback(BaseCallback):
-    """
-    This callback works with DummyVecEnv to directly access environment attributes
-    """
-
-    def __init__(self, log_freq=1000, verbose=0):
-        super().__init__(verbose)
-        self.log_freq = log_freq
-
-    def _on_step(self) -> bool:
-        if self.num_timesteps % self.log_freq == 0:
-            # With DummyVecEnv, we can directly access the environment
-            if hasattr(self.training_env, 'envs'):
-                # Get the actual environment (unwrap Monitor if present)
-                env = self.training_env.envs[0]
-                if hasattr(env, 'unwrapped'):
-                    actual_env = env.unwrapped
-                else:
-                    actual_env = env
-
-                # Now we can directly access environment attributes!
-                if hasattr(actual_env, 'object') and hasattr(actual_env, 'gripper'):
-                    # Get object metrics
-                    obj_speed = np.linalg.norm([actual_env.object.body.velocity.x, actual_env.object.body.velocity.y])
-                    obj_rotation = abs(actual_env.object.body.angular_velocity)
-                    obj_height = actual_env.object.body.position.y
-
-                    # Get gripper position
-                    gripper_pos = actual_env.gripper.base.body.position
-
-                    # Calculate gripper-object distance
-                    obj_gripper_dist = np.linalg.norm([gripper_pos.x - actual_env.object.body.position.x,
-                                                      gripper_pos.y - actual_env.object.body.position.y])
-
-                    # Log all metrics to TensorBoard
-                    self.logger.record("physics/object_speed", obj_speed)
-                    self.logger.record("physics/object_rotation", obj_rotation)
-                    self.logger.record("physics/object_height", obj_height)
-                    self.logger.record("physics/gripper_object_distance", obj_gripper_dist)
-
-                    # Log observation statistics
-                    if hasattr(self.training_env, 'obs_rms'):
-                        obs_mean = self.training_env.obs_rms.mean
-                        obs_var = self.training_env.obs_rms.var
-
-
-                        # Log specific dimensions that are likely to have distance issues
-                        # Based on your observation structure:
-                        self.logger.record("normalization/obj_pos_mean", np.mean(obs_mean[0:2]))  # obj position
-                        self.logger.record("normalization/obj_vel_mean", np.mean(obs_mean[2:4]))  # obj velocity
-                        self.logger.record("normalization/distance_mean", np.mean(obs_mean[34:36]))  # distance-related mean
-
-                        # Variances
-                        self.logger.record("normalization/obj_pos_var", np.mean(obs_var[0:2]))  # obj position
-                        self.logger.record("normalization/obj_vel_var", np.mean(obs_var[2:4]))  # obj velocity
-                        self.logger.record("normalization/distance_var", np.mean(obs_var[34:36]))  # distance-related
-
-
-
-
-                    # # Log finger angles
-                    # finger_angles = [
-                    #     actual_env.gripper.left_finger1.body.angle,
-                    #     actual_env.gripper.left_finger2.body.angle,
-                    #     actual_env.gripper.right_finger1.body.angle,
-                    #     actual_env.gripper.right_finger2.body.angle
-                    # ]
-                    # for i, angle in enumerate(finger_angles):
-                    #     self.logger.record(f"gripper/finger_{i}_angle", angle)
-
-
-
-
-
-        return True
-
-def make_env(vertex, rank, design_vector, render=False):
-    """Factory that creates a fresh environment in its own process."""
-
-    def _init():
-        env = Environment(vertex, training=True, render_mode="human" if render else None,
-                          design_vector=design_vector)
-        env = Monitor(env)  # keeps episode stats
-        return env
-
-    return _init
-
-class SaveBestWithStats(EvalCallback):
-    def __init__(self, *args, vecnormalize, number=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.vecnormalize = vecnormalize  # the training wrapper
-        self.number = number  # used to save the stats with a unique name
-
-    def _on_step(self) -> bool:
-        # run the usual evaluation logic
-        old_reward = self.best_mean_reward
-        continue_training = super()._on_step()
-
-        if self.best_mean_reward > old_reward:  # new best just saved
-            if self.number is not None:
-                self.vecnormalize.save(f"normalise_stats/vecnormalize_stats_best.pkl")
-            else:
-                self.vecnormalize.save(f"normalise_stats/vecnormalize_stats_best.pkl")
-
-        return continue_training
 
 if __name__ == "__main__":
 
     N_ENVS = 8  # Number of parallel environments
+    T = 2048
+    N_MINIBATCHES = 4  # Number of minibatches per update
+
+    n_steps = T // N_ENVS  # Number of steps per environment per update
+    buffer_size = n_steps * N_ENVS
+    batch_size = buffer_size // N_MINIBATCHES
 
     # This determines the shape of the object to be picked up. If empty, a ball is created with radius 30
-    vertex = [(-30, -30), (30, -30), (0, 30)]
-    design_vector = (200, 80, 120, 80, 120)
+    vertex = [(-30, -30), (30, -30), (0, 30)]  # [(-30, -30), (-30, 30), (30, -30), (30, 30)]
 
     # Define the policy network architecture
-    policy_kwargs = {'net_arch':[256, 256], "log_std_init": 2}
+    policy_kwargs = {'net_arch': [256, 256], "log_std_init": 2}
 
-    train_env = SubprocVecEnv([make_env(vertex, i, design_vector) for i in range(N_ENVS)], start_method="spawn")
+
+    def make_env(vertex, rank, render=False):
+        """
+        Factory that creates a *fresh* environment in its own process.
+        `rank` is only used if you want per‑worker seeding or logging.
+        """
+
+        print(f"Creating environment {rank}")
+
+        def _init():
+            env = Environment(vertex, training=True, render_mode="human" if render else None)
+            env = Monitor(env)  # keeps episode stats
+            return env
+
+        return _init
+
+
+    class SaveBestWithStats(EvalCallback):
+        def __init__(self, *args, vecnormalize, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.vecnormalize = vecnormalize  # the training wrapper
+
+        def _on_step(self) -> bool:
+            # run the usual evaluation logic
+            old_reward = self.best_mean_reward
+            continue_training = super()._on_step()
+
+            if self.best_mean_reward > old_reward:  # new best just saved
+                # Create the directory if it doesn't exist
+                if not os.path.exists("normalise_stats"):
+                    os.makedirs("normalise_stats")
+                self.vecnormalize.save(f"normalise_stats/vecnormalize_stats_best.pkl")
+
+            return continue_training
+
+
+    # Training envs (headless, parallel)
+    train_env = SubprocVecEnv([make_env(vertex, i) for i in range(N_ENVS)], start_method='spawn')
     train_env = VecNormalize(train_env, norm_obs=True, norm_reward=False)
 
     # Env for saving best model
-    eval_env_fast = DummyVecEnv([make_env(vertex, 0, design_vector, render=True)])
+    eval_env_fast = DummyVecEnv([make_env(vertex, 0, render=False)])
     eval_env_fast = VecNormalize(eval_env_fast, norm_obs=True, norm_reward=False, training=False)
     eval_env_fast.obs_rms = train_env.obs_rms
 
     best_ckpt = SaveBestWithStats(
         eval_env_fast,
         vecnormalize=train_env,
-        best_model_save_path=f"models",
+        best_model_save_path=f"models/ppo_pymunk_gripper_best",
         n_eval_episodes=5,
-        eval_freq=10_000,
+        eval_freq=10000,
         deterministic=True,
         render=False,
         verbose=0,
     )
 
     # Evaluation env (still a single window so you can watch)
-    eval_env = DummyVecEnv([make_env(vertex, 0, design_vector, render=True)])
+    eval_env = DummyVecEnv([make_env(vertex, 0, render=True)])
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
     # Make callback to run 1 episode every eval_freq steps
-    eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=50000, render=True, verbose=0, deterministic=False)
+    eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=100000, render=True, verbose=0,
+                                 deterministic=False)
 
     # Instantiate PPO on the train_env, pass the callback to learn()
     model = PPO(
         "MlpPolicy",
         train_env,
-        n_steps=256,  # 256 × 8 = 2048 steps / update
-        batch_size=256,  # must divide N_ENVS × N_STEPS
+        n_steps=n_steps,
+        batch_size=batch_size,
         verbose=0,
         tensorboard_log="./ppo_gripper_tensorboard/",
         policy_kwargs=policy_kwargs,
@@ -451,14 +330,19 @@ if __name__ == "__main__":
         learning_rate=1e-3,
     )
 
-    # custom_log = CustomLoggingCallback(log_freq=1000, verbose=1)
+    start_time = time.time()
 
     model.learn(total_timesteps=3000000, callback=[eval_callback, best_ckpt])
+
+    duration = time.time() - start_time
+
+    cpu_percent = psutil.cpu_percent()
+    memory_percent = psutil.virtual_memory().percent
+    print(f"50k steps took {duration:.1f}s, CPU: {cpu_percent}%, RAM: {memory_percent}%")
+
     print("Training complete and model saved")
 
     train_env.close()
     eval_env.close()
 
-
 # tensorboard --logdir ./ppo_gripper_tensorboard/
-
