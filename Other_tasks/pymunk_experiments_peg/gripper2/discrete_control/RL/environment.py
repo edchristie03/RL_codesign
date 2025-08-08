@@ -15,9 +15,9 @@ from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocV
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 
-from pymunk_experiments_peg.grippers import Gripper2
-from pymunk_experiments_peg.objects import Ball, Floor, Poly, Walls
-from pymunk_experiments_peg import objects, grippers
+from Other_tasks.pymunk_experiments_peg.grippers import Gripper2
+from Other_tasks.pymunk_experiments_peg.objects import Ball, Floor, Poly, Walls
+from Other_tasks.pymunk_experiments_peg import objects, grippers
 
 
 class Environment(gym.Env):

@@ -9,13 +9,13 @@ from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocV
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 
-from pymunk_experiments_push.grippers import Gripper
-from pymunk_experiments_push.objects import Ball, Floor, Poly, Walls
-from pymunk_experiments_push import objects, grippers
+from Other_tasks.pymunk_experiments_push.grippers import Gripper
+from Other_tasks.pymunk_experiments_push.objects import Ball, Floor, Poly, Walls
+from Other_tasks.pymunk_experiments_push import objects, grippers
 
 class Environment(gym.Env):
 
-    def __init__(self, vertex, training=True, render_mode=None, design_vector=(150, 1e12)):
+    def __init__(self, vertex, training=True, render_mode=None):
 
         self.render_mode = render_mode
 
@@ -31,11 +31,10 @@ class Environment(gym.Env):
         grippers.display = self.surface
 
         # Define objects in the environment
-        self.gripper = Gripper(self.space, design_vector=design_vector)
+        self.gripper = Gripper(self.space)
         self.floor = Floor(self.space, 20)
         self.walls = Walls(self.space)
         self.vertex = vertex
-        self.design_vector = design_vector
 
         if self.vertex:
             self.object = Poly(self.space, self.vertex)
@@ -65,7 +64,7 @@ class Environment(gym.Env):
             self.space.remove(obj)
 
         # Recreate the objects
-        self.gripper = Gripper(self.space, self.design_vector)
+        self.gripper = Gripper(self.space)
         self.floor = Floor(self.space, radius=20)
         self.walls = Walls(self.space)
 
@@ -185,7 +184,7 @@ class Environment(gym.Env):
         if self.object.body.position.x > self.target:
             success = True
             done = True
-            # print("Success!")
+            print("Success!")
 
         return reward, done, success
 
@@ -278,7 +277,8 @@ if __name__ == "__main__":
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
     # Make callback to run 1 episode every eval_freq steps
-    eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=1000, render=True, verbose=0, deterministic=True)
+    eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000, render=True, verbose=0,
+                                 deterministic=True)
 
     # Instantiate PPO on the train_env, pass the callback to learn()
     model = PPO(

@@ -9,7 +9,7 @@ from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
-from pymunk_experiments_scoop.gripper2.discrete_control.RL.environment import Environment
+from pymunk_experiments_scoop.gripper2.discrete_control.RL.environment import Environment #############
 import random
 import numpy as np
 import pickle
@@ -26,11 +26,11 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
-shape_name, vertex = "Scoop", [(-30, -30), (30, -30), (0, 30)]
+shape_name, vertex = "Scoop", [(-30, -30), (30, -30), (0, 30)]   ###########
 
 # Simplified Co-Design Parameters
 INITIAL_SAMPLES = 5
-POPULATION_SIZE = 5
+POPULATION_SIZE = 10
 OFFSPRING_SIZE = 50  # 50 Generate many candidates but only train the best
 NUM_GENERATIONS = 10
 UCB_KAPPA = 3.0
@@ -39,7 +39,7 @@ CROSSOVER_RATE = 0.8
 TOURNAMENT_SIZE = 2
 
 # Surrogate filtering thresholds
-MIN_PREDICTED_FITNESS = 200000  # Don't train policies below this predicted fitness
+MIN_PREDICTED_FITNESS = 200000  # Don't train policies below this predicted fitness    ###########
 MAX_POLICIES_PER_GENERATION = 5  # Limit expensive training
 
 # Neural Network Parameters
@@ -51,7 +51,7 @@ NN_DROPOUT = 0.2
 NN_ENSEMBLE_SIZE = 5
 
 # Design vector bounds
-BOUNDS = {
+BOUNDS = {                              ##############
     'finger1_length': (150, 400),
     'finger2_length': (30, 400),
     'finger3_length': (30, 400),
@@ -1598,7 +1598,6 @@ class BaselineCoDesign(GACoDesign):
         print("=== Baseline: Skipping Surrogate Training ===")
         return
 
-
 def run_controlled_comparison(base_experiment_id, n_runs=3):
     """Run both methods with controlled seeds for fair comparison"""
 
@@ -1954,5 +1953,5 @@ if __name__ == "__main__":
         # Run comparison study
         base_experiment_id = get_next_comparison_experiment_id()
         print(f"🔬 Starting comparison study (base ID: {base_experiment_id})")
-        N_COMPARISON_RUNS = 2
+        N_COMPARISON_RUNS = 3
         surrogate_results, baseline_results = run_controlled_comparison(base_experiment_id, n_runs=N_COMPARISON_RUNS)

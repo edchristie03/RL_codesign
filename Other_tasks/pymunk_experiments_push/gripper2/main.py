@@ -3,9 +3,9 @@ import pymunk
 import numpy as np
 
 
-from pymunk_experiments_push.objects import Ball, Poly, Floor, Walls
-from pymunk_experiments_push.grippers import Gripper
-from pymunk_experiments_push import objects, grippers
+from Other_tasks.pymunk_experiments_push.objects import Ball, Poly, Floor, Walls
+from Other_tasks.pymunk_experiments_push.grippers import Gripper
+from Other_tasks.pymunk_experiments_push import objects, grippers
 
 def game(space, object):
 

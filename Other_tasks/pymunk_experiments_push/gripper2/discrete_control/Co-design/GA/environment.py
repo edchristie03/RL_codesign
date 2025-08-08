@@ -9,9 +9,9 @@ from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocV
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 
-from pymunk_experiments_push.grippers import Gripper
-from pymunk_experiments_push.objects import Ball, Floor, Poly, Walls
-from pymunk_experiments_push import objects, grippers
+from Other_tasks.pymunk_experiments_push.grippers import Gripper
+from Other_tasks.pymunk_experiments_push.objects import Ball, Floor, Poly, Walls
+from Other_tasks.pymunk_experiments_push import objects, grippers
 
 class Environment(gym.Env):
     metadata = {
