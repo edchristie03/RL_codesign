@@ -1130,7 +1130,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_indi
                 frame = np.array(frame)
             else:
                 print(f"  Warning: render() returned {type(frame)}, could not convert")
-                env.close()
+                underlying_env.close()
                 continue
 
             # Ensure frame is uint8 format
