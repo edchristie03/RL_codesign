@@ -2,7 +2,7 @@ from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
-from environment import Environment
+from pymunk_experiments.gripper2.discrete_control.RL.environment import Environment
 import random
 import numpy as np
 import pickle
@@ -827,6 +827,7 @@ def test_best_design(experiment_id):
     except FileNotFoundError:
         print("No results found. Run optimization first.")
 
+
 def analyze_results(experiment_id):
     """Analyze CMA-ES optimization results"""
     try:
@@ -897,6 +898,41 @@ def analyze_results(experiment_id):
 
                 print(f"{gen_num:3d} | {mean_design_str:11s} | {best_fitness:8.1f} | {mean_fitness:8.1f} | "
                       f"{std_fitness:7.1f} | {sigma:5.1f} | {trained_this_gen:7d} | {total_trained:13d}")
+
+            # Create standalone fitness evolution plot
+            if generations:
+                plt.figure(figsize=(12, 8))
+
+                # Main fitness plot
+                plt.errorbar(generations, mean_fitnesses, yerr=std_fitnesses,
+                             label='Mean ± Std', marker='o', capsize=5, color='blue',
+                             linewidth=2, markersize=6, alpha=0.8)
+                plt.plot(generations, best_fitnesses, 'r-', marker='s',
+                         label='Best', linewidth=3, markersize=7)
+
+                # Add annotations for key points
+                max_fitness_idx = best_fitnesses.index(max(best_fitnesses))
+                plt.annotate(f'Best: {max(best_fitnesses):.2f}\nGen: {generations[max_fitness_idx]}',
+                             xy=(generations[max_fitness_idx], max(best_fitnesses)),
+                             xytext=(10, 10), textcoords='offset points',
+                             bbox=dict(boxstyle='round,pad=0.5', fc='yellow', alpha=0.7),
+                             arrowprops=dict(arrowstyle='->', connectionstyle='arc3,rad=0'))
+
+                plt.xlabel('Generation', fontsize=14)
+                plt.ylabel('Fitness', fontsize=14)
+                plt.title(f'CMA-ES Fitness Evolution - Experiment {experiment_id}', fontsize=16, fontweight='bold')
+                plt.legend(fontsize=12)
+                plt.grid(True, alpha=0.3)
+
+                # Add some styling
+                plt.tight_layout()
+
+                # Save standalone fitness plot
+                fitness_plot_path = f"Experiments/{experiment_id}/fitness_evolution.png"
+                plt.savefig(fitness_plot_path, dpi=300, bbox_inches='tight')
+                print(f"\nStandalone fitness evolution plot saved to: {fitness_plot_path}")
+
+                plt.show()
 
             # Create comprehensive plots
             if generations:
@@ -975,14 +1011,15 @@ def analyze_results(experiment_id):
 
                 plt.tight_layout()
 
-                # Save plot
+                # Save comprehensive plot
                 plot_path = f"Experiments/{experiment_id}/cmaes_analysis.png"
                 plt.savefig(plot_path, dpi=300, bbox_inches='tight')
-                print(f"\nCMA-ES analysis plot saved to: {plot_path}")
+                print(f"\nCMA-ES comprehensive analysis plot saved to: {plot_path}")
 
                 plt.show()
 
-                plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=100, save_individual_frames=False)
+                plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=100,
+                                      save_individual_frames=False)
 
     except FileNotFoundError:
         print("No results found. Run optimization first.")

@@ -88,7 +88,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             sample_size=sample_size,
             best_model_save_path=models_dir,
             n_eval_episodes=10,
-            eval_freq=100,
+            eval_freq=10000,
             deterministic=True,
             render=False,
             verbose=0,
@@ -106,7 +106,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             learning_rate=1e-3,
         )
 
-        model.learn(total_timesteps=1000, callback=[best_ckpt])
+        model.learn(total_timesteps=4000000, callback=[best_ckpt])
 
         train_env.close()
         eval_env_fast.close()

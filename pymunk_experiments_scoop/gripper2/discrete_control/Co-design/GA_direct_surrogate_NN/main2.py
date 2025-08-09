@@ -952,7 +952,7 @@ def analyze_results(experiment_id):
     except FileNotFoundError:
         print("No results found. Run optimization first.")
 
-def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_individual_frames=True):
+def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_individual_frames=True):
     """
     Visualize gripper design evolution by rendering the global best design from each generation
 
@@ -1903,7 +1903,7 @@ def convert_numpy_types(obj):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
+    OPTION = 4  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

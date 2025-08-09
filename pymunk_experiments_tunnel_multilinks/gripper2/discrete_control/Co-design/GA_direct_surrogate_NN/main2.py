@@ -9,7 +9,7 @@ from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
-from pymunk_experiments_tunnel_multilinks.gripper2.discrete_control.RL.environment import Environment
+from pymunk_experiments_tunnel_multilinks.gripper2.discrete_control.RL.environment import Environment #############
 import random
 import numpy as np
 import pickle
@@ -26,20 +26,20 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
-shape_name, vertex = "Equi Triangle", [(-30, -30), (30, -30), (0, 30)] #"Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
+shape_name, vertex = "Equi Triangle", [(-30, -30), (30, -30), (0, 30)]   ###########
 
 # Simplified Co-Design Parameters
-INITIAL_SAMPLES = 10
+INITIAL_SAMPLES = 5
 POPULATION_SIZE = 10
-OFFSPRING_SIZE = 10  # 50 Generate many candidates but only train the best
+OFFSPRING_SIZE = 50  # 50 Generate many candidates but only train the best
 NUM_GENERATIONS = 10
-UCB_KAPPA = 2.0
-MUTATION_RATE = 0.3
+UCB_KAPPA = 3.0
+MUTATION_RATE = 0.8
 CROSSOVER_RATE = 0.8
-TOURNAMENT_SIZE = 3
+TOURNAMENT_SIZE = 2
 
 # Surrogate filtering thresholds
-MIN_PREDICTED_FITNESS = -200000  # Don't train policies below this predicted fitness
+MIN_PREDICTED_FITNESS = 200000  # Don't train policies below this predicted fitness    ###########
 MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training
 
 # Neural Network Parameters
@@ -50,13 +50,13 @@ NN_EPOCHS = 500
 NN_DROPOUT = 0.2
 NN_ENSEMBLE_SIZE = 5
 
+# Design vector bounds              ############
 # Design vector bounds
 BOUNDS = {
     'base_width': (50, 300),
-    'finger_length': (30, 150),
+    'left_finger_1': (30, 150),
     'amount': (1, 5),
 }
-
 
 class SurrogateNN(nn.Module):
     """Neural network that directly predicts design fitness"""
@@ -86,7 +86,7 @@ class SurrogateNN(nn.Module):
 class DirectSurrogateEnsemble:
     """Ensemble that directly predicts fitness from design vectors"""
 
-    def __init__(self, input_dim=3, hidden_sizes=[256, 128, 64], ensemble_size=5, dropout_rate=0.2):
+    def __init__(self, input_dim, hidden_sizes=[256, 128, 64], ensemble_size=5, dropout_rate=0.2):
         self.input_dim = input_dim
         self.hidden_sizes = hidden_sizes
         self.ensemble_size = ensemble_size
@@ -193,7 +193,7 @@ class DirectSurrogateEnsemble:
         return mean_pred
 
 
-class SimplifiedCoDesign:
+class GACoDesign:
     """Ultra-simplified co-design: only train policies for promising designs"""
 
     def __init__(self, experiment_id):
@@ -264,14 +264,14 @@ class SimplifiedCoDesign:
 
     def create_individual(self):
         """Create a random design vector within bounds"""
-        design = tuple(
-            round(random.uniform(*BOUNDS[param]), 0)
-            for param in ['base_width', 'finger_length', 'amount']
-        )
+        design = []
+        for param, (min_val, max_val) in BOUNDS.items():
+            value = round(random.uniform(min_val, max_val))
+            design.append(int(value))
 
-        return tuple(int(round(x,0)) for x in design)
+        return tuple(design)
 
-    def train_and_evaluate_design(self, design_vector, generation):
+    def train_and_evaluate_design(self, design_vector, generation, seed=None):
         """Train a policy for a design and evaluate it"""
         print(f"🔧 Training policy for design: {design_vector}")
 
@@ -280,6 +280,10 @@ class SimplifiedCoDesign:
 
         def make_env(vertex, rank, design_vector, render=False):
             def _init():
+
+                env_seed = seed + rank
+                set_all_seeds(env_seed)  # Set seeds in the subprocess
+
                 env = Environment(vertex, training=True, render_mode="human" if render else None,
                                   design_vector=design_vector)
                 env = Monitor(env)
@@ -347,7 +351,7 @@ class SimplifiedCoDesign:
             learning_rate=1e-3,
         )
 
-        model.learn(total_timesteps=3000000, callback=[best_ckpt])
+        model.learn(total_timesteps=5000000, callback=[best_ckpt])
 
         train_env.close()
         eval_env_fast.close()
@@ -438,7 +442,7 @@ class SimplifiedCoDesign:
 
         # Train surrogate
         self.nn_model = DirectSurrogateEnsemble(
-            input_dim=3,
+            input_dim=len(BOUNDS),
             hidden_sizes=NN_HIDDEN_SIZES,
             ensemble_size=NN_ENSEMBLE_SIZE,
             dropout_rate=NN_DROPOUT
@@ -639,17 +643,61 @@ class SimplifiedCoDesign:
         with open(f"Experiments/{self.experiment_id}/evolution_data/generation_{generation}.pkl", 'wb') as f:
             pickle.dump(data, f)
 
-    def run_optimization(self):
+    def generate_initial_samples(self):
+        """Generate 100k samples, cluster them, and return cluster centers"""
+        from sklearn.cluster import KMeans
+        from sklearn.preprocessing import StandardScaler
+        from collections import defaultdict
+
+        print("=== Generating 100,000 initial samples ===")
+
+        # Generate 100,000 random designs
+        all_samples = []
+        for i in range(100000):
+            design = self.create_individual()
+            all_samples.append(design)
+
+        samples_array = np.array(all_samples)
+
+        # Standardize the features for clustering
+        scaler = StandardScaler()
+        samples_scaled = scaler.fit_transform(samples_array)
+
+        # Cluster into INITIAL_SAMPLES clusters
+        print(f"Clustering into {INITIAL_SAMPLES} clusters...")
+        kmeans = KMeans(n_clusters=INITIAL_SAMPLES, random_state=42, n_init=10)
+        cluster_labels = kmeans.fit_predict(samples_scaled)
+
+        # Get cluster centers in original space
+        cluster_centers_scaled = kmeans.cluster_centers_
+        cluster_centers = scaler.inverse_transform(cluster_centers_scaled)
+
+        # Round to integers and convert back to tuples
+        diverse_designs = []
+        for center in cluster_centers:
+            # Round each parameter to nearest integer within bounds
+            design = []
+            for i, (param, (min_val, max_val)) in enumerate(BOUNDS.items()):
+                value = int(round(np.clip(center[i], min_val, max_val)))
+                design.append(value)
+            diverse_designs.append(tuple(design))
+
+        return diverse_designs
+
+    def run_optimization(self, base_seed=None):
         """Run the simplified co-design optimization"""
         print("=== SIMPLIFIED CO-DESIGN OPTIMIZATION ===")
 
         # Initial sampling - train a few random designs
         print(f"=== Initial Sampling ({INITIAL_SAMPLES} designs) ===")
-        initial_designs = [self.create_individual() for _ in range(INITIAL_SAMPLES)]
+        initial_designs = self.generate_initial_samples()
+
+        for i, design in enumerate(initial_designs):
+            print(f"Initial design {i + 1}/{INITIAL_SAMPLES}: {design}")
 
         for i, design in enumerate(initial_designs):
             print(f"Training initial design {i + 1}/{len(initial_designs)}")
-            self.train_and_evaluate_design(design, generation=0)
+            self.train_and_evaluate_design(design, generation=0, seed=base_seed)
 
         # Fit initial surrogate
         self.fit_surrogate()
@@ -676,9 +724,10 @@ class SimplifiedCoDesign:
             # Train policies only for promising candidates
             print(f"Training {len(promising_candidates)} promising candidates:")
             actual_results = []
-            for candidate in promising_candidates:
-                if candidate not in self.trained_designs:  # Don't retrain
-                    fitness = self.train_and_evaluate_design(candidate, generation)
+
+            for candidate_idx, candidate in enumerate(promising_candidates):
+                if candidate not in self.trained_designs:
+                    fitness = self.train_and_evaluate_design(candidate, generation, seed=base_seed)
                     actual_results.append(fitness)
                 else:
                     # Already trained, get existing fitness
@@ -902,7 +951,7 @@ def analyze_results(experiment_id):
     except FileNotFoundError:
         print("No results found. Run optimization first.")
 
-def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_individual_frames=True):
+def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_individual_frames=True):
     """
     Visualize gripper design evolution by rendering the global best design from each generation
 
@@ -972,12 +1021,6 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_indi
         gen_num = info['generation']
         design = info['global_best_design']
 
-        print(f"Rendering generation {gen_num} ({i + 1}/{len(design_info)}): {design}")
-
-        # Debug: Print design details
-        print("  Global best design:", design, "Type:", type(design))
-        print("  Is design in trained_designs?", design in trained_designs)
-
         try:
             # Find the trained model for this design
             model_path = None
@@ -989,14 +1032,14 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_indi
                 model_path = model_info.get('model_path')
                 stats_path = model_info.get('stats_path')
 
-                print(f"  Found design in trained_designs. Model path: {model_path}")
+
 
                 # Check if the model path exists, if not try with .zip extension
                 if model_path and os.path.exists(model_path):
                     print(f"  Using trained model: {model_path}")
                 elif model_path and os.path.exists(model_path + '.zip'):
                     model_path = model_path + '.zip'
-                    print(f"  Using trained model (zip): {model_path}")
+
                 else:
                     print(
                         f"  Model path issue - path: {model_path}, exists: {os.path.exists(model_path) if model_path else False}")
@@ -1052,7 +1095,6 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_indi
             for step in range(steps_before_screenshot):
                 if use_trained_model:
                     action, _ = model.predict(obs, deterministic=True)
-                    print(f"  Step {step + 1}: Using trained model action {action}")
                 else:
                     # Use semi-intelligent random actions
                     action = test_env.action_space.sample()
@@ -1087,7 +1129,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_indi
                 frame = np.array(frame)
             else:
                 print(f"  Warning: render() returned {type(frame)}, could not convert")
-                env.close()
+                underlying_env.close()
                 continue
 
             # Ensure frame is uint8 format
@@ -1256,7 +1298,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=1000, save_indi
 
         # Calculate parameter changes
         print("\nParameter Evolution:")
-        param_names = ['base_width', 'left_finger_1', 'amount']
+        param_names = ['left_finger_1', 'amount']
         for i in range(min(len(initial_design), len(param_names))):
             initial_val = initial_design[i]
             final_val = final_design[i]
@@ -1528,16 +1570,349 @@ def print_experiment_config(experiment_id):
     except Exception as e:
         print(f"❌ Unexpected error reading configuration: {e}")
 
+class BaselineCoDesign(GACoDesign):
+    """Baseline version without surrogate filtering"""
+
+    def __init__(self, experiment_id):
+        super().__init__(experiment_id)
+        self.method_name = "baseline"
+
+    def select_promising_candidates(self, candidates, generation):
+        """No surrogate - just random selection"""
+        print("=== Baseline: Random Selection (No Surrogate) ===")
+
+        # Random selection instead of surrogate filtering
+        selected = random.sample(candidates, min(MAX_POLICIES_PER_GENERATION, len(candidates)))
+        print(f"Randomly selected {len(selected)} candidates for training")
+
+        # Print selected candidates
+        for i, design in enumerate(selected):
+            print(f"  {i + 1}. {design}")
+
+        return selected, []  # No prediction data
+
+    def fit_surrogate(self):
+        """Override - don't train surrogate for baseline"""
+        print("=== Baseline: Skipping Surrogate Training ===")
+        return
+
+def run_controlled_comparison(base_experiment_id, n_runs=3):
+    """Run both methods with controlled seeds for fair comparison"""
+
+    print(f"🔬 RUNNING CONTROLLED COMPARISON ({n_runs} runs each)")
+    print("=" * 60)
+
+    surrogate_results = []
+    baseline_results = []
+
+    # Use same seeds for both methods to ensure fair comparison
+    base_seeds = [42 + i * 100 for i in range(n_runs)]
+
+    for run in range(n_runs):
+        seed = base_seeds[run]
+        print(f"\n🔄 RUN {run + 1}/{n_runs} (seed={seed})")
+        print("-" * 40)
+
+        # Set seeds for reproducibility
+        set_all_seeds(seed)
+
+        # Run surrogate version
+        print("🧠 Running SURROGATE method...")
+        surrogate_exp_id = f"Comparisons/{base_experiment_id}/surrogate_run{run}"
+        surrogate_exp = GACoDesign(surrogate_exp_id)
+        surrogate_design, surrogate_fitness = surrogate_exp.run_optimization(base_seed=seed)
+
+        surrogate_results.append({
+            'experiment_id': surrogate_exp_id,
+            'final_fitness': surrogate_fitness,
+            'design': surrogate_design,
+            'designs_trained': len(surrogate_exp.trained_designs),
+            'method': 'surrogate'
+        })
+
+        analyze_results(surrogate_exp_id)
+        analyze_surrogate_predictions(surrogate_exp_id)
+
+        # Reset seeds to same values for fair comparison
+        set_all_seeds(seed)
+
+        # Run baseline version
+        print("🎲 Running BASELINE method...")
+        baseline_exp_id = f"Comparisons/{base_experiment_id}/baseline_run{run}"
+        baseline_exp = BaselineCoDesign(baseline_exp_id)
+        baseline_design, baseline_fitness = baseline_exp.run_optimization(base_seed=seed)
+        baseline_results.append({
+            'experiment_id': baseline_exp_id,
+            'final_fitness': baseline_fitness,
+            'design': baseline_design,
+            'designs_trained': len(baseline_exp.trained_designs),
+            'method': 'baseline'
+        })
+
+        analyze_results(baseline_exp_id)
+
+        print(f"Run {run + 1} Results:")
+        print(f"  Surrogate: {surrogate_fitness:.2f} ({len(surrogate_exp.trained_designs)} designs)")
+        print(f"  Baseline:  {baseline_fitness:.2f} ({len(baseline_exp.trained_designs)} designs)")
+
+    # Analyze results
+    analyze_comparison_results(surrogate_results, baseline_results, base_experiment_id)
+
+    return surrogate_results, baseline_results
+
+def analyze_comparison_results(surrogate_results, baseline_results, base_experiment_id):
+    """Analyze and compare results from both methods"""
+
+    print(f"\n📊 COMPARISON ANALYSIS")
+    print("=" * 50)
+
+    # Extract fitness values
+    surrogate_fitness = [r['final_fitness'] for r in surrogate_results]
+    baseline_fitness = [r['final_fitness'] for r in baseline_results]
+
+    surrogate_designs_trained = [r['designs_trained'] for r in surrogate_results]
+    baseline_designs_trained = [r['designs_trained'] for r in baseline_results]
+
+    # Basic statistics
+    print(f"📈 FINAL FITNESS COMPARISON:")
+    print(f"  Surrogate: {np.mean(surrogate_fitness):.1f} ± {np.std(surrogate_fitness):.1f}")
+    print(f"  Baseline:  {np.mean(baseline_fitness):.1f} ± {np.std(baseline_fitness):.1f}")
+    print(f"  Improvement: {np.mean(surrogate_fitness) - np.mean(baseline_fitness):+.1f}")
+
+    print(f"\n🎯 SAMPLE EFFICIENCY:")
+    print(
+        f"  Surrogate designs trained: {np.mean(surrogate_designs_trained):.1f} ± {np.std(surrogate_designs_trained):.1f}")
+    print(
+        f"  Baseline designs trained:  {np.mean(baseline_designs_trained):.1f} ± {np.std(baseline_designs_trained):.1f}")
+
+    # Calculate sample efficiency (fitness per design trained)
+    surrogate_efficiency = [f / d for f, d in zip(surrogate_fitness, surrogate_designs_trained)]
+    baseline_efficiency = [f / d for f, d in zip(baseline_fitness, baseline_designs_trained)]
+
+    print(f"\n⚡ EFFICIENCY (Fitness per Design Trained):")
+    print(f"  Surrogate: {np.mean(surrogate_efficiency):.2f} ± {np.std(surrogate_efficiency):.2f}")
+    print(f"  Baseline:  {np.mean(baseline_efficiency):.2f} ± {np.std(baseline_efficiency):.2f}")
+
+    # Statistical significance test
+    from scipy import stats
+
+    # Test for final fitness
+    fitness_t_stat, fitness_p_value = stats.ttest_ind(surrogate_fitness, baseline_fitness)
+    print(f"\n🧮 STATISTICAL TESTS:")
+    print(f"  Final Fitness t-test: t={fitness_t_stat:.3f}, p={fitness_p_value:.4f}")
+
+    # Test for efficiency
+    eff_t_stat, eff_p_value = stats.ttest_ind(surrogate_efficiency, baseline_efficiency)
+    print(f"  Efficiency t-test: t={eff_t_stat:.3f}, p={eff_p_value:.4f}")
+
+    # Effect size (Cohen's d)
+    def cohens_d(group1, group2):
+        pooled_std = np.sqrt(((len(group1) - 1) * np.var(group1, ddof=1) +
+                              (len(group2) - 1) * np.var(group2, ddof=1)) /
+                             (len(group1) + len(group2) - 2))
+        return (np.mean(group1) - np.mean(group2)) / pooled_std
+
+    fitness_effect_size = cohens_d(surrogate_fitness, baseline_fitness)
+    efficiency_effect_size = cohens_d(surrogate_efficiency, baseline_efficiency)
+
+    print(f"  Effect size (Cohen's d):")
+    print(f"    Final Fitness: {fitness_effect_size:.3f}")
+    print(f"    Efficiency: {efficiency_effect_size:.3f}")
+
+    # Create visualization
+    create_comparison_plots(surrogate_results, baseline_results, base_experiment_id)
+
+    # Save comparison results
+    save_comparison_results(surrogate_results, baseline_results, base_experiment_id)
+
+def save_comparison_results(surrogate_results, baseline_results, base_experiment_id):
+    """Save raw comparison results"""
+
+    # Create comparison directory
+    comparison_dir = f"Experiments/Comparisons/{base_experiment_id}"
+    os.makedirs(comparison_dir, exist_ok=True)
+
+    # Simple data structure with raw results
+    comparison_data = {
+        'metadata': {
+            'base_experiment_id': base_experiment_id,
+            'timestamp': datetime.now().isoformat(),
+            'n_runs': len(surrogate_results)
+        },
+        'surrogate_results': surrogate_results,
+        'baseline_results': baseline_results,
+        'experimental_parameters': {
+            'initial_samples': INITIAL_SAMPLES,
+            'population_size': POPULATION_SIZE,
+            'offspring_size': OFFSPRING_SIZE,
+            'num_generations': NUM_GENERATIONS,
+            'max_policies_per_generation': MAX_POLICIES_PER_GENERATION,
+            'min_predicted_fitness': MIN_PREDICTED_FITNESS,
+            'design_bounds': BOUNDS
+        }
+    }
+
+    # Save as pickle for exact reproduction
+    pickle_path = f"{comparison_dir}/comparison_results.pkl"
+    with open(pickle_path, 'wb') as f:
+        pickle.dump(comparison_data, f)
+
+    json_data = convert_numpy_types(comparison_data)
+
+    # Save as JSON for easy reading
+    json_path = f"{comparison_dir}/comparison_results.json"
+    with open(json_path, 'w') as f:
+        json.dump(json_data, f, indent=2)
+
+    print(f"💾 Comparison results saved to:")
+    print(f"   📊 JSON: {json_path}")
+    print(f"   🗄️  Pickle: {pickle_path}")
+
+def create_comparison_plots(surrogate_results, baseline_results, base_experiment_id):
+    """Create comparison visualization with clear legends and labels"""
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+
+    # Plot 1: Final Fitness Comparison
+    methods = ['Surrogate', 'Baseline']
+    fitness_means = [
+        np.mean([r['final_fitness'] for r in surrogate_results]),
+        np.mean([r['final_fitness'] for r in baseline_results])
+    ]
+    fitness_stds = [
+        np.std([r['final_fitness'] for r in surrogate_results]),
+        np.std([r['final_fitness'] for r in baseline_results])
+    ]
+
+    # Bar plot with labels
+    bars1 = axes[0].bar(methods, fitness_means, yerr=fitness_stds, capsize=5,
+                        color=['#1f77b4', '#ff7f0e'], alpha=0.7,
+                        label='Mean ± Std')
+
+    # Add value labels on bars
+    for i, (mean, std) in enumerate(zip(fitness_means, fitness_stds)):
+        axes[0].text(i, mean + std + max(fitness_means) * 0.02,
+                     f'{mean:.1f}±{std:.1f}',
+                     ha='center', va='bottom', fontweight='bold')
+
+    axes[0].set_ylabel('Final Fitness Score')
+    axes[0].set_title('Final Fitness Comparison\n(Higher is Better)')
+    axes[0].grid(True, alpha=0.3)
+
+    # Add individual run points with legend
+    surrogate_fitness = [r['final_fitness'] for r in surrogate_results]
+    baseline_fitness = [r['final_fitness'] for r in baseline_results]
+
+    scatter1 = axes[0].scatter([0] * len(surrogate_fitness), surrogate_fitness,
+                               color='darkblue', alpha=0.8, s=60,
+                               label='Individual Runs', marker='o', edgecolor='white', linewidth=1)
+    axes[0].scatter([1] * len(baseline_fitness), baseline_fitness,
+                    color='darkorange', alpha=0.8, s=60,
+                    marker='o', edgecolor='white', linewidth=1)
+
+    # Add legend for first plot
+    axes[0].legend(loc='upper right')
+
+    # Plot 2: Sample Efficiency
+    surrogate_efficiency = [r['final_fitness'] / r['designs_trained'] for r in surrogate_results]
+    baseline_efficiency = [r['final_fitness'] / r['designs_trained'] for r in baseline_results]
+
+    efficiency_means = [np.mean(surrogate_efficiency), np.mean(baseline_efficiency)]
+    efficiency_stds = [np.std(surrogate_efficiency), np.std(baseline_efficiency)]
+
+    bars2 = axes[1].bar(methods, efficiency_means, yerr=efficiency_stds, capsize=5,
+                        color=['#1f77b4', '#ff7f0e'], alpha=0.7,
+                        label='Mean ± Std')
+
+    # Add value labels on bars
+    for i, (mean, std) in enumerate(zip(efficiency_means, efficiency_stds)):
+        axes[1].text(i, mean + std + max(efficiency_means) * 0.02,
+                     f'{mean:.2f}±{std:.2f}',
+                     ha='center', va='bottom', fontweight='bold')
+
+    axes[1].set_ylabel('Fitness Score per Design Trained')
+    axes[1].set_title('Sample Efficiency Comparison\n(Higher is Better)')
+    axes[1].grid(True, alpha=0.3)
+
+    # Add individual efficiency points
+    axes[1].scatter([0] * len(surrogate_efficiency), surrogate_efficiency,
+                    color='darkblue', alpha=0.8, s=60,
+                    label='Individual Runs', marker='o', edgecolor='white', linewidth=1)
+    axes[1].scatter([1] * len(baseline_efficiency), baseline_efficiency,
+                    color='darkorange', alpha=0.8, s=60,
+                    marker='o', edgecolor='white', linewidth=1)
+
+    # Add legend for second plot
+    axes[1].legend(loc='upper right')
+
+    # Add overall figure title
+    fig.suptitle(f'Method Comparison Results: {base_experiment_id}',
+                 fontsize=16, fontweight='bold', y=0.98)
+
+    # Add method color legend at figure level
+    from matplotlib.patches import Patch
+    legend_elements = [
+        Patch(facecolor='#1f77b4', alpha=0.7, label='Surrogate Method'),
+        Patch(facecolor='#ff7f0e', alpha=0.7, label='Baseline Method')
+    ]
+    fig.legend(handles=legend_elements, loc='upper center',
+               bbox_to_anchor=(0.5, 0.02), ncol=2, frameon=True)
+
+    plt.tight_layout()
+    plt.subplots_adjust(top=0.9, bottom=0.1)
+
+    # Save plot
+    plot_path = f"Experiments/Comparisons/{base_experiment_id}/plots.png"
+    plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+    print(f"📈 Comparison plot saved to: {plot_path}")
+    plt.show()
+
+def get_next_comparison_experiment_id():
+    """Get the next experiment ID"""
+    if not os.path.exists("Experiments/Comparisons"):
+        os.makedirs("Experiments/Comparisons")
+        return 1
+
+    existing_ids = [int(f) for f in os.listdir("Experiments/Comparisons") if f.isdigit()]
+    return max(existing_ids, default=0) + 1
+
+def set_all_seeds(seed):
+    """Set all random seeds for reproducibility"""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+
+def convert_numpy_types(obj):
+    """Recursively convert NumPy types to native Python types for JSON serialization"""
+    if isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif isinstance(obj, dict):
+        return {key: convert_numpy_types(value) for key, value in obj.items()}
+    elif isinstance(obj, list):
+        return [convert_numpy_types(item) for item in obj]
+    else:
+        return obj
+
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 3  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 4  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()
         print(f"Starting simplified co-design experiment {experiment_id}")
 
-        codesign = SimplifiedCoDesign(experiment_id)
-        best_design, best_fitness = codesign.run_optimization()
+        seed = 42  # Fixed seed for reproducibility
+        set_all_seeds(seed)
+
+        codesign = GACoDesign(experiment_id)
+        best_design, best_fitness = codesign.run_optimization(base_seed=seed)
 
         print(f"\nOptimization complete!")
         print(f"Best design: {best_design}")
@@ -1571,3 +1946,10 @@ if __name__ == "__main__":
 
         experiment_id = get_next_experiment_id() - 1
         print_experiment_config(experiment_id=experiment_id)
+
+    elif OPTION == 6:
+        # Run comparison study
+        base_experiment_id = get_next_comparison_experiment_id()
+        print(f"🔬 Starting comparison study (base ID: {base_experiment_id})")
+        N_COMPARISON_RUNS = 3
+        surrogate_results, baseline_results = run_controlled_comparison(base_experiment_id, n_runs=N_COMPARISON_RUNS)
