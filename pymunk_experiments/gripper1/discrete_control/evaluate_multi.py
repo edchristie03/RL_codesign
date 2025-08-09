@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 shape_vertices = {
     "Circle":          [],
     "Square":          [(-30, -30), (30, -30), (30, 30), (-30, 30)],
-    "RA triangle":     [(-30, -30), (30, -30), (30, 30)],
+    # "RA triangle":     [(-30, -30), (30, -30), (30, 30)],
     "Equi Triangle":   [(-30, -30), (30, -30), (0, 30)]}
 #     "Half Trapezoid":  [(-30, -30), (30, -30), (0, 30), (-30, 30)],
 #     "Tall Rectangle":  [(-10, -30), (0, -30), (0, 30), (-10, 30)],

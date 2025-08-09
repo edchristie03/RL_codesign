@@ -10,7 +10,7 @@ from pymunk_experiments_scoop import objects, grippers
 def game(space):
 
     floor = Floor(space, 20)
-    gripper = Gripper2(space, (200, 100, 50))  # finger_length, number_of_fingers
+    gripper = Gripper2(space, (200, 200, 150, 200))  # finger_length, number_of_fingers
     walls = Walls(space)
     object = Ball(space, 30)  # radius
 
@@ -29,26 +29,11 @@ def game(space):
                     gripper.left_fingers[-2].body.angle += 0.1
                 if event.key == pygame.K_DOWN:
                     gripper.left_fingers[-2].body.angle -= 0.1
-                # Left finger 1
                 if event.key == pygame.K_q:  # open
-                    gripper.left_finger1.body.angle -= 0.1 if gripper.left_finger1.body.angle > -1 else 0.0
+                    gripper.left_fingers[-3].body.angle += 0.1
                 if event.key == pygame.K_a:  # close
-                    gripper.left_finger1.body.angle += 0.1 if gripper.left_finger1.body.angle < 0.7 else 0.0
-                # Right finger 1
-                if event.key == pygame.K_w:  # open
-                    gripper.right_finger1.body.angle += 0.1 if gripper.right_finger1.body.angle < 1 else 0.0
-                if event.key == pygame.K_s:  # close
-                    gripper.right_finger1.body.angle -= 0.1 if gripper.right_finger1.body.angle > -0.7 else 0.0
-                # Left finger 2
-                if event.key == pygame.K_e:  # open
-                    gripper.left_finger2.body.angle -= 0.1 if gripper.left_finger2.body.angle > -0.5 else 0.0
-                if event.key == pygame.K_d:  # close
-                    gripper.left_finger2.body.angle += 0.1 if gripper.left_finger2.body.angle < 1.5 else 0.0
-                # Right finger 2
-                if event.key == pygame.K_r:  # open
-                    gripper.right_finger2.body.angle += 0.1 if gripper.right_finger2.body.angle < 0.5 else 0.0
-                if event.key == pygame.K_f:  # close
-                    gripper.right_finger2.body.angle -= 0.1 if gripper.right_finger2.body.angle > -1.5 else 0.0
+                    gripper.left_fingers[-3].body.angle -= 0.1
+
 
 
         # Reward for being vertical (sin(angle) close to 0)
