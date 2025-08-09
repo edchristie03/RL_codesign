@@ -1028,7 +1028,7 @@ def analyze_surrogate_predictions(experiment_id):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 3  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 2  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()
