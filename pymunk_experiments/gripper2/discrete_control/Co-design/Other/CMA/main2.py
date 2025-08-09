@@ -86,6 +86,7 @@ def train_from_scratch(id, design_vector, generation, experiment_id):
 
     models_dir = f"Experiments/{experiment_id}/models/{shape_name}_Gen{generation}_ID_{id}"
     os.makedirs(models_dir, exist_ok=True)
+
     best_ckpt = SaveBestWithStats(
         eval_env,
         vecnormalize=train_env,

@@ -12,7 +12,7 @@ from sklearn.preprocessing import StandardScaler
 from main2 import set_all_seeds, BOUNDS, vertex
 
 # Import the RL training components
-from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
@@ -80,6 +80,12 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
         models_dir = f"Experiments/RandomSampling/{experiment_id}/models/n{sample_size}_design_{design_id}"
         os.makedirs(models_dir, exist_ok=True)
 
+        # Stop training if no model improvement after 10 evaluations
+        stop_callback = StopTrainingOnNoModelImprovement(
+            max_no_improvement_evals=19,
+            min_evals=10,
+            verbose=1)
+
         best_ckpt = SaveBestWithStats(
             eval_env_fast,
             vecnormalize=train_env,
@@ -92,6 +98,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             deterministic=True,
             render=False,
             verbose=0,
+            callback_after_eval=stop_callback,
         )
 
         model = PPO(

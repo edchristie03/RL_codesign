@@ -4,7 +4,7 @@ import pymunk
 
 import gymnasium as gym
 from gymnasium import spaces
-from stable_baselines3.common.callbacks import EvalCallback, BaseCallback
+from stable_baselines3.common.callbacks import EvalCallback, BaseCallback, StopTrainingOnNoModelImprovement
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
@@ -13,9 +13,11 @@ from pymunk_experiments.grippers import Gripper2
 from pymunk_experiments.objects import Ball, Floor, Poly, Walls
 from pymunk_experiments import objects, grippers
 
+# design_vector=(251.0, 161.0, 50.0, 56.0, 163.0)
+
 class Environment(gym.Env):
 
-    def __init__(self, vertex, training=True, render_mode=None, design_vector=(251.0, 161.0, 50.0, 56.0, 163.0)):
+    def __init__(self, vertex, training=True, render_mode=None, design_vector=(500.0, 30.0, 30.0, 30.0, 30.0)):
 
         self.render_mode = render_mode
 
@@ -325,6 +327,12 @@ if __name__ == "__main__":
     eval_env_fast = VecNormalize(eval_env_fast, norm_obs=True, norm_reward=False, training=False)
     eval_env_fast.obs_rms = train_env.obs_rms
 
+    # Stop training if no model improvement after 10 evaluations
+    stop_callback = StopTrainingOnNoModelImprovement(
+        max_no_improvement_evals=19,
+        min_evals=10,
+        verbose=1)
+
     best_ckpt = SaveBestWithStats(
         eval_env_fast,
         vecnormalize=train_env,
@@ -334,6 +342,7 @@ if __name__ == "__main__":
         deterministic=True,
         render=False,
         verbose=0,
+        callback_after_eval=stop_callback,
     )
 
     # Evaluation env (still a single window so you can watch)
