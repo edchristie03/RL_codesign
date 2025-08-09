@@ -1,0 +1,426 @@
+Starting sample size study 1
+Will generate 500 designs and test sample sizes: [10, 20, 30, 50, 75, 100, 150, 200, 300]
+🌱 Set master seed to 42 for reproducibility
+=== SAMPLE SIZE STUDY ===
+=== Generating Dataset (500 designs) ===
+Loading existing dataset...
+Loaded 200 existing design-fitness pairs
+Found 200 existing designs
+Need to generate 300 more designs
+Progress: 201/500 (40.2%) - Evaluating new design 1/300
+  🔧 Evaluating design 200: (134.0, 114.0, 194.0, 136.0, 117.0)
+    ✅ Fitness: 173504.6 (seed: 20042)
+Progress: 203/500 (40.6%) - Evaluating new design 2/300
+  🔧 Evaluating design 202: (294.0, 119.0, 102.0, 107.0, 82.0)
+    ✅ Fitness: 47108.8 (seed: 20242)
+Progress: 205/500 (41.0%) - Evaluating new design 3/300
+  🔧 Evaluating design 204: (287.0, 164.0, 146.0, 95.0, 128.0)
+    ✅ Fitness: 210296.4 (seed: 20442)
+Progress: 207/500 (41.4%) - Evaluating new design 4/300
+  🔧 Evaluating design 206: (81.0, 110.0, 107.0, 168.0, 196.0)
+    ✅ Fitness: 57614.3 (seed: 20642)
+Progress: 209/500 (41.8%) - Evaluating new design 5/300
+  🔧 Evaluating design 208: (282.0, 118.0, 153.0, 41.0, 105.0)
+    ✅ Fitness: 46037.2 (seed: 20842)
+Progress: 211/500 (42.2%) - Evaluating new design 6/300
+  🔧 Evaluating design 210: (165.0, 34.0, 177.0, 178.0, 199.0)
+    ✅ Fitness: 98271.2 (seed: 21042)
+Progress: 213/500 (42.6%) - Evaluating new design 7/300
+  🔧 Evaluating design 212: (259.0, 153.0, 166.0, 152.0, 149.0)
+    ✅ Fitness: 88294.6 (seed: 21242)
+Progress: 215/500 (43.0%) - Evaluating new design 8/300
+  🔧 Evaluating design 214: (118.0, 176.0, 77.0, 132.0, 136.0)
+    ✅ Fitness: 122063.9 (seed: 21442)
+Progress: 217/500 (43.4%) - Evaluating new design 9/300
+  🔧 Evaluating design 216: (147.0, 189.0, 126.0, 42.0, 37.0)
+    ✅ Fitness: 49241.0 (seed: 21642)
+Progress: 219/500 (43.8%) - Evaluating new design 10/300
+  🔧 Evaluating design 218: (161.0, 95.0, 128.0, 108.0, 100.0)
+    ✅ Fitness: 237453.8 (seed: 21842)
+    💾 Saved progress. Elapsed time: 5.3 hours
+Progress: 221/500 (44.2%) - Evaluating new design 11/300
+  🔧 Evaluating design 220: (244.0, 33.0, 147.0, 122.0, 168.0)
+    ✅ Fitness: 116056.5 (seed: 22042)
+Progress: 223/500 (44.6%) - Evaluating new design 12/300
+  🔧 Evaluating design 222: (185.0, 95.0, 177.0, 141.0, 197.0)
+    ✅ Fitness: 203290.7 (seed: 22242)
+Progress: 225/500 (45.0%) - Evaluating new design 13/300
+  🔧 Evaluating design 224: (144.0, 73.0, 143.0, 67.0, 152.0)
+    ✅ Fitness: 182654.0 (seed: 22442)
+Progress: 227/500 (45.4%) - Evaluating new design 14/300
+  🔧 Evaluating design 226: (64.0, 139.0, 165.0, 38.0, 199.0)
+    ✅ Fitness: 26756.4 (seed: 22642)
+Progress: 229/500 (45.8%) - Evaluating new design 15/300
+  🔧 Evaluating design 228: (172.0, 103.0, 94.0, 37.0, 161.0)
+    ✅ Fitness: 149685.0 (seed: 22842)
+Progress: 231/500 (46.2%) - Evaluating new design 16/300
+  🔧 Evaluating design 230: (129.0, 47.0, 120.0, 119.0, 32.0)
+    ✅ Fitness: 91670.9 (seed: 23042)
+Progress: 233/500 (46.6%) - Evaluating new design 17/300
+  🔧 Evaluating design 232: (213.0, 42.0, 188.0, 103.0, 54.0)
+    ✅ Fitness: 47443.8 (seed: 23242)
+Progress: 235/500 (47.0%) - Evaluating new design 18/300
+  🔧 Evaluating design 234: (60.0, 123.0, 104.0, 186.0, 141.0)
+    ✅ Fitness: 47820.6 (seed: 23442)
+Progress: 237/500 (47.4%) - Evaluating new design 19/300
+  🔧 Evaluating design 236: (103.0, 189.0, 126.0, 112.0, 148.0)
+    ✅ Fitness: 130494.0 (seed: 23642)
+Progress: 239/500 (47.8%) - Evaluating new design 20/300
+  🔧 Evaluating design 238: (158.0, 199.0, 60.0, 36.0, 170.0)
+    ✅ Fitness: 59096.9 (seed: 23842)
+    💾 Saved progress. Elapsed time: 10.6 hours
+Progress: 241/500 (48.2%) - Evaluating new design 21/300
+  🔧 Evaluating design 240: (128.0, 121.0, 109.0, 92.0, 87.0)
+    ✅ Fitness: 211776.0 (seed: 24042)
+Progress: 243/500 (48.6%) - Evaluating new design 22/300
+  🔧 Evaluating design 242: (236.0, 171.0, 194.0, 183.0, 103.0)
+    ✅ Fitness: 259475.3 (seed: 24242)
+Progress: 245/500 (49.0%) - Evaluating new design 23/300
+  🔧 Evaluating design 244: (205.0, 144.0, 123.0, 118.0, 85.0)
+    ✅ Fitness: 216055.4 (seed: 24442)
+Progress: 247/500 (49.4%) - Evaluating new design 24/300
+  🔧 Evaluating design 246: (252.0, 111.0, 83.0, 119.0, 83.0)
+    ✅ Fitness: 187874.4 (seed: 24642)
+Progress: 249/500 (49.8%) - Evaluating new design 25/300
+  🔧 Evaluating design 248: (292.0, 122.0, 145.0, 106.0, 63.0)
+    ✅ Fitness: 47407.1 (seed: 24842)
+Progress: 251/500 (50.2%) - Evaluating new design 26/300
+  🔧 Evaluating design 250: (99.0, 106.0, 88.0, 48.0, 124.0)
+    ✅ Fitness: 100456.9 (seed: 25042)
+Progress: 253/500 (50.6%) - Evaluating new design 27/300
+  🔧 Evaluating design 252: (239.0, 121.0, 84.0, 163.0, 173.0)
+    ✅ Fitness: 58360.9 (seed: 25242)
+Progress: 255/500 (51.0%) - Evaluating new design 28/300
+  🔧 Evaluating design 254: (60.0, 180.0, 158.0, 135.0, 195.0)
+    ✅ Fitness: 13149.7 (seed: 25442)
+Progress: 257/500 (51.4%) - Evaluating new design 29/300
+  🔧 Evaluating design 256: (262.0, 91.0, 43.0, 131.0, 81.0)
+    ✅ Fitness: 158493.4 (seed: 25642)
+Progress: 259/500 (51.8%) - Evaluating new design 30/300
+  🔧 Evaluating design 258: (171.0, 90.0, 145.0, 93.0, 124.0)
+    ✅ Fitness: 194069.0 (seed: 25842)
+    💾 Saved progress. Elapsed time: 16.3 hours
+Progress: 261/500 (52.2%) - Evaluating new design 31/300
+  🔧 Evaluating design 260: (295.0, 91.0, 141.0, 115.0, 93.0)
+    ✅ Fitness: 152121.0 (seed: 26042)
+Progress: 263/500 (52.6%) - Evaluating new design 32/300
+  🔧 Evaluating design 262: (98.0, 138.0, 71.0, 154.0, 129.0)
+    ✅ Fitness: 116475.5 (seed: 26242)
+Progress: 265/500 (53.0%) - Evaluating new design 33/300
+  🔧 Evaluating design 264: (86.0, 93.0, 38.0, 66.0, 142.0)
+    ✅ Fitness: 108515.2 (seed: 26442)
+Progress: 267/500 (53.4%) - Evaluating new design 34/300
+  🔧 Evaluating design 266: (240.0, 171.0, 127.0, 93.0, 80.0)
+    ✅ Fitness: 196529.6 (seed: 26642)
+Progress: 269/500 (53.8%) - Evaluating new design 35/300
+  🔧 Evaluating design 268: (143.0, 64.0, 160.0, 188.0, 84.0)
+    ✅ Fitness: 129438.3 (seed: 26842)
+Progress: 271/500 (54.2%) - Evaluating new design 36/300
+  🔧 Evaluating design 270: (275.0, 186.0, 67.0, 37.0, 111.0)
+    ✅ Fitness: 46505.9 (seed: 27042)
+Progress: 273/500 (54.6%) - Evaluating new design 37/300
+  🔧 Evaluating design 272: (277.0, 115.0, 37.0, 138.0, 146.0)
+    ✅ Fitness: 77116.6 (seed: 27242)
+Progress: 275/500 (55.0%) - Evaluating new design 38/300
+  🔧 Evaluating design 274: (153.0, 164.0, 39.0, 62.0, 62.0)
+    ✅ Fitness: 48084.9 (seed: 27442)
+Progress: 277/500 (55.4%) - Evaluating new design 39/300
+  🔧 Evaluating design 276: (127.0, 142.0, 183.0, 136.0, 74.0)
+    ✅ Fitness: 162839.4 (seed: 27642)
+Progress: 279/500 (55.8%) - Evaluating new design 40/300
+  🔧 Evaluating design 278: (55.0, 73.0, 106.0, 192.0, 167.0)
+    ✅ Fitness: 50158.2 (seed: 27842)
+    💾 Saved progress. Elapsed time: 22.1 hours
+Progress: 281/500 (56.2%) - Evaluating new design 41/300
+  🔧 Evaluating design 280: (218.0, 190.0, 112.0, 182.0, 146.0)
+    ✅ Fitness: 89280.1 (seed: 28042)
+Progress: 283/500 (56.6%) - Evaluating new design 42/300
+  🔧 Evaluating design 282: (231.0, 53.0, 120.0, 75.0, 173.0)
+    ✅ Fitness: 80741.3 (seed: 28242)
+Progress: 285/500 (57.0%) - Evaluating new design 43/300
+  🔧 Evaluating design 284: (58.0, 77.0, 47.0, 107.0, 171.0)
+    ✅ Fitness: 83960.2 (seed: 28442)
+Progress: 287/500 (57.4%) - Evaluating new design 44/300
+  🔧 Evaluating design 286: (195.0, 96.0, 130.0, 46.0, 89.0)
+    ✅ Fitness: 164071.2 (seed: 28642)
+Progress: 289/500 (57.8%) - Evaluating new design 45/300
+  🔧 Evaluating design 288: (173.0, 84.0, 42.0, 150.0, 99.0)
+    ✅ Fitness: 92051.9 (seed: 28842)
+Progress: 291/500 (58.2%) - Evaluating new design 46/300
+  🔧 Evaluating design 290: (189.0, 83.0, 50.0, 58.0, 135.0)
+    ✅ Fitness: 82184.3 (seed: 29042)
+Progress: 293/500 (58.6%) - Evaluating new design 47/300
+  🔧 Evaluating design 292: (284.0, 78.0, 114.0, 155.0, 110.0)
+    ✅ Fitness: 66561.8 (seed: 29242)
+Progress: 295/500 (59.0%) - Evaluating new design 48/300
+  🔧 Evaluating design 294: (262.0, 76.0, 147.0, 44.0, 31.0)
+    ✅ Fitness: 36310.3 (seed: 29442)
+Progress: 297/500 (59.4%) - Evaluating new design 49/300
+  🔧 Evaluating design 296: (186.0, 88.0, 113.0, 31.0, 72.0)
+    ✅ Fitness: 48641.4 (seed: 29642)
+Progress: 299/500 (59.8%) - Evaluating new design 50/300
+  🔧 Evaluating design 298: (215.0, 155.0, 196.0, 171.0, 96.0)
+    ✅ Fitness: 269023.3 (seed: 29842)
+    💾 Saved progress. Elapsed time: 27.6 hours
+Progress: 301/500 (60.2%) - Evaluating new design 51/300
+  🔧 Evaluating design 300: (242.0, 160.0, 55.0, 172.0, 63.0)
+    ✅ Fitness: 66214.8 (seed: 30042)
+Progress: 303/500 (60.6%) - Evaluating new design 52/300
+  🔧 Evaluating design 302: (169.0, 49.0, 115.0, 100.0, 105.0)
+    ✅ Fitness: 77644.1 (seed: 30242)
+Progress: 305/500 (61.0%) - Evaluating new design 53/300
+  🔧 Evaluating design 304: (94.0, 112.0, 64.0, 155.0, 104.0)
+    ✅ Fitness: 73238.6 (seed: 30442)
+Progress: 307/500 (61.4%) - Evaluating new design 54/300
+  🔧 Evaluating design 306: (266.0, 78.0, 151.0, 84.0, 187.0)
+    ✅ Fitness: 75935.8 (seed: 30642)
+Progress: 309/500 (61.8%) - Evaluating new design 55/300
+  🔧 Evaluating design 308: (68.0, 188.0, 93.0, 145.0, 137.0)
+    ✅ Fitness: 43815.0 (seed: 30842)
+Progress: 311/500 (62.2%) - Evaluating new design 56/300
+  🔧 Evaluating design 310: (181.0, 157.0, 197.0, 37.0, 85.0)
+    ✅ Fitness: 78808.6 (seed: 31042)
+Progress: 313/500 (62.6%) - Evaluating new design 57/300
+  🔧 Evaluating design 312: (101.0, 140.0, 61.0, 60.0, 155.0)
+    ✅ Fitness: 135675.4 (seed: 31242)
+Progress: 315/500 (63.0%) - Evaluating new design 58/300
+  🔧 Evaluating design 314: (141.0, 152.0, 32.0, 182.0, 162.0)
+    ✅ Fitness: 49026.0 (seed: 31442)
+Progress: 317/500 (63.4%) - Evaluating new design 59/300
+  🔧 Evaluating design 316: (199.0, 89.0, 30.0, 89.0, 170.0)
+    ✅ Fitness: 80838.6 (seed: 31642)
+Progress: 319/500 (63.8%) - Evaluating new design 60/300
+  🔧 Evaluating design 318: (150.0, 166.0, 114.0, 108.0, 70.0)
+    ✅ Fitness: 119027.3 (seed: 31842)
+    💾 Saved progress. Elapsed time: 32.8 hours
+Progress: 321/500 (64.2%) - Evaluating new design 61/300
+  🔧 Evaluating design 320: (291.0, 122.0, 124.0, 111.0, 62.0)
+    ✅ Fitness: 47174.0 (seed: 32042)
+Progress: 323/500 (64.6%) - Evaluating new design 62/300
+  🔧 Evaluating design 322: (58.0, 195.0, 63.0, 199.0, 191.0)
+    ✅ Fitness: 29401.5 (seed: 32242)
+Progress: 325/500 (65.0%) - Evaluating new design 63/300
+  🔧 Evaluating design 324: (83.0, 103.0, 175.0, 107.0, 70.0)
+    ✅ Fitness: 82721.6 (seed: 32442)
+Progress: 327/500 (65.4%) - Evaluating new design 64/300
+  🔧 Evaluating design 326: (96.0, 126.0, 137.0, 78.0, 59.0)
+    ✅ Fitness: 59544.7 (seed: 32642)
+Progress: 329/500 (65.8%) - Evaluating new design 65/300
+  🔧 Evaluating design 328: (157.0, 119.0, 62.0, 160.0, 65.0)
+    ✅ Fitness: 86727.3 (seed: 32842)
+Progress: 331/500 (66.2%) - Evaluating new design 66/300
+  🔧 Evaluating design 330: (209.0, 81.0, 148.0, 118.0, 102.0)
+    ✅ Fitness: 247441.7 (seed: 33042)
+Progress: 333/500 (66.6%) - Evaluating new design 67/300
+  🔧 Evaluating design 332: (97.0, 194.0, 90.0, 166.0, 76.0)
+    ✅ Fitness: 29974.1 (seed: 33242)
+Progress: 335/500 (67.0%) - Evaluating new design 68/300
+  🔧 Evaluating design 334: (66.0, 30.0, 64.0, 182.0, 65.0)
+    ✅ Fitness: 49535.1 (seed: 33442)
+Progress: 337/500 (67.4%) - Evaluating new design 69/300
+  🔧 Evaluating design 336: (188.0, 62.0, 74.0, 79.0, 130.0)
+    ✅ Fitness: 257015.5 (seed: 33642)
+Progress: 339/500 (67.8%) - Evaluating new design 70/300
+  🔧 Evaluating design 338: (255.0, 74.0, 42.0, 104.0, 195.0)
+    ✅ Fitness: 79019.6 (seed: 33842)
+    💾 Saved progress. Elapsed time: 38.5 hours
+Progress: 341/500 (68.2%) - Evaluating new design 71/300
+  🔧 Evaluating design 340: (213.0, 142.0, 36.0, 55.0, 195.0)
+    ✅ Fitness: 78406.6 (seed: 34042)
+Progress: 343/500 (68.6%) - Evaluating new design 72/300
+  🔧 Evaluating design 342: (191.0, 195.0, 103.0, 178.0, 63.0)
+    ✅ Fitness: 47128.7 (seed: 34242)
+Progress: 345/500 (69.0%) - Evaluating new design 73/300
+  🔧 Evaluating design 344: (99.0, 49.0, 30.0, 137.0, 70.0)
+    ✅ Fitness: 72332.3 (seed: 34442)
+Progress: 347/500 (69.4%) - Evaluating new design 74/300
+  🔧 Evaluating design 346: (152.0, 100.0, 33.0, 129.0, 38.0)
+    ✅ Fitness: 110634.2 (seed: 34642)
+Progress: 349/500 (69.8%) - Evaluating new design 75/300
+  🔧 Evaluating design 348: (57.0, 191.0, 32.0, 84.0, 167.0)
+    ✅ Fitness: 72603.0 (seed: 34842)
+Progress: 351/500 (70.2%) - Evaluating new design 76/300
+  🔧 Evaluating design 350: (166.0, 150.0, 95.0, 64.0, 125.0)
+    ✅ Fitness: 103161.9 (seed: 35042)
+Progress: 353/500 (70.6%) - Evaluating new design 77/300
+  🔧 Evaluating design 352: (225.0, 38.0, 98.0, 101.0, 136.0)
+    ✅ Fitness: 135121.3 (seed: 35242)
+Progress: 355/500 (71.0%) - Evaluating new design 78/300
+  🔧 Evaluating design 354: (94.0, 186.0, 164.0, 121.0, 134.0)
+    ✅ Fitness: 79639.3 (seed: 35442)
+Progress: 357/500 (71.4%) - Evaluating new design 79/300
+  🔧 Evaluating design 356: (161.0, 137.0, 104.0, 85.0, 101.0)
+    ✅ Fitness: 204710.6 (seed: 35642)
+Progress: 359/500 (71.8%) - Evaluating new design 80/300
+  🔧 Evaluating design 358: (119.0, 51.0, 125.0, 105.0, 194.0)
+    ✅ Fitness: 32939.4 (seed: 35842)
+    💾 Saved progress. Elapsed time: 44.6 hours
+Progress: 361/500 (72.2%) - Evaluating new design 81/300
+  🔧 Evaluating design 360: (268.0, 168.0, 101.0, 41.0, 78.0)
+    ✅ Fitness: 45492.1 (seed: 36042)
+Progress: 363/500 (72.6%) - Evaluating new design 82/300
+  🔧 Evaluating design 362: (233.0, 153.0, 53.0, 82.0, 122.0)
+    ✅ Fitness: 227640.2 (seed: 36242)
+Progress: 365/500 (73.0%) - Evaluating new design 83/300
+  🔧 Evaluating design 364: (198.0, 152.0, 194.0, 110.0, 121.0)
+    ✅ Fitness: 122609.8 (seed: 36442)
+Progress: 367/500 (73.4%) - Evaluating new design 84/300
+  🔧 Evaluating design 366: (188.0, 51.0, 51.0, 186.0, 142.0)
+    ✅ Fitness: 139537.5 (seed: 36642)
+Progress: 369/500 (73.8%) - Evaluating new design 85/300
+  🔧 Evaluating design 368: (76.0, 83.0, 167.0, 99.0, 194.0)
+    ✅ Fitness: 46883.2 (seed: 36842)
+Progress: 371/500 (74.2%) - Evaluating new design 86/300
+  🔧 Evaluating design 370: (266.0, 173.0, 106.0, 155.0, 156.0)
+    ✅ Fitness: 87876.4 (seed: 37042)
+Progress: 373/500 (74.6%) - Evaluating new design 87/300
+  🔧 Evaluating design 372: (211.0, 158.0, 109.0, 158.0, 157.0)
+    ✅ Fitness: 263987.9 (seed: 37242)
+Progress: 375/500 (75.0%) - Evaluating new design 88/300
+  🔧 Evaluating design 374: (257.0, 82.0, 87.0, 96.0, 65.0)
+    ✅ Fitness: 47694.9 (seed: 37442)
+Progress: 377/500 (75.4%) - Evaluating new design 89/300
+  🔧 Evaluating design 376: (288.0, 135.0, 189.0, 98.0, 33.0)
+    ✅ Fitness: 46559.1 (seed: 37642)
+Progress: 379/500 (75.8%) - Evaluating new design 90/300
+  🔧 Evaluating design 378: (259.0, 85.0, 59.0, 178.0, 137.0)
+    ✅ Fitness: 184279.7 (seed: 37842)
+    💾 Saved progress. Elapsed time: 50.4 hours
+Progress: 381/500 (76.2%) - Evaluating new design 91/300
+  🔧 Evaluating design 380: (112.0, 120.0, 129.0, 149.0, 97.0)
+    ✅ Fitness: 127727.5 (seed: 38042)
+Progress: 383/500 (76.6%) - Evaluating new design 92/300
+  🔧 Evaluating design 382: (189.0, 90.0, 197.0, 44.0, 121.0)
+    ✅ Fitness: 45656.4 (seed: 38242)
+Progress: 385/500 (77.0%) - Evaluating new design 93/300
+  🔧 Evaluating design 384: (281.0, 124.0, 183.0, 101.0, 91.0)
+    ✅ Fitness: 165671.8 (seed: 38442)
+Progress: 387/500 (77.4%) - Evaluating new design 94/300
+  🔧 Evaluating design 386: (86.0, 161.0, 121.0, 178.0, 159.0)
+    ✅ Fitness: 66786.2 (seed: 38642)
+Progress: 389/500 (77.8%) - Evaluating new design 95/300
+  🔧 Evaluating design 388: (52.0, 157.0, 186.0, 54.0, 92.0)
+    ✅ Fitness: 45142.5 (seed: 38842)
+Progress: 391/500 (78.2%) - Evaluating new design 96/300
+  🔧 Evaluating design 390: (100.0, 173.0, 91.0, 32.0, 120.0)
+    ✅ Fitness: 59548.2 (seed: 39042)
+Progress: 393/500 (78.6%) - Evaluating new design 97/300
+  🔧 Evaluating design 392: (77.0, 78.0, 114.0, 171.0, 133.0)
+    ✅ Fitness: 49998.7 (seed: 39242)
+Progress: 395/500 (79.0%) - Evaluating new design 98/300
+  🔧 Evaluating design 394: (85.0, 196.0, 139.0, 106.0, 115.0)
+    ✅ Fitness: 91414.1 (seed: 39442)
+Progress: 397/500 (79.4%) - Evaluating new design 99/300
+  🔧 Evaluating design 396: (150.0, 46.0, 120.0, 166.0, 50.0)
+    ✅ Fitness: 91785.5 (seed: 39642)
+Progress: 399/500 (79.8%) - Evaluating new design 100/300
+  🔧 Evaluating design 398: (196.0, 127.0, 56.0, 40.0, 174.0)
+    ✅ Fitness: 90640.3 (seed: 39842)
+    💾 Saved progress. Elapsed time: 56.1 hours
+Progress: 401/500 (80.2%) - Evaluating new design 101/300
+  🔧 Evaluating design 400: (80.0, 129.0, 42.0, 112.0, 158.0)
+    ✅ Fitness: 92507.4 (seed: 40042)
+Progress: 403/500 (80.6%) - Evaluating new design 102/300
+  🔧 Evaluating design 402: (97.0, 159.0, 187.0, 107.0, 46.0)
+    ✅ Fitness: 137215.5 (seed: 40242)
+Progress: 405/500 (81.0%) - Evaluating new design 103/300
+  🔧 Evaluating design 404: (144.0, 47.0, 181.0, 184.0, 187.0)
+    ✅ Fitness: 138389.9 (seed: 40442)
+Progress: 407/500 (81.4%) - Evaluating new design 104/300
+  🔧 Evaluating design 406: (243.0, 31.0, 200.0, 47.0, 93.0)
+    ✅ Fitness: 33457.2 (seed: 40642)
+Progress: 409/500 (81.8%) - Evaluating new design 105/300
+  🔧 Evaluating design 408: (190.0, 133.0, 190.0, 50.0, 170.0)
+    ✅ Fitness: 68752.1 (seed: 40842)
+Progress: 411/500 (82.2%) - Evaluating new design 106/300
+  🔧 Evaluating design 410: (138.0, 110.0, 181.0, 114.0, 155.0)
+    ✅ Fitness: 101306.7 (seed: 41042)
+Progress: 413/500 (82.6%) - Evaluating new design 107/300
+  🔧 Evaluating design 412: (268.0, 161.0, 61.0, 71.0, 174.0)
+    ✅ Fitness: 55375.1 (seed: 41242)
+Progress: 415/500 (83.0%) - Evaluating new design 108/300
+  🔧 Evaluating design 414: (152.0, 103.0, 157.0, 126.0, 136.0)
+    ✅ Fitness: 235599.2 (seed: 41442)
+Progress: 417/500 (83.4%) - Evaluating new design 109/300
+  🔧 Evaluating design 416: (272.0, 166.0, 98.0, 144.0, 141.0)
+    ✅ Fitness: 96908.7 (seed: 41642)
+Progress: 419/500 (83.8%) - Evaluating new design 110/300
+  🔧 Evaluating design 418: (264.0, 128.0, 85.0, 76.0, 200.0)
+    ✅ Fitness: 221344.6 (seed: 41842)
+    💾 Saved progress. Elapsed time: 61.3 hours
+Progress: 421/500 (84.2%) - Evaluating new design 111/300
+  🔧 Evaluating design 420: (272.0, 54.0, 41.0, 196.0, 54.0)
+    ✅ Fitness: 83942.3 (seed: 42042)
+Progress: 423/500 (84.6%) - Evaluating new design 112/300
+  🔧 Evaluating design 422: (74.0, 94.0, 153.0, 131.0, 98.0)
+    ✅ Fitness: 77198.2 (seed: 42242)
+Progress: 425/500 (85.0%) - Evaluating new design 113/300
+  🔧 Evaluating design 424: (103.0, 45.0, 46.0, 160.0, 138.0)
+    ✅ Fitness: 78730.8 (seed: 42442)
+Progress: 427/500 (85.4%) - Evaluating new design 114/300
+  🔧 Evaluating design 426: (90.0, 135.0, 87.0, 39.0, 125.0)
+    ✅ Fitness: 97096.6 (seed: 42642)
+Progress: 429/500 (85.8%) - Evaluating new design 115/300
+  🔧 Evaluating design 428: (212.0, 110.0, 73.0, 104.0, 106.0)
+    ✅ Fitness: 126829.3 (seed: 42842)
+Progress: 431/500 (86.2%) - Evaluating new design 116/300
+  🔧 Evaluating design 430: (96.0, 189.0, 41.0, 185.0, 76.0)
+    ✅ Fitness: 25966.7 (seed: 43042)
+Progress: 433/500 (86.6%) - Evaluating new design 117/300
+  🔧 Evaluating design 432: (241.0, 71.0, 97.0, 83.0, 62.0)
+    ✅ Fitness: 55680.8 (seed: 43242)
+Progress: 435/500 (87.0%) - Evaluating new design 118/300
+  🔧 Evaluating design 434: (73.0, 116.0, 129.0, 177.0, 80.0)
+    ✅ Fitness: 49599.5 (seed: 43442)
+Progress: 437/500 (87.4%) - Evaluating new design 119/300
+  🔧 Evaluating design 436: (280.0, 82.0, 186.0, 44.0, 65.0)
+    ✅ Fitness: 38097.1 (seed: 43642)
+Progress: 439/500 (87.8%) - Evaluating new design 120/300
+  🔧 Evaluating design 438: (278.0, 52.0, 161.0, 98.0, 182.0)
+    ✅ Fitness: 71148.1 (seed: 43842)
+    💾 Saved progress. Elapsed time: 66.3 hours
+Progress: 441/500 (88.2%) - Evaluating new design 121/300
+  🔧 Evaluating design 440: (242.0, 119.0, 134.0, 92.0, 71.0)
+    ✅ Fitness: 188000.6 (seed: 44042)
+Progress: 443/500 (88.6%) - Evaluating new design 122/300
+  🔧 Evaluating design 442: (245.0, 171.0, 121.0, 81.0, 44.0)
+    ✅ Fitness: 42913.4 (seed: 44242)
+Progress: 445/500 (89.0%) - Evaluating new design 123/300
+  🔧 Evaluating design 444: (246.0, 46.0, 187.0, 181.0, 60.0)
+    ✅ Fitness: 161386.0 (seed: 44442)
+Progress: 447/500 (89.4%) - Evaluating new design 124/300
+  🔧 Evaluating design 446: (219.0, 187.0, 160.0, 79.0, 63.0)
+    ✅ Fitness: 168036.0 (seed: 44642)
+Progress: 449/500 (89.8%) - Evaluating new design 125/300
+  🔧 Evaluating design 448: (67.0, 153.0, 51.0, 119.0, 146.0)
+    ✅ Fitness: 49735.2 (seed: 44842)
+Progress: 451/500 (90.2%) - Evaluating new design 126/300
+  🔧 Evaluating design 450: (59.0, 120.0, 183.0, 34.0, 172.0)
+    ✅ Fitness: 27148.0 (seed: 45042)
+Progress: 453/500 (90.6%) - Evaluating new design 127/300
+  🔧 Evaluating design 452: (269.0, 129.0, 36.0, 189.0, 47.0)
+    ✅ Fitness: 75477.6 (seed: 45242)
+Progress: 455/500 (91.0%) - Evaluating new design 128/300
+  🔧 Evaluating design 454: (243.0, 199.0, 184.0, 191.0, 71.0)
+    ✅ Fitness: 79382.9 (seed: 45442)
+Progress: 457/500 (91.4%) - Evaluating new design 129/300
+  🔧 Evaluating design 456: (81.0, 171.0, 161.0, 131.0, 77.0)
+    ✅ Fitness: 71103.5 (seed: 45642)
+Progress: 459/500 (91.8%) - Evaluating new design 130/300
+  🔧 Evaluating design 458: (128.0, 100.0, 134.0, 195.0, 196.0)
+    ✅ Fitness: 173105.0 (seed: 45842)
+    💾 Saved progress. Elapsed time: 71.2 hours
+Progress: 461/500 (92.2%) - Evaluating new design 131/300
+  🔧 Evaluating design 460: (79.0, 197.0, 157.0, 71.0, 120.0)
+    ✅ Fitness: 121811.9 (seed: 46042)
+Progress: 463/500 (92.6%) - Evaluating new design 132/300
+  🔧 Evaluating design 462: (59.0, 180.0, 157.0, 50.0, 63.0)
+
+====================================
+CPU Time used: 92:19:22
+CPU Percent: 139%
+Memory usage: 3608340kb
+Approx Power usage: 1.1078
+Walltime usage: 72:00:25
+
+====================================
