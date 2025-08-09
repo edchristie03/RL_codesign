@@ -425,7 +425,7 @@ class SampleSizeStudy:
         # Evaluate each new design
         start_time = time.time()
         for i, design in enumerate(designs):
-            current_total = len(self.dataset) + i + 1
+            current_total = len(self.dataset) + 1
             print(
                 f"Progress: {current_total}/{TOTAL_DATASET_SIZE} ({current_total / TOTAL_DATASET_SIZE * 100:.1f}%) - Evaluating new design {i + 1}/{len(designs)}")
 
