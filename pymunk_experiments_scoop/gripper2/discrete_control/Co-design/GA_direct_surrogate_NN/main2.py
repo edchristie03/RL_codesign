@@ -40,7 +40,7 @@ TOURNAMENT_SIZE = 2
 
 # Surrogate filtering thresholds
 MIN_PREDICTED_FITNESS = 200000  # Don't train policies below this predicted fitness    ###########
-MAX_POLICIES_PER_GENERATION = 5  # Limit expensive training
+MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training
 
 # Neural Network Parameters
 NN_HIDDEN_SIZES = [256, 128, 64]
@@ -1571,7 +1571,6 @@ def print_experiment_config(experiment_id):
     except Exception as e:
         print(f"❌ Unexpected error reading configuration: {e}")
 
-
 class BaselineCoDesign(GACoDesign):
     """Baseline version without surrogate filtering"""
 
@@ -1904,7 +1903,7 @@ def convert_numpy_types(obj):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 6  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
+    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

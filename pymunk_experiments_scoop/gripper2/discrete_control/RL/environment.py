@@ -22,7 +22,7 @@ from pymunk_experiments_scoop import objects, grippers
 
 class Environment(gym.Env):
 
-    def __init__(self, vertex, training=True, render_mode=None, design_vector=(350, 350, 350, 80)):
+    def __init__(self, vertex, training=True, render_mode=None, design_vector=(250, 250, 150, 200)):
 
         self.render_mode = render_mode
 
