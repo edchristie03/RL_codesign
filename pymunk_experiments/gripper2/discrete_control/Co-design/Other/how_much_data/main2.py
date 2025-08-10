@@ -13,9 +13,14 @@ The study will:
 import sys
 import os
 
-# Add project root to path (assuming script is in a subdirectory)
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))))
-sys.path.insert(0, project_root)
+def add_project_root_to_path(levels_up=6):
+    project_root = os.path.abspath(__file__)
+    for _ in range(levels_up + 1):
+        project_root = os.path.dirname(project_root)
+    sys.path.insert(0, project_root)
+    return project_root
+
+add_project_root_to_path(6)
 
 from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv

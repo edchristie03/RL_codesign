@@ -8,7 +8,7 @@ def add_project_root_to_path(levels_up=6):
     sys.path.insert(0, project_root)
     return project_root
 
-add_project_root_to_path(6)
+add_project_root_to_path(5)
 
 import Algorithms.GA_direct_surrogate_NN.algo as algo
 from pymunk_experiments_scoop.gripper2.discrete_control.RL.environment import Environment
