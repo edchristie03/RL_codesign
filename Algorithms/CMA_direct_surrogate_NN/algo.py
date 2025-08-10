@@ -669,6 +669,7 @@ class CMAESCoDesign:
         if best_fitness > self.global_best_fitness:
             self.global_best_fitness = best_fitness
             self.global_best_generation = generation
+            print(f"🌟 New global best: {self.global_best_fitness:.2f} at generation {generation}")
 
         data = {
             'generation': generation,

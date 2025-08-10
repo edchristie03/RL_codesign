@@ -2,8 +2,6 @@
 #PBS -l select=1:ncpus=8:mem=64gb
 #PBS -l walltime=72:00:00
 #PBS -N Scoop_BaseVSSurrogate
-#PBS -j oe
-#PBS -o ./Scoop_BaseVSSurrogate.log
 
 # ==== 1. Load modules ====
 module load Python/3.12.3-GCCcore-13.3.0

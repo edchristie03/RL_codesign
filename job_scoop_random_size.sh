@@ -20,7 +20,6 @@ source .venv/bin/activate
 #    Make sure this exactly matches the path/casing of your package
 
 
-
-cd pymunk_experiments_scoop/gripper2/discrete_control/Co-design/GA_direct_surrogate_NN
+cd pymunk_experiments_scoop/gripper2/discrete_control/Co-design/Other/Random_Sampling
 
 python random_sample_size_performance.py

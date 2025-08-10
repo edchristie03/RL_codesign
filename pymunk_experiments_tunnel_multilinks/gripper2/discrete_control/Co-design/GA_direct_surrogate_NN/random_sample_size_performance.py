@@ -107,7 +107,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             n_steps=256,
             batch_size=512,
             verbose=0,
-            tensorboard_log=f"Experiments/RandomSampling/{experiment_id}/ppo_gripper_tensorboard/",
+            tensorboard_log=f"Experiments/Random_Sampling/{experiment_id}/ppo_gripper_tensorboard/",
             policy_kwargs=policy_kwargs,
             ent_coef=0.05,
             learning_rate=1e-3,
@@ -463,4 +463,4 @@ if __name__ == "__main__":
     experiment.run_sample_size_experiment(sample_sizes)
 
     print(f"\n✅ Random sampling experiment {experiment_id} complete!")
-    print(f"Results saved in: Experiments/RandomSampling/{experiment_id}/")
+    print(f"Results saved in: Experiments/Random_Sampling/{experiment_id}/")

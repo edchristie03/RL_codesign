@@ -10,7 +10,18 @@ from sklearn.preprocessing import StandardScaler
 
 # Import from the main script (assuming it's in the same directory)
 from Algorithms.GA_direct_surrogate_NN.algo import set_all_seeds
-from main import BOUNDS, vertex
+# from pymunk_experiments.gripper2.discrete_control.Co-design.GA_direct_surrogate_NN.main import BOUNDS, vertex
+
+BOUNDS = {
+    'base_width': (50, 500),
+    'left_finger_1': (30, 300),
+    'right_finger_1': (30, 300),
+    'left_finger_2': (30, 300),
+    'right_finger_2': (30, 300)
+}
+
+vertex = [(-30, -30), (30, -30), (30, 30), (-30, 30)]
+
 
 # Import the RL training components
 from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
@@ -62,7 +73,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             continue_training = super()._on_step()
 
             if self.best_mean_reward > old_reward:
-                stats_dir = f"Experiments/RandomSampling/{self.experiment_id}/normalise_stats"
+                stats_dir = f"Experiments/{self.experiment_id}/normalise_stats"
                 os.makedirs(stats_dir, exist_ok=True)
                 self.vecnormalize.save(f"{stats_dir}/n{self.sample_size}_design_{self.design_id}.pkl")
 
@@ -78,7 +89,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
         eval_env_fast = VecNormalize(eval_env_fast, norm_obs=True, norm_reward=False, training=False)
         eval_env_fast.obs_rms = train_env.obs_rms
 
-        models_dir = f"Experiments/RandomSampling/{experiment_id}/models/n{sample_size}_design_{design_id}"
+        models_dir = f"Experiments/{experiment_id}/models/n{sample_size}_design_{design_id}"
         os.makedirs(models_dir, exist_ok=True)
 
         # Stop training if no model improvement after 10 evaluations
@@ -109,7 +120,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             n_steps=256,
             batch_size=512,
             verbose=0,
-            tensorboard_log=f"Experiments/RandomSampling/{experiment_id}/ppo_gripper_tensorboard/",
+            tensorboard_log=f"Experiments/{experiment_id}/ppo_gripper_tensorboard/",
             policy_kwargs=policy_kwargs,
             ent_coef=0.05,
             learning_rate=1e-3,
@@ -127,7 +138,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
         test_env = DummyVecEnv(
             [lambda: Environment(vertex, training=False, render_mode='human', design_vector=design_vector)])
 
-        stats_path = f"Experiments/RandomSampling/{experiment_id}/normalise_stats/n{sample_size}_design_{design_id}.pkl"
+        stats_path = f"Experiments/{experiment_id}/normalise_stats/n{sample_size}_design_{design_id}.pkl"
         if os.path.exists(stats_path):
             test_env = VecNormalize.load(stats_path, test_env)
         else:
@@ -195,7 +206,7 @@ class RandomSamplingExperiment:
         }
 
         # Create experiment directory
-        experiment_dir = f"Experiments/RandomSampling/{self.experiment_id}"
+        experiment_dir = f"Experiments/{self.experiment_id}"
         os.makedirs(experiment_dir, exist_ok=True)
 
         # Save configuration
@@ -325,7 +336,7 @@ class RandomSamplingExperiment:
 
     def save_results(self):
         """Save experiment results"""
-        experiment_dir = f"Experiments/RandomSampling/{self.experiment_id}"
+        experiment_dir = f"Experiments/{self.experiment_id}"
         os.makedirs(experiment_dir, exist_ok=True)
 
         # Save detailed results as pickle
@@ -403,7 +414,7 @@ class RandomSamplingExperiment:
         plt.tight_layout()
 
         # Save plot
-        plot_path = f"Experiments/RandomSampling/{self.experiment_id}/sampling_results.png"
+        plot_path = f"Experiments/{self.experiment_id}/sampling_results.png"
         plt.savefig(plot_path, dpi=300, bbox_inches='tight')
         print(f"📈 Results plot saved to: {plot_path}")
         plt.show()
@@ -442,7 +453,7 @@ class RandomSamplingExperiment:
 
 def get_next_random_experiment_id():
     """Get the next random sampling experiment ID"""
-    base_dir = "Experiments/RandomSampling"
+    base_dir = "Experiments"
     if not os.path.exists(base_dir):
         os.makedirs(base_dir)
         return 1
@@ -460,9 +471,9 @@ if __name__ == "__main__":
     print(f"Starting random sampling experiment {experiment_id}")
 
     experiment = RandomSamplingExperiment(experiment_id)
-    sample_sizes = [5, 10, 30, 50, 70, 100]
+    sample_sizes = [30, 50, 70]
 
     experiment.run_sample_size_experiment(sample_sizes)
 
     print(f"\n✅ Random sampling experiment {experiment_id} complete!")
-    print(f"Results saved in: Experiments/RandomSampling/{experiment_id}/")
+    print(f"Results saved in: Experiments/{experiment_id}/")
