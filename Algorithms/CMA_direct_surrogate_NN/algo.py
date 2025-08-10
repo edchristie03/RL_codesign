@@ -21,12 +21,12 @@ warnings.filterwarnings('ignore')
 
 # CMA-ES Co-Design Parameters
 INITIAL_SAMPLES = 5  # Initial random samples to bootstrap surrogate
-NUM_GENERATIONS = 2
+NUM_GENERATIONS = 10
 UCB_KAPPA = 2.0
 
 # CMA-ES specific parameters (configurable)
-CMAES_POPULATION_SIZE = 3  # Configurable - default based on 4 + 3*ln(n) for n=5
-CMAES_SIGMA = 50.0  # Initial step size (configurable)
+CMAES_POPULATION_SIZE = 10  # Configurable - default based on 4 + 3*ln(n) for n=5
+CMAES_SIGMA = 70.0  # Initial step size (configurable)
 CMAES_BOUNDS_WEIGHT = 1e3  # Weight for bounds penalty (configurable)
 
 # Surrogate filtering thresholds
@@ -751,6 +751,8 @@ class CMAESCoDesign:
 
             # Generate candidates from CMA-ES
             candidate_arrays = self.cmaes.ask()
+            mean_design = self.cmaes.get_mean()
+            candidate_arrays[0] = mean_design
             candidates = [self.design_array_to_tuple(arr) for arr in candidate_arrays]
 
             print(f"Generated {len(candidates)} CMA-ES candidates")
@@ -911,6 +913,8 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
 
             # Generate candidates from CMA-ES
             candidate_arrays = self.cmaes.ask()
+            mean_design = self.cmaes.get_mean()
+            candidate_arrays[0] = mean_design
             candidates = [self.design_array_to_tuple(arr) for arr in candidate_arrays]
 
             print(f"Generated {len(candidates)} CMA-ES candidates")
@@ -1154,7 +1158,7 @@ def analyze_results(experiment_id):
 
                 plt.show()
 
-            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=600,
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=100,
                                   save_individual_frames=False)
 
     except FileNotFoundError:
@@ -1163,6 +1167,7 @@ def analyze_results(experiment_id):
 def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_individual_frames=True):
     """
     Visualize gripper design evolution by rendering the mean design from each generation
+    using the trained policy closest to that mean design.
 
     Args:
         experiment_id: Experiment ID to analyze
@@ -1177,6 +1182,16 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
     print(f"Creating design evolution visualization for experiment {experiment_id}")
 
+    # Load final results to get trained designs
+    try:
+        with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
+            final_results = pickle.load(f)
+        trained_designs = final_results['trained_designs']
+    except FileNotFoundError:
+        print(f"❌ No final results found for experiment {experiment_id}")
+        print("Make sure you've run an optimization first.")
+        return
+
     # Load generation data
     evolution_dir = f"Experiments/{experiment_id}/evolution_data"
 
@@ -1188,9 +1203,24 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
     output_dir = f"Experiments/{experiment_id}/design_evolution"
     os.makedirs(output_dir, exist_ok=True)
 
-    # Collect mean designs from each generation
+    # Collect mean designs from each generation and find closest trained design
     design_info = []
     generation_numbers = []
+
+    def find_closest_trained_design(mean_design, trained_designs):
+        """Find the closest trained design to the mean design"""
+        mean_array = np.array(mean_design)
+        min_distance = float('inf')
+        closest_design = None
+
+        for trained_design in trained_designs.keys():
+            trained_array = np.array(trained_design)
+            distance = np.linalg.norm(mean_array - trained_array)
+            if distance < min_distance:
+                min_distance = distance
+                closest_design = trained_design
+
+        return closest_design, min_distance
 
     for gen_file in generation_files:
         with open(f"{evolution_dir}/{gen_file}", 'rb') as f:
@@ -1201,39 +1231,88 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
         if mean_design is not None:
             generation_numbers.append(gen_num)
-            design_info.append({
-                'generation': gen_num,
-                'mean_design': tuple(int(x) for x in mean_design)
-            })
+
+            # Find the closest trained design to this mean
+            closest_design, distance = find_closest_trained_design(mean_design, trained_designs)
+
+            if closest_design is not None:
+                design_info.append({
+                    'generation': gen_num,
+                    'mean_design': tuple(int(x) for x in mean_design),
+                    'closest_trained_design': closest_design,
+                    'distance_to_closest': distance,
+                    'model_path': trained_designs[closest_design]['model_path'],
+                    'stats_path': trained_designs[closest_design]['stats_path']
+                })
+                print(f"Gen {gen_num}: Mean design {tuple(int(x) for x in mean_design)} -> "
+                      f"Using trained design {closest_design} (distance: {distance:.2f})")
+            else:
+                print(f"Gen {gen_num}: No trained design found for mean {tuple(int(x) for x in mean_design)}")
 
     print(f"Found {len(design_info)} generations to visualize")
 
+    if not design_info:
+        print("❌ No valid generation data found!")
+        return
+
     # Print design evolution summary
     print("\nDesign Evolution Summary:")
-    print("Gen | Mean Design | ")
-    print("-" * 30)
+    print("Gen | Mean Design        | Closest Trained    | Distance | Model Available")
+    print("-" * 80)
     for info in design_info:
-        design_str = str(info['mean_design'])
-        print(f"{info['generation']:3d} | {design_str:15s} |")
+        mean_str = str(info['mean_design'])
+        closest_str = str(info['closest_trained_design'])
+        distance = info['distance_to_closest']
+        model_exists = os.path.exists(info['model_path'] + '.zip')
+        print(
+            f"{info['generation']:3d} | {mean_str:18s} | {closest_str:18s} | {distance:8.2f} | {'✓' if model_exists else '✗'}")
 
-    # Create environments and capture screenshots
+    # Create environments and capture screenshots using trained policies
     screenshot_paths = []
 
     for i, info in enumerate(design_info):
         gen_num = info['generation']
-        design = info['mean_design']
+        mean_design = info['mean_design']
+        closest_design = info['closest_trained_design']
+        model_path = info['model_path']
+        stats_path = info['stats_path']
+
+        print(f"\nProcessing Generation {gen_num}...")
+        print(f"  Mean design: {mean_design}")
+        print(f"  Using trained design: {closest_design}")
 
         try:
-            # Create environment with the mean design
+            # Check if model file exists
+            if not os.path.exists(model_path + '.zip'):
+                print(f"  ❌ Model file not found: {model_path}.zip")
+                continue
+
+            # Load the trained model
+            print(f"  📂 Loading model from: {model_path}")
+            model = PPO.load(model_path)
+
+            # Create environment with the mean design (not the closest trained design)
+            # We use the mean design for visualization but the trained policy from closest design
             test_env = DummyVecEnv(
-                [lambda: Environment(vertex, training=False, render_mode="rgb_array", design_vector=design)])
+                [lambda: Environment(vertex, training=False, render_mode="rgb_array", design_vector=mean_design)])
+
+            # Load normalization stats if available
+            if os.path.exists(stats_path):
+                print(f"  📊 Loading stats from: {stats_path}")
+                test_env = VecNormalize.load(stats_path, test_env)
+            else:
+                print(f"  ⚠️  Stats file not found, using default normalization: {stats_path}")
+                test_env = VecNormalize(test_env, norm_obs=True, norm_reward=False, training=False)
+
+            test_env.training = False
 
             # Reset environment
             obs = test_env.reset()
 
-            # Take steps before screenshot
+            # Take steps using the trained policy
             for step in range(steps_before_screenshot):
-                action = test_env.action_space.sample()
+                # Use trained policy instead of random actions
+                action, _ = model.predict(obs, deterministic=True)
 
                 # Handle both old (4 values) and new (5 values) gym API
                 step_result = test_env.step(action)
@@ -1262,7 +1341,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             elif hasattr(frame, '__array__'):
                 frame = np.array(frame)
             else:
-                print(f"  Warning: render() returned {type(frame)}, could not convert")
+                print(f"  ⚠️  Warning: render() returned {type(frame)}, could not convert")
                 test_env.close()
                 continue
 
@@ -1278,6 +1357,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
                 frame_path = f"{output_dir}/generation_{gen_num:02d}_design.png"
                 Image.fromarray(frame).save(frame_path)
                 screenshot_paths.append(frame_path)
+                print(f"  💾 Saved frame to: {frame_path}")
             else:
                 screenshot_paths.append(frame)
 
@@ -1285,26 +1365,27 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             info['frame'] = frame
 
             test_env.close()
+            print(f"  ✅ Successfully captured Generation {gen_num}")
 
         except Exception as e:
             import traceback
-            print(f"  Error rendering generation {gen_num}: {e}")
+            print(f"  ❌ Error rendering generation {gen_num}: {e}")
             print(f"  Traceback: {traceback.format_exc()}")
             continue
 
     if not any('frame' in info for info in design_info):
-        print("No screenshots captured successfully!")
+        print("❌ No screenshots captured successfully!")
         return
 
     # Create combined visualization
-    print("Creating combined evolution plot...")
+    print("\n📊 Creating combined evolution plot...")
 
     # Filter out designs without frames
     valid_designs = [info for info in design_info if 'frame' in info]
     n_designs = len(valid_designs)
 
     if n_designs == 0:
-        print("No valid frames to display!")
+        print("❌ No valid frames to display!")
         return
 
     # Calculate grid size for subplots
@@ -1348,8 +1429,9 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
         # Add title with generation and design parameters
         title = f"Gen {info['generation']}\n"
-        title += f"Mean Design: {info['mean_design']}"
-        ax.set_title(title, fontsize=10)
+        title += f"Mean Design: {info['mean_design']}\n"
+        # title += f"Policy from: {info['closest_trained_design']}"
+        ax.set_title(title, fontsize=9)
         ax.set_xticks([])
         ax.set_yticks([])
 
@@ -1373,8 +1455,12 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
     # Save combined plot
     combined_path = f"{output_dir}/design_evolution_combined.png"
     plt.savefig(combined_path, dpi=200, bbox_inches='tight')
-    print(f"Combined evolution plot saved to: {combined_path}")
+    print(f"📈 Combined evolution plot saved to: {combined_path}")
     plt.show()
+
+    print(f"\n✅ Design evolution visualization complete!")
+    print(f"📁 Individual frames saved to: {output_dir}/")
+    print(f"📊 Combined plot saved to: {combined_path}")
 
 def analyze_surrogate_predictions(experiment_id):
     """Analyze surrogate prediction accuracy over generations"""

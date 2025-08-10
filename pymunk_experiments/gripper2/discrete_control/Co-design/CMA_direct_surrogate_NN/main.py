@@ -22,7 +22,7 @@ algo.EVAL_FREQ = 10000
 algo.TOTAL_STEPS = 3000000
 
 algo.BOUNDS = {
-    'base_width': (50, 400),
+    'base_width': (30, 400),
     'left_finger_1': (30, 300),
     'right_finger_1': (30, 300),
     'left_finger_2': (30, 300),
@@ -30,10 +30,9 @@ algo.BOUNDS = {
 }
 
 
-
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 7  # 1: Run optimization with surrogate,
+    OPTION = 8  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
@@ -108,3 +107,28 @@ if __name__ == "__main__":
         print(f"Best design: {best_design}")
         print(f"Best fitness: {best_fitness:.2f}")
 
+    elif OPTION == 8:
+        # Run optimization without surrogate over different shapes
+
+        shape_vertices = {
+            "Large Circle": [],
+            "Square": [(-30, -30), (30, -30), (30, 30), (-30, 30)]}
+
+        for shape_name, vertices in shape_vertices.items():
+
+            algo.shape_name = shape_name
+            algo.vertex = vertices
+
+            experiment_id = algo.get_next_baseline_experiment_id()
+            print(f"Starting optimization without surrogate (experiment ID: {experiment_id})")
+            seed = 42
+
+            algo.set_all_seeds(seed)
+            experiment_id = f"Baseline/{experiment_id}/"
+
+            codesign = algo.BaselineCMAESCoDesign(experiment_id, symmetry=True)
+            best_design, best_fitness = codesign.run_optimization(base_seed=seed)
+
+            print(f"\nOptimization complete!")
+            print(f"Best design: {best_design}")
+            print(f"Best fitness: {best_fitness:.2f}")
