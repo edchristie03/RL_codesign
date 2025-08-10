@@ -1,0 +1,65 @@
+{
+  "experiment_metadata": {
+    "experiment_id": "Comparisons/1/baseline_run0",
+    "timestamp": "2025-08-09T20:42:39.484693",
+    "shape_name": "Scoop",
+    "vertex": [
+      [
+        -30,
+        -30
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        0,
+        30
+      ]
+    ]
+  },
+  "co_design_parameters": {
+    "INITIAL_SAMPLES": 5,
+    "POPULATION_SIZE": 10,
+    "OFFSPRING_SIZE": 50,
+    "NUM_GENERATIONS": 10,
+    "UCB_KAPPA": 3.0,
+    "MUTATION_RATE": 0.8,
+    "CROSSOVER_RATE": 0.8,
+    "TOURNAMENT_SIZE": 2
+  },
+  "surrogate_filtering": {
+    "MIN_PREDICTED_FITNESS": 200000,
+    "MAX_POLICIES_PER_GENERATION": 5
+  },
+  "neural_network_parameters": {
+    "NN_HIDDEN_SIZES": [
+      256,
+      128,
+      64
+    ],
+    "NN_LEARNING_RATE": 0.001,
+    "NN_BATCH_SIZE": 4,
+    "NN_EPOCHS": 500,
+    "NN_DROPOUT": 0.2,
+    "NN_ENSEMBLE_SIZE": 5
+  },
+  "design_bounds": {
+    "finger1_length": [
+      150,
+      400
+    ],
+    "finger2_length": [
+      30,
+      400
+    ],
+    "finger3_length": [
+      30,
+      400
+    ],
+    "finger4_length": [
+      30,
+      400
+    ]
+  }
+}

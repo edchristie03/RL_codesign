@@ -19,6 +19,6 @@ source .venv/bin/activate
 # 4) Finally run your experiment
 #    Make sure this exactly matches the path/casing of your package
 
-cd pymunk_experiments/gripper2/discrete_control/Co-design/how_much_data
+cd pymunk_experiments/gripper2/discrete_control/Co-design/Other/how_much_data
 
 python main2.py

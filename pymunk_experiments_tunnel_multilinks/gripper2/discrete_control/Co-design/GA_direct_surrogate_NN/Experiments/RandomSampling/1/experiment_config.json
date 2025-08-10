@@ -1,0 +1,45 @@
+{
+  "experiment_metadata": {
+    "experiment_id": 1,
+    "timestamp": "2025-08-09T19:05:21.580202",
+    "experiment_type": "random_sampling_baseline",
+    "shape_name": "Scoop",
+    "vertex": [
+      [
+        -30,
+        -30
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        0,
+        30
+      ]
+    ]
+  },
+  "sample_sizes": [
+    5,
+    10,
+    30,
+    50,
+    70,
+    100
+  ],
+  "design_bounds": {
+    "base_width": [
+      50,
+      300
+    ],
+    "left_finger_1": [
+      30,
+      150
+    ],
+    "amount": [
+      1,
+      5
+    ]
+  },
+  "seed": 42
+}
