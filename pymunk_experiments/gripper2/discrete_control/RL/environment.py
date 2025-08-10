@@ -17,7 +17,7 @@ from pymunk_experiments import objects, grippers
 
 class Environment(gym.Env):
 
-    def __init__(self, vertex, training=True, render_mode=None, design_vector=(500.0, 30.0, 30.0, 30.0, 30.0)):
+    def __init__(self, vertex, training=True, render_mode=None, design_vector=(400.0, 200.0, 200.0, 200.0, 200.0)):
 
         self.render_mode = render_mode
 
@@ -43,7 +43,7 @@ class Environment(gym.Env):
         if self.vertex:
             self.object = Poly(self.space, self.vertex)
         else:
-            self.object = Ball(self.space, 30)
+            self.object = Ball(self.space, 150)
 
         # Define action space
         self.action_space = spaces.Discrete(13)
@@ -82,7 +82,7 @@ class Environment(gym.Env):
         if self.vertex:
             self.object = Poly(self.space, self.vertex)
         else:
-            self.object = Ball(self.space, 30)
+            self.object = Ball(self.space, 150)
 
         self.current_step = 0
 
@@ -284,7 +284,7 @@ if __name__ == "__main__":
     N_ENVS = 8  # Number of parallel environments
 
     # This determines the shape of the object to be picked up. If empty, a ball is created with radius 30
-    vertex = [(-30, -30), (30, -30), (30, 30), (-30, 30)]
+    vertex = [] #[(-30, -30), (30, -30), (30, 30), (-30, 30)]
 
     # Define the policy network architecture
     policy_kwargs = {'net_arch': [256, 256], "log_std_init": 2}

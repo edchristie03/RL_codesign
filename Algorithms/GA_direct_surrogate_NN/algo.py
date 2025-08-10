@@ -1,15 +1,20 @@
 import sys
 import os
 
-# Add project root to path (assuming script is in a subdirectory)
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))))
-sys.path.insert(0, project_root)
+def add_project_root_to_path(levels_up=6):
+    project_root = os.path.abspath(__file__)
+    for _ in range(levels_up + 1):
+        project_root = os.path.dirname(project_root)
+    sys.path.insert(0, project_root)
+    return project_root
+
+add_project_root_to_path(6)
 
 from stable_baselines3.common.callbacks import EvalCallback
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
-from pymunk_experiments.gripper2.discrete_control.RL.environment import Environment #############
+
 import random
 import numpy as np
 import pickle
@@ -26,8 +31,6 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
-shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]   ###########
-
 # Simplified Co-Design Parameters
 INITIAL_SAMPLES = 5
 POPULATION_SIZE = 10
@@ -39,7 +42,6 @@ CROSSOVER_RATE = 0.8
 TOURNAMENT_SIZE = 2
 
 # Surrogate filtering thresholds
-MIN_PREDICTED_FITNESS = 200000  # Don't train policies below this predicted fitness    ###########
 MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training
 
 # Neural Network Parameters
@@ -49,16 +51,6 @@ NN_BATCH_SIZE = 4
 NN_EPOCHS = 500
 NN_DROPOUT = 0.2
 NN_ENSEMBLE_SIZE = 5
-
-# Design vector bounds              ############
-BOUNDS = {
-    'base_width': (50, 300),
-    'left_finger_1': (30, 200),
-    'right_finger_1': (30, 200),
-    'left_finger_2': (30, 200),
-    'right_finger_2': (30, 200)
-}
-
 
 class SurrogateNN(nn.Module):
     """Neural network that directly predicts design fitness"""
@@ -271,6 +263,7 @@ class GACoDesign:
             value = round(random.uniform(min_val, max_val))
             design.append(int(value))
 
+
         return tuple(design)
 
     def train_and_evaluate_design(self, design_vector, generation, seed=None):
@@ -335,7 +328,7 @@ class GACoDesign:
             generation=generation,
             best_model_save_path=models_dir,
             n_eval_episodes=10,
-            eval_freq=10000,
+            eval_freq=EVAL_FREQ,
             deterministic=True,
             render=False,
             verbose=0,
@@ -353,7 +346,7 @@ class GACoDesign:
             learning_rate=1e-3,
         )
 
-        model.learn(total_timesteps=5000000, callback=[best_ckpt])
+        model.learn(total_timesteps=TOTAL_STEPS, callback=[best_ckpt])
 
         train_env.close()
         eval_env_fast.close()
@@ -1584,7 +1577,7 @@ class BaselineCoDesign(GACoDesign):
         print("=== Baseline: Random Selection (No Surrogate) ===")
 
         # Random selection instead of surrogate filtering
-        selected = random.sample(candidates, min(MAX_POLICIES_PER_GENERATION, len(candidates)))
+        selected = random.sample(candidates, min(MAX_POLICIES_PER_GENERATION, len(candidates), POPULATION_SIZE))
         print(f"Randomly selected {len(selected)} candidates for training")
 
         # Print selected candidates
@@ -1597,6 +1590,94 @@ class BaselineCoDesign(GACoDesign):
         """Override - don't train surrogate for baseline"""
         print("=== Baseline: Skipping Surrogate Training ===")
         return
+
+    def run_optimization(self, base_seed=None):
+        """Run the simplified co-design optimization"""
+        print("=== SIMPLIFIED CO-DESIGN OPTIMIZATION ===")
+
+        # Main optimization loop
+        for generation in range(1, NUM_GENERATIONS + 1):
+            print(f"\n{'=' * 60}")
+            print(f"GENERATION {generation}/{NUM_GENERATIONS}")
+            print('=' * 60)
+
+            # Generate offspring
+            offspring = self.generate_offspring()
+            offspring = [tuple(int(round(x)) for x in tup) for tup in offspring]
+            print(f"Generated {len(offspring)} offspring")
+
+            # Select promising candidates using surrogate
+            promising_candidates, prediction_data = self.select_promising_candidates(offspring, generation)
+
+            # Train policies only for promising candidates
+            print(f"Training {len(promising_candidates)} promising candidates:")
+            actual_results = []
+
+            for candidate_idx, candidate in enumerate(promising_candidates):
+                if candidate not in self.trained_designs:
+                    fitness = self.train_and_evaluate_design(candidate, generation, seed=base_seed)
+                    actual_results.append(fitness)
+                else:
+                    # Already trained, get existing fitness
+                    fitness = self.trained_designs[candidate]['fitness']
+                    actual_results.append(fitness)
+
+            # Track prediction accuracy if we have predictions
+            if prediction_data and actual_results:
+                self.track_prediction_accuracy(generation, prediction_data, actual_results)
+
+            # Refit surrogate with new data
+            if len(promising_candidates) > 0:
+                self.fit_surrogate()
+
+            # Update population and global best
+            self.update_population()
+            self.update_global_best(generation)
+            self.save_generation_data(generation)
+
+            # Print generation stats
+            if self.population:
+                pop_fitness = [fitness for _, fitness in self.population]
+                print(f"\nGeneration {generation} Statistics:")
+                print(f"  Best fitness: {max(pop_fitness):.2f}")
+                print(f"  Average fitness: {np.mean(pop_fitness):.2f}")
+                print(f"  Total designs trained: {len(self.trained_designs)}")
+                print(f"  Surrogate dataset size: {len(self.surrogate_data)}")
+
+        # Final results
+        print(f"\n{'=' * 60}")
+        print("OPTIMIZATION COMPLETE")
+        print('=' * 60)
+        print(f"Best design: {self.global_best_design}")
+        print(f"Best fitness: {self.global_best_fitness:.2f}")
+        print(f"Total designs trained: {len(self.trained_designs)}")
+
+        # Save final results
+        final_results = {
+            'best_design': self.global_best_design,
+            'best_fitness': self.global_best_fitness,
+            'best_generation': self.global_best_generation,
+            'trained_designs': self.trained_designs,
+            'total_designs_trained': len(self.trained_designs),
+            'parameters': {
+                'initial_samples': INITIAL_SAMPLES,
+                'population_size': POPULATION_SIZE,
+                'offspring_size': OFFSPRING_SIZE,
+                'num_generations': NUM_GENERATIONS,
+                'min_predicted_fitness': MIN_PREDICTED_FITNESS,
+                'max_policies_per_generation': MAX_POLICIES_PER_GENERATION
+            }
+        }
+
+        os.makedirs(f"Experiments/{self.experiment_id}/evolution_data", exist_ok=True)
+        with open(f"Experiments/{self.experiment_id}/evolution_data/final_results.pkl", 'wb') as f:
+            pickle.dump(final_results, f)
+
+        # Save surrogate prediction statistics
+        self.save_surrogate_stats()
+
+        return self.global_best_design, self.global_best_fitness
+
 
 def run_controlled_comparison(base_experiment_id, n_runs=3):
     """Run both methods with controlled seeds for fair comparison"""
@@ -1876,6 +1957,15 @@ def get_next_comparison_experiment_id():
         return 1
 
     existing_ids = [int(f) for f in os.listdir("Experiments/Comparisons") if f.isdigit()]
+    return max(existing_ids, default=0) + 1
+
+def get_next_baseline_experiment_id():
+    """Get the next experiment ID"""
+    if not os.path.exists("Experiments/Baseline"):
+        os.makedirs("Experiments/Baseline")
+        return 1
+
+    existing_ids = [int(f) for f in os.listdir("Experiments/Baseline") if f.isdigit()]
     return max(existing_ids, default=0) + 1
 
 def set_all_seeds(seed):
