@@ -30,7 +30,7 @@ CMAES_SIGMA = 70.0  # Initial step size (configurable)
 CMAES_BOUNDS_WEIGHT = 1e3  # Weight for bounds penalty (configurable)
 
 # Surrogate filtering thresholds
-MAX_POLICIES_PER_GENERATION = 5  # Limit expensive training (configurable)
+MAX_POLICIES_PER_GENERATION = 10  # Limit expensive training (configurable)
 
 # Neural Network Parameters (configurable)
 NN_HIDDEN_SIZES = [256, 128, 64]

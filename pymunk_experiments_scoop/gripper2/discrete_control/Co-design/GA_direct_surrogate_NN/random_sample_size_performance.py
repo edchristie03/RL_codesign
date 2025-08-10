@@ -9,7 +9,7 @@ from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
 # Import from the main script (assuming it's in the same directory)
-from main2 import set_all_seeds, BOUNDS, vertex
+from main import set_all_seeds, BOUNDS, vertex
 
 # Import the RL training components
 from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
