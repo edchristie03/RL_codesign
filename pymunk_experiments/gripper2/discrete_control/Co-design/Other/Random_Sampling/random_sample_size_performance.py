@@ -8,6 +8,15 @@ from datetime import datetime
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
+def add_project_root_to_path(levels_up=6):
+    project_root = os.path.abspath(__file__)
+    for _ in range(levels_up + 1):
+        project_root = os.path.dirname(project_root)
+    sys.path.insert(0, project_root)
+    return project_root
+
+add_project_root_to_path(6)
+
 # Import from the main script (assuming it's in the same directory)
 from Algorithms.GA_direct_surrogate_NN.algo import set_all_seeds
 # from pymunk_experiments.gripper2.discrete_control.Co-design.GA_direct_surrogate_NN.main import BOUNDS, vertex
