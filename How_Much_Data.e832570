@@ -1,4 +1,0 @@
-Traceback (most recent call last):
-  File "/rds/general/user/ec724/home/msc-project/pymunk_experiments/gripper2/discrete_control/Co-design/Other/how_much_data/main2.py", line 25, in <module>
-    from pymunk_experiments.gripper2.discrete_control.RL.environment import Environment
-ModuleNotFoundError: No module named 'pymunk_experiments'
