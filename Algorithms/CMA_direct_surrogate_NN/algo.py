@@ -1159,7 +1159,7 @@ def analyze_results(experiment_id):
 
                 plt.show()
 
-            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=100,
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=200,
                                   save_individual_frames=False)
 
     except FileNotFoundError:
@@ -1272,6 +1272,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
     screenshot_paths = []
 
     for i, info in enumerate(design_info):
+
         gen_num = info['generation']
         mean_design = info['mean_design']
         closest_design = info['closest_trained_design']
@@ -1383,6 +1384,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
     # Filter out designs without frames
     valid_designs = [info for info in design_info if 'frame' in info]
+    valid_designs = [info for info in valid_designs if info['generation'] in [1, 5, 10]]
     n_designs = len(valid_designs)
 
     if n_designs == 0:
@@ -1406,6 +1408,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
     # Plot each design
     for i, info in enumerate(valid_designs):
+
         row = i // cols
         col = i % cols
 

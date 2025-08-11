@@ -941,7 +941,7 @@ def analyze_results(experiment_id):
 
                 plt.show()
 
-            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=600, save_individual_frames=False)
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=200, save_individual_frames=False)
 
     except FileNotFoundError:
         print("No results found. Run optimization first.")
@@ -1162,6 +1162,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
     # Filter out designs without frames
     valid_designs = [info for info in design_info if 'frame' in info]
+    valid_designs = [info for info in valid_designs if info['generation'] in [1, 5, 10]]
     n_designs = len(valid_designs)
 
     if n_designs == 0:
