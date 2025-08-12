@@ -1,23 +1,10 @@
 {
   "experiment_metadata": {
     "experiment_id": 1,
-    "timestamp": "2025-08-08T16:10:15.985884",
+    "timestamp": "2025-08-10T22:06:20.587087",
     "experiment_type": "random_sampling_baseline",
     "shape_name": "Scoop",
-    "vertex": [
-      [
-        -30,
-        -30
-      ],
-      [
-        30,
-        -30
-      ],
-      [
-        0,
-        30
-      ]
-    ]
+    "vertex": []
   },
   "sample_sizes": [
     5,
