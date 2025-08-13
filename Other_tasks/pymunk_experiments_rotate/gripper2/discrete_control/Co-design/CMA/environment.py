@@ -108,13 +108,13 @@ class Environment(gym.Env):
             dy = move
         elif action == 3:   # Move down
             dy = -move
-        elif action == 4:   # Open gripper left finger 10
+        elif action == 4:   # Open gripper left finger 1
             self.gripper.left_finger1.body.angle -= rotation1 if self.gripper.left_finger1.body.angle > -0.5 else 0.0
-        elif action == 5:   # Open gripper right finger 10
+        elif action == 5:   # Open gripper right finger 1
             self.gripper.right_finger1.body.angle += rotation1 if self.gripper.right_finger1.body.angle < 0.5 else 0.0
-        elif action == 6:   # Close gripper left finger 10
+        elif action == 6:   # Close gripper left finger 1
             self.gripper.left_finger1.body.angle += rotation1 if self.gripper.left_finger1.body.angle < 0.2 else 0.0
-        elif action == 7:   # Close gripper right finger 10
+        elif action == 7:   # Close gripper right finger 1
             self.gripper.right_finger1.body.angle -= rotation1 if self.gripper.right_finger1.body.angle > -0.2 else 0.0
         elif action == 8:   # Open gripper left finger 2
             self.gripper.left_finger2.body.angle -= rotation2 if self.gripper.left_finger2.body.angle - self.gripper.left_finger1.body.angle > 0 else 0.0
@@ -194,7 +194,7 @@ class Environment(gym.Env):
                                 r_tip_rel.x, r_tip_rel.y,
                                 gap,
                                 obj_orient[0], obj_orient[1],
-                                self.reward_phase,  # 10 value for reward phase
+                                self.reward_phase,  # 1 value for reward phase
                                 *touch_forces
                                 ], dtype=np.float32)
 
@@ -235,7 +235,7 @@ class Environment(gym.Env):
         if r0 + r1 + r2 + r3 + r4 > 45 and self.reward_phase == 0:
 
             self.reward_phase = 1
-            # print("Reward phase 10 started")
+            # print("Reward phase 1 started")
 
         if self.reward_phase == 1:
 
@@ -455,7 +455,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=20000, render=True, verbose=0, deterministic=False)
 
     # Instantiate PPO on the train_env, pass the callback to learn()
@@ -471,7 +471,7 @@ if __name__ == "__main__":
         learning_rate=1e-3,
     )
 
-    # custom_log = CustomLoggingCallback(log_freq=1000, verbose=10)
+    # custom_log = CustomLoggingCallback(log_freq=1000, verbose=1)
 
     model.learn(total_timesteps=3000000, callback=[eval_callback, best_ckpt])
     print("Training complete and model saved")

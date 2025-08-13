@@ -6,11 +6,11 @@ vertex = [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 design_vector = ((200, 120, 120, 120, 120))
 
 # 1Load the trained policy
-model = PPO.load("10/models/ppo_pymunk_gripper_best/best_model")
+model = PPO.load("1/models/ppo_pymunk_gripper_best/best_model")
 
 # Create a fresh env in human‐render mode
 test_env = DummyVecEnv([lambda: Environment(vertex, training=False, design_vector=design_vector, render_mode="human")])
-test_env = VecNormalize.load("10/normalise_stats/vecnormalize_stats_best.pkl", test_env)
+test_env = VecNormalize.load("1/normalise_stats/vecnormalize_stats_best.pkl", test_env)
 test_env.training = False        # freeze stats, use them consistently
 
 # Run N test episodes

@@ -11,7 +11,7 @@ shape_vertices = {
     "RA triangle":     [(-30, -30), (30, -30), (30, 30)],
     "Equi Triangle":   [(-30, -30), (30, -30), (0, 30)]}
 #     "Half Trapezoid":  [(-30, -30), (30, -30), (0, 30), (-30, 30)],
-#     "Tall Rectangle":  [(-10, -30), (0, -30), (0, 30), (-10, 30)],
+#     "Tall Rectangle":  [(-1, -30), (0, -30), (0, 30), (-1, 30)],
 #     "Wide Rectangle":  [(-80, -30), (80, -30), (80, 0), (-80, 0)],
 # }
 
@@ -77,7 +77,7 @@ if __name__ == "__main__":
         eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
         eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-        # Make callback to run 10 episode every eval_freq steps
+        # Make callback to run 1 episode every eval_freq steps
         eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=1000000, render=True, verbose=0,
                                      deterministic=True)
 

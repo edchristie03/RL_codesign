@@ -101,7 +101,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
         models_dir = f"Experiments/{experiment_id}/models/n{sample_size}_design_{design_id}"
         os.makedirs(models_dir, exist_ok=True)
 
-        # Stop training if no model improvement after 10 evaluations
+        # Stop training if no model improvement after 1 evaluations
         stop_callback = StopTrainingOnNoModelImprovement(
             max_no_improvement_evals=19,
             min_evals=10,

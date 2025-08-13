@@ -33,7 +33,7 @@ algo.BOUNDS = {
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 8  # 10: Run optimization with surrogate,
+    OPTION = 3  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
@@ -68,7 +68,7 @@ if __name__ == "__main__":
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Baseline/1/"
+            experiment_id = f"Baseline/2/"
             print(f"Analyzing results from experiment {experiment_id}")
             algo.analyze_results(experiment_id)
 

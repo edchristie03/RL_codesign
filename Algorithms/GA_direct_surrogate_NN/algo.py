@@ -10,7 +10,7 @@ def add_project_root_to_path(levels_up=6):
 
 add_project_root_to_path(6)
 
-from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
@@ -320,6 +320,12 @@ class GACoDesign:
         models_dir = f"Experiments/{self.experiment_id}/models/design_{design_id}_gen{generation}"
         os.makedirs(models_dir, exist_ok=True)
 
+        # Stop training if no model improvement after 1 evaluations
+        stop_callback = StopTrainingOnNoModelImprovement(
+            max_no_improvement_evals=19,
+            min_evals=10,
+            verbose=1)
+
         best_ckpt = SaveBestWithStats(
             eval_env_fast,
             vecnormalize=train_env,
@@ -332,6 +338,7 @@ class GACoDesign:
             deterministic=True,
             render=False,
             verbose=0,
+            callback_after_eval=stop_callback,
         )
 
         model = PPO(
@@ -1281,7 +1288,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
                     gif_path,
                     save_all=True,
                     append_images=frames[1:],
-                    duration=1500,  # 10.5 seconds per frame
+                    duration=1500,  # 1.5 seconds per frame
                     loop=0
                 )
                 print(f"GIF animation saved to: {gif_path}")
@@ -1333,7 +1340,7 @@ def analyze_surrogate_predictions(experiment_id):
         generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])  # Skip gen 0 (no predictions)
 
         if not generations:
-            print("No prediction data found (surrogate predictions start from generation 10)")
+            print("No prediction data found (surrogate predictions start from generation 1)")
             return
 
         # Calculate statistics for each generation
@@ -1418,7 +1425,7 @@ def analyze_surrogate_predictions(experiment_id):
             fig, axes = plt.subplots(2, 2, figsize=(15, 10))
             fig.suptitle(f'Surrogate Prediction Analysis - Experiment {experiment_id}', fontsize=16)
 
-            # Plot 10: Predicted vs Actual
+            # Plot 1: Predicted vs Actual
             axes[0, 0].scatter(all_predictions, all_actuals, alpha=0.6)
             min_val = min(min(all_predictions), min(all_actuals))
             max_val = max(max(all_predictions), max(all_actuals))
@@ -1586,7 +1593,7 @@ class BaselineCoDesign(GACoDesign):
         print("=== Baseline: Random Selection (No Surrogate) ===")
 
         # Random selection instead of surrogate filtering
-        number = min(MAX_POLICIES_PER_GENERATION, len(candidates), POPULATION_SIZE)
+        number = min(len(candidates), POPULATION_SIZE)
 
         final_selected = []
         while len(final_selected) < number:
@@ -1874,7 +1881,7 @@ def create_comparison_plots(surrogate_results, baseline_results, base_experiment
 
     fig, axes = plt.subplots(1, 2, figsize=(16, 7))
 
-    # Plot 10: Final Fitness Comparison
+    # Plot 1: Final Fitness Comparison
     methods = ['Surrogate', 'Baseline']
     fitness_means = [
         np.mean([r['final_fitness'] for r in surrogate_results]),
@@ -2012,7 +2019,7 @@ def convert_numpy_types(obj):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 4  # 10: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
+    OPTION = 4  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

@@ -109,16 +109,16 @@ class Environment(gym.Env):
             dy = 100
         elif action == 3:   # Move down
             dy = -100
-        elif action == 4:  # Open gripper left finger 10
+        elif action == 4:  # Open gripper left finger 1
             rotation1 = 0.01
             self.gripper.left_finger.body.angle -= rotation1 if self.gripper.left_finger.body.angle > -0.5 else 0.0
-        elif action == 5:  # Open gripper right finger 10
+        elif action == 5:  # Open gripper right finger 1
             rotation1 = 0.01
             self.gripper.right_finger.body.angle += rotation1 if self.gripper.right_finger.body.angle < 0.5 else 0.0
-        elif action == 6:  # Close gripper left finger 10
+        elif action == 6:  # Close gripper left finger 1
             rotation1 = -0.01
             self.gripper.left_finger.body.angle -= rotation1 if self.gripper.left_finger.body.angle < 0.7 else 0.0
-        elif action == 7:  # Close gripper right finger 10
+        elif action == 7:  # Close gripper right finger 1
             rotation1 = -0.01
             self.gripper.right_finger.body.angle += rotation1 if self.gripper.right_finger.body.angle > -0.7 else 0.0
         elif action == 8:   # Do nothing
@@ -312,7 +312,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000, render=True, verbose=0, deterministic=False)
 
 

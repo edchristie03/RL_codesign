@@ -5,7 +5,7 @@ This script investigates how many training samples are needed to build
 an effective surrogate model for the gripper co-design problem.
 
 The study will:
-10. Generate a large dataset of design-fitness pairs
+1. Generate a large dataset of design-fitness pairs
 2. Train surrogate models with increasing sample sizes
 3. Evaluate prediction accuracy on held-out test sets
 4. Visualize learning curves and sample efficiency
@@ -49,9 +49,9 @@ warnings.filterwarnings('ignore')
 shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 
 # Study Parameters
-TOTAL_DATASET_SIZE = 500  # Total designs to evaluate for the study
-TEST_SET_SIZE = 100  # Hold out for final testing
-SAMPLE_SIZES = [10, 20, 30, 50, 75, 100, 150, 200, 300]  # Sample sizes to test
+TOTAL_DATASET_SIZE = 400  # Total designs to evaluate for the study
+TEST_SET_SIZE = 30  # Hold out for final testing
+SAMPLE_SIZES = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
 N_RANDOM_SEEDS = 3  # Number of random seeds for each sample size
 VALIDATION_SPLIT = 0.2  # Validation split for early stopping
 MASTER_SEED = 42  # Master seed for reproducibility
@@ -629,52 +629,34 @@ class SampleSizeStudy:
                   f"{np.mean(rel_errors):9.1f} (±{np.std(rel_errors):4.1f})")
 
         # Create visualizations
-        fig, axes = plt.subplots(2, 2, figsize=(15, 10))
+        fig, axes = plt.subplots(1, 3, figsize=(15, 5))
         fig.suptitle(f'Surrogate Sample Size Study - Study {self.study_id}', fontsize=16)
 
-        # Plot 10: MAE vs Sample Size
-        axes[0, 0].errorbar(sample_sizes, mean_mae, yerr=std_mae, marker='o', capsize=5)
-        axes[0, 0].set_xlabel('Training Sample Size')
-        axes[0, 0].set_ylabel('Mean Absolute Error')
-        axes[0, 0].set_title('Prediction Error vs Sample Size')
-        axes[0, 0].grid(True, alpha=0.3)
-        axes[0, 0].set_xscale('log')
+        # Plot 11: MAE vs Sample Size
+        axes[0].errorbar(sample_sizes, mean_mae, yerr=std_mae, marker='o', capsize=5)
+        axes[0].set_xlabel('Training Sample Size')
+        axes[0].set_ylabel('Mean Absolute Error')
+        axes[0].set_title('Prediction Error vs Sample Size')
+        axes[0].grid(True, alpha=0.3)
+        axes[0].set_xscale('linear')
 
         # Plot 2: R² vs Sample Size
-        axes[0, 1].errorbar(sample_sizes, mean_r2, yerr=std_r2, marker='s', color='green', capsize=5)
-        axes[0, 1].set_xlabel('Training Sample Size')
-        axes[0, 1].set_ylabel('R² Score')
-        axes[0, 1].set_title('Model Fit vs Sample Size')
-        axes[0, 1].grid(True, alpha=0.3)
-        axes[0, 1].set_xscale('log')
-        axes[0, 1].axhline(y=0.8, color='red', linestyle='--', alpha=0.7, label='Good Fit Threshold')
-        axes[0, 1].legend()
+        axes[1].errorbar(sample_sizes, mean_r2, yerr=std_r2, marker='s', color='green', capsize=5)
+        axes[1].set_xlabel('Training Sample Size')
+        axes[1].set_ylabel('R² Score')
+        axes[1].set_title('Model Fit vs Sample Size')
+        axes[1].grid(True, alpha=0.3)
+        axes[1].set_xscale('linear')
+        axes[1].axhline(y=0.8, color='red', linestyle='--', alpha=0.7, label='Good Fit Threshold')
+        axes[1].legend()
 
         # Plot 3: Relative Error vs Sample Size
-        axes[1, 0].errorbar(sample_sizes, mean_rel_error, yerr=std_rel_error, marker='^', color='orange', capsize=5)
-        axes[1, 0].set_xlabel('Training Sample Size')
-        axes[1, 0].set_ylabel('Mean Relative Error (%)')
-        axes[1, 0].set_title('Relative Error vs Sample Size')
-        axes[1, 0].grid(True, alpha=0.3)
-        axes[1, 0].set_xscale('log')
-
-        # Plot 4: Learning curve (show individual runs)
-        colors = ['blue', 'red', 'green', 'purple', 'orange']
-        for i, size in enumerate(sample_sizes):
-            results_for_size = sample_size_groups[size]
-            maes_for_size = [r['mae'] for r in results_for_size]
-
-            # Jitter x-coordinates slightly for visibility
-            x_jitter = [size + np.random.normal(0, size*0.02) for _ in maes_for_size]
-            axes[1, 1].scatter(x_jitter, maes_for_size, alpha=0.6, s=30, color=colors[i % len(colors)])
-
-        axes[1, 1].plot(sample_sizes, mean_mae, 'k-', linewidth=2, label='Mean')
-        axes[1, 1].set_xlabel('Training Sample Size')
-        axes[1, 1].set_ylabel('Mean Absolute Error')
-        axes[1, 1].set_title('Learning Curve (Individual Runs)')
-        axes[1, 1].grid(True, alpha=0.3)
-        axes[1, 1].set_xscale('log')
-        axes[1, 1].legend()
+        axes[2].errorbar(sample_sizes, mean_rel_error, yerr=std_rel_error, marker='^', color='orange', capsize=5)
+        axes[2].set_xlabel('Training Sample Size')
+        axes[2].set_ylabel('Mean Relative Error (%)')
+        axes[2].set_title('Relative Error vs Sample Size')
+        axes[2].grid(True, alpha=0.3)
+        axes[2].set_xscale('linear')
 
         plt.tight_layout()
 
@@ -707,8 +689,162 @@ class SampleSizeStudy:
         best_idx = np.argmax(mean_r2)
         print(f"• Best performance: {sample_sizes[best_idx]} samples (R²={mean_r2[best_idx]:.3f}, MAE={mean_mae[best_idx]:.1f})")
 
+        self.analyse_rank()
+
         return sample_size_groups
 
+    def analyse_rank(self):
+        """Analyze ranking performance using Spearman correlation across sample sizes"""
+        from scipy.stats import spearmanr
+        import pandas as pd
+
+        print("\n=== RANKING ANALYSIS ===")
+
+        if not self.results:
+            print("No results to analyze!")
+            return None
+
+        # Group results by sample size
+        sample_size_groups = {}
+        for result in self.results:
+            size = result['sample_size']
+            if size not in sample_size_groups:
+                sample_size_groups[size] = []
+            sample_size_groups[size].append(result)
+
+        # Calculate ranking statistics for each sample size
+        ranking_stats = []
+        sample_sizes = sorted(sample_size_groups.keys())
+
+        print("Ranking Performance Analysis:")
+        print("Size | Spearman ρ (±std) | Min ρ | Max ρ | Samples")
+        print("-" * 55)
+
+        for size in sample_sizes:
+            results_for_size = sample_size_groups[size]
+            spearman_correlations = []
+
+            for result in results_for_size:
+                actual = result['test_actual']
+                predicted = result['test_predictions']
+
+                if len(actual) > 1:  # Need at least 2 points for correlation
+                    corr, p_value = spearmanr(actual, predicted)
+                    if not np.isnan(corr):
+                        spearman_correlations.append(corr)
+
+            if spearman_correlations:
+                mean_spearman = np.mean(spearman_correlations)
+                std_spearman = np.std(spearman_correlations)
+                min_spearman = np.min(spearman_correlations)
+                max_spearman = np.max(spearman_correlations)
+
+                ranking_stats.append({
+                    'sample_size': size,
+                    'mean_spearman': mean_spearman,
+                    'std_spearman': std_spearman,
+                    'min_spearman': min_spearman,
+                    'max_spearman': max_spearman,
+                    'n_samples': len(spearman_correlations),
+                    'correlations': spearman_correlations
+                })
+
+                print(f"{size:4d} | {mean_spearman:8.3f} (±{std_spearman:5.3f}) | "
+                      f"{min_spearman:6.3f} | {max_spearman:6.3f} | {len(spearman_correlations):3d}")
+            else:
+                print(f"{size:4d} | No valid correlations")
+
+        if not ranking_stats:
+            print("No valid ranking statistics computed!")
+            return None
+
+        # Create ranking visualization
+        fig, ax = plt.subplots(1, 1, figsize=(10, 6))
+        fig.suptitle(f'Ranking Performance Analysis - Study {self.study_id}', fontsize=18)
+
+        # Extract data for plotting
+        sizes = [stat['sample_size'] for stat in ranking_stats]
+        mean_spearmans = [stat['mean_spearman'] for stat in ranking_stats]
+        std_spearmans = [stat['std_spearman'] for stat in ranking_stats]
+        min_spearmans = [stat['min_spearman'] for stat in ranking_stats]
+        max_spearmans = [stat['max_spearman'] for stat in ranking_stats]
+
+        # Plot: Mean Spearman correlation vs Sample Size
+        ax.errorbar(sizes, mean_spearmans, yerr=std_spearmans,
+                    marker='o', capsize=5, color='blue')
+        ax.set_xlabel('Training Sample Size', fontsize=14)
+        ax.set_ylabel('Spearman Rank Correlation', fontsize=14)
+        ax.set_title('Mean Ranking Performance vs Sample Size', fontsize=16)
+        ax.grid(True, alpha=0.3)
+        ax.axhline(y=0.7, color='green', linestyle='--', alpha=0.7, label='Good Ranking (ρ=0.7)')
+        ax.axhline(y=0.5, color='orange', linestyle='--', alpha=0.7, label='Moderate Ranking (ρ=0.5)')
+        ax.legend(fontsize=12)
+        ax.set_ylim([-0.1, 1.05])
+        ax.tick_params(axis='both', which='major', labelsize=12)
+
+        plt.tight_layout()
+
+        # Save ranking plot
+        ranking_plot_path = f"Studies/{self.study_id}/ranking_analysis.png"
+        plt.savefig(ranking_plot_path, dpi=300, bbox_inches='tight')
+        print(f"📊 Ranking analysis plot saved to {ranking_plot_path}")
+        plt.show()
+
+        # Advanced ranking statistics
+        print(f"\n🎯 RANKING RECOMMENDATIONS:")
+
+        # Find minimum sample size for good ranking performance
+        good_ranking_threshold = 0.7
+        good_ranking_samples = [stat['sample_size'] for stat in ranking_stats
+                                if stat['mean_spearman'] >= good_ranking_threshold]
+
+        if good_ranking_samples:
+            min_good_ranking = min(good_ranking_samples)
+            print(f"• Minimum samples for good ranking (ρ ≥ {good_ranking_threshold}): {min_good_ranking}")
+        else:
+            print(f"• No sample size achieved good ranking (ρ ≥ {good_ranking_threshold})")
+
+        # Find point of diminishing returns for ranking
+        if len(mean_spearmans) > 2:
+            ranking_improvements = np.diff(mean_spearmans)
+            diminishing_idx = np.argmin(ranking_improvements[1:]) + 1  # Skip first improvement
+            diminishing_point = sizes[diminishing_idx]
+            print(f"• Ranking improvements diminish after: {diminishing_point} samples")
+
+        # Best ranking performance
+        best_ranking_idx = np.argmax(mean_spearmans)
+        best_ranking_size = sizes[best_ranking_idx]
+        best_ranking_score = mean_spearmans[best_ranking_idx]
+        print(f"• Best ranking performance: {best_ranking_size} samples (ρ = {best_ranking_score:.3f})")
+
+        # Consistency analysis
+        most_consistent_idx = np.argmin(std_spearmans)
+        most_consistent_size = sizes[most_consistent_idx]
+        most_consistent_std = std_spearmans[most_consistent_idx]
+        print(f"• Most consistent ranking: {most_consistent_size} samples (std = {most_consistent_std:.3f})")
+
+        # Save ranking statistics
+        ranking_results_path = f"Studies/{self.study_id}/data/ranking_analysis.pkl"
+        with open(ranking_results_path, 'wb') as f:
+            pickle.dump(ranking_stats, f)
+
+        # Also save as JSON
+        ranking_json_path = f"Studies/{self.study_id}/data/ranking_analysis.json"
+        # Convert numpy arrays to lists for JSON serialization
+        ranking_stats_json = []
+        for stat in ranking_stats:
+            stat_copy = stat.copy()
+            stat_copy['correlations'] = [float(x) for x in stat_copy['correlations']]
+            for key in ['mean_spearman', 'std_spearman', 'min_spearman', 'max_spearman']:
+                stat_copy[key] = float(stat_copy[key])
+            ranking_stats_json.append(stat_copy)
+
+        with open(ranking_json_path, 'w') as f:
+            json.dump(ranking_stats_json, f, indent=2)
+
+        print(f"💾 Ranking analysis saved to {ranking_results_path} and {ranking_json_path}")
+
+        return ranking_stats
 
 def load_and_analyze_study(study_id):
     """Load and analyze results from a completed study"""
@@ -727,7 +863,6 @@ def load_and_analyze_study(study_id):
     except FileNotFoundError:
         print(f"No results found for study {study_id}")
 
-
 def get_next_study_id():
     """Get the next study ID"""
     if not os.path.exists("Studies"):
@@ -740,7 +875,7 @@ def get_next_study_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 10: Run new study, 2: Analyze existing study
+    OPTION = 1  # 11: Run new study, 2: Analyze existing study
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()

@@ -51,14 +51,14 @@ class Environment(gym.Env):
             self.object = Ball(self.space, 30)
 
         # Define action space - variable based on number of links
-        # 4 movement actions + 2 actions per finger + 10 do nothing
+        # 4 movement actions + 2 actions per finger + 1 do nothing
         self.action_space = spaces.Discrete(4 + 2 * self.links + 1)
 
         # Define observation space - variable based on number of links
-        # Base observations: 2 (tip floor distances) + 2 (obj pos) + 2 (rel obj pos) + 2 (rel obj vel) + 2 (obj orient) = 10
+        # Base observations: 2 (tip floor distances) + 2 (obj pos) + 2 (rel obj pos) + 2 (rel obj vel) + 2 (obj orient) = 1
         # Finger features: 3 per finger * links (only left fingers)
-        # Tip features: 2 (tip_rel) + 10 (distance to object) + 10 (touch) = 4
-        # Total: 10 + 3*links + 4 = 14 + 3*links
+        # Tip features: 2 (tip_rel) + 1 (distance to object) + 1 (touch) = 4
+        # Total: 1 + 3*links + 4 = 14 + 3*links
         obs_dim = 13 + 3 * self.links
         high = np.array([np.inf] * obs_dim, dtype=np.float32)
         self.observation_space = spaces.Box(-high, high, dtype=np.float32)
@@ -116,8 +116,8 @@ class Environment(gym.Env):
         elif action < 4 + 2 * self.links:  # Finger actions
             # Calculate which finger and which direction
             finger_action = action - 4
-            finger_idx = finger_action // 2  # Which finger (0, 10, 2, ...)
-            direction = finger_action % 2  # 0 = one direction, 10 = other direction
+            finger_idx = finger_action // 2  # Which finger (0, 1, 2, ...)
+            direction = finger_action % 2  # 0 = one direction, 1 = other direction
 
             # Get the appropriate finger body
             if finger_idx < len(self.gripper.left_fingers):
@@ -348,7 +348,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000, render=True, verbose=0,
                                  deterministic=False)
 

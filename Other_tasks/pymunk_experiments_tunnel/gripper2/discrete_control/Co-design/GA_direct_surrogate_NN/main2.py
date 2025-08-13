@@ -872,7 +872,7 @@ def analyze_surrogate_predictions(experiment_id):
         generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])  # Skip gen 0 (no predictions)
 
         if not generations:
-            print("No prediction data found (surrogate predictions start from generation 10)")
+            print("No prediction data found (surrogate predictions start from generation 1)")
             return
 
         # Calculate statistics for each generation
@@ -957,7 +957,7 @@ def analyze_surrogate_predictions(experiment_id):
             fig, axes = plt.subplots(2, 2, figsize=(15, 10))
             fig.suptitle(f'Surrogate Prediction Analysis - Experiment {experiment_id}', fontsize=16)
 
-            # Plot 10: Predicted vs Actual
+            # Plot 1: Predicted vs Actual
             axes[0, 0].scatter(all_predictions, all_actuals, alpha=0.6)
             min_val = min(min(all_predictions), min(all_actuals))
             max_val = max(max(all_predictions), max(all_actuals))
@@ -1030,7 +1030,7 @@ def analyze_surrogate_predictions(experiment_id):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 10: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

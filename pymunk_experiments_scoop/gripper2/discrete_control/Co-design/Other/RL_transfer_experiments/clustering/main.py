@@ -28,7 +28,7 @@ def generate_population(size, bounds):
 
     # # Print the generated population
     # for idx, (design, fitness, success_rate) in population.items():
-    #     print(f"Individual {idx+10} design: {design}, Fitness: {fitness}, Success Rate: {success_rate}")
+    #     print(f"Individual {idx+1} design: {design}, Fitness: {fitness}, Success Rate: {success_rate}")
 
     print()
 

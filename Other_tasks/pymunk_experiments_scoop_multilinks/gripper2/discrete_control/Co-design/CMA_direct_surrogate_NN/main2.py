@@ -732,7 +732,7 @@ class CMAESCoDesign:
             # Metadata
             'experiment_id': experiment_id,
             'timestamp': datetime.now().isoformat(),
-            'config_version': '10.0'
+            'config_version': '1.0'
         }
 
         # Add any additional parameters
@@ -1029,7 +1029,7 @@ def analyze_results(experiment_id):
                 fig, axes = plt.subplots(2, 3, figsize=(18, 12))
                 fig.suptitle(f'CMA-ES Co-Design Analysis - Experiment {experiment_id}', fontsize=16)
 
-                # Plot 10: Fitness evolution
+                # Plot 1: Fitness evolution
                 ax1 = axes[0, 0]
                 ax1.errorbar(generations, mean_fitnesses, yerr=std_fitnesses,
                              label='Mean ± Std', marker='o', capsize=5, color='blue')
@@ -1378,7 +1378,7 @@ def plot_design_evolution(experiment_id=None, steps_before_screenshot=100, save_
                     gif_path,
                     save_all=True,
                     append_images=frames[1:],
-                    duration=1000,  # 10 second per frame
+                    duration=1000,  # 1 second per frame
                     loop=0
                 )
                 print(f"GIF animation saved to: {gif_path}")
@@ -1423,7 +1423,7 @@ def analyze_surrogate_predictions(experiment_id):
         generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])
 
         if not generations:
-            print("No prediction data found (surrogate predictions start from generation 10)")
+            print("No prediction data found (surrogate predictions start from generation 1)")
             return
 
         # Calculate statistics for each generation
@@ -1508,7 +1508,7 @@ def analyze_surrogate_predictions(experiment_id):
             fig, axes = plt.subplots(2, 2, figsize=(15, 10))
             fig.suptitle(f'Surrogate Prediction Analysis - Experiment {experiment_id}', fontsize=16)
 
-            # Plot 10: Predicted vs Actual
+            # Plot 1: Predicted vs Actual
             axes[0, 0].scatter(all_predictions, all_actuals, alpha=0.6)
             min_val = min(min(all_predictions), min(all_actuals))
             max_val = max(max(all_predictions), max(all_actuals))
@@ -1689,7 +1689,7 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 2  # 10: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
+    OPTION = 2  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

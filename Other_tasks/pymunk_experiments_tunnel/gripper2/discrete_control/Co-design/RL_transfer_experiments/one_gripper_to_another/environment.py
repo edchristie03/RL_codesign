@@ -74,10 +74,10 @@ class Environment(gym.Env):
         self.walls = Walls(self.space)
 
         # if self.training:
-        #     self.gripper.left_finger1.body.angle = np.random.uniform(-10, 0)
-        #     self.gripper.right_finger1.body.angle = np.random.uniform(0, 10)
-        #     self.gripper.left_finger2.body.angle = self.gripper.left_finger1.body.angle + np.random.uniform(0, 10.7)
-        #     self.gripper.right_finger2.body.angle = self.gripper.right_finger1.body.angle - np.random.uniform(0, 10.7)
+        #     self.gripper.left_finger1.body.angle = np.random.uniform(-1, 0)
+        #     self.gripper.right_finger1.body.angle = np.random.uniform(0, 1)
+        #     self.gripper.left_finger2.body.angle = self.gripper.left_finger1.body.angle + np.random.uniform(0, 1.7)
+        #     self.gripper.right_finger2.body.angle = self.gripper.right_finger1.body.angle - np.random.uniform(0, 1.7)
         #     self.gripper.arm.body.position = (np.random.uniform(200, 600), 300)
 
         if self.vertex:
@@ -108,13 +108,13 @@ class Environment(gym.Env):
             dy = move
         elif action == 3:   # Move down
             dy = -move
-        elif action == 4:   # Open gripper left finger 10
+        elif action == 4:   # Open gripper left finger 1
             self.gripper.left_finger1.body.angle -= rotation1 if self.gripper.left_finger1.body.angle > -0.5 else 0.0
-        elif action == 5:   # Open gripper right finger 10
+        elif action == 5:   # Open gripper right finger 1
             self.gripper.right_finger1.body.angle += rotation1 if self.gripper.right_finger1.body.angle < 0.5 else 0.0
-        elif action == 6:   # Close gripper left finger 10
+        elif action == 6:   # Close gripper left finger 1
             self.gripper.left_finger1.body.angle += rotation1 if self.gripper.left_finger1.body.angle < 0.2 else 0.0
-        elif action == 7:   # Close gripper right finger 10
+        elif action == 7:   # Close gripper right finger 1
             self.gripper.right_finger1.body.angle -= rotation1 if self.gripper.right_finger1.body.angle > -0.2 else 0.0
         elif action == 8:   # Open gripper left finger 2
             self.gripper.left_finger2.body.angle -= rotation2 if self.gripper.left_finger2.body.angle - self.gripper.left_finger1.body.angle > 0 else 0.0
@@ -152,7 +152,7 @@ class Environment(gym.Env):
         base = self.gripper.base.body
         obj = self.object.body
 
-        # 10. OBJECT PROPERTIES (8 features)
+        # 1. OBJECT PROPERTIES (8 features)
         # Basic object state
         obj_pos = np.array([obj.position.x, obj.position.y])
         obj_vel = np.array([obj.velocity.x, obj.velocity.y])
@@ -219,7 +219,7 @@ class Environment(gym.Env):
         # Recent action history (last 5 actions encoded as frequency)
         action_freq = np.bincount(self.action_history, minlength=13)[:5]  # Top 5 most common actions
 
-        # 5. GEOMETRIC RELATIONSHIPS (10 features)
+        # 5. GEOMETRIC RELATIONSHIPS (1 features)
         # More precise finger-to-object positioning
         obj_to_gripper = obj.position - base.position
 
@@ -250,16 +250,16 @@ class Environment(gym.Env):
             obj_pos,  # 2
             obj_vel,  # 2
             obj_orient,  # 2
-            [obj_ang_vel],  # 10
-            [obj_mass],  # 10
-            [obj_friction],  # 10
-            [obj_height],  # 10
+            [obj_ang_vel],  # 1
+            [obj_mass],  # 1
+            [obj_friction],  # 1
+            [obj_height],  # 1
 
             # Gripper state
             base_pos,  # 2
             finger_angles,  # 4
             finger_ang_vels,  # 4
-            [gap],  # 10
+            [gap],  # 1
 
             # Contact & grasp quality
             [l_contact, r_contact],  # 2
@@ -274,12 +274,12 @@ class Environment(gym.Env):
             obj_to_gripper,  # 2
             [l_tip_angle, r_tip_angle],  # 2
             [l_tip_com_dist, r_tip_com_dist],  # 2
-            [gripper_obj_angle],  # 10
+            [gripper_obj_angle],  # 1
             [horizontal_alignment, vertical_alignment],  # 2
 
             # Task-specific
-            [above_object],  # 10
-            [obj_stability],  # 10
+            [above_object],  # 1
+            [obj_stability],  # 1
         ], dtype=np.float32)
 
         return obs
@@ -495,7 +495,7 @@ if __name__ == "__main__":
     # Copy the observation normalization stats from the training env to the eval env
     eval_env.obs_rms = train_env.obs_rms
 
-    # Stop training if no model improvement after 10 evaluations
+    # Stop training if no model improvement after 1 evaluations
     stop_callback = StopTrainingOnNoModelImprovement(
         max_no_improvement_evals=200,
         min_evals=1,
@@ -514,7 +514,7 @@ if __name__ == "__main__":
         callback_after_eval=stop_callback
     )
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=True, verbose=0, deterministic=True)
 
     # Instantiate PPO on the train_env, pass the callback to learn()

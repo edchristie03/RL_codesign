@@ -78,7 +78,7 @@ def train_from_scratch(id, design_vector, generation, experiment_id):
     # Copy the observation normalization stats from the training env to the eval env
     eval_env.obs_rms = train_env.obs_rms
 
-    # Stop training if no model improvement after 10 evaluations
+    # Stop training if no model improvement after 1 evaluations
     stop_callback = StopTrainingOnNoModelImprovement(
         max_no_improvement_evals=100,
         min_evals=1,
@@ -101,7 +101,7 @@ def train_from_scratch(id, design_vector, generation, experiment_id):
         callback_after_eval=stop_callback
     )
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=False, verbose=0, deterministic=True)
 
     # Instantiate PPO on the train_env, pass the callback to learn()
@@ -146,7 +146,7 @@ def warm_start_train(id, design_vector, generation, experiment_id):
     # Copy the observation normalization stats from the training env to the eval env
     eval_env.obs_rms = train_env.obs_rms
 
-    # Stop training if no model improvement after 10 evaluations
+    # Stop training if no model improvement after 1 evaluations
     stop_callback = StopTrainingOnNoModelImprovement(
         max_no_improvement_evals=100,
         min_evals=1,
@@ -169,7 +169,7 @@ def warm_start_train(id, design_vector, generation, experiment_id):
         callback_after_eval=stop_callback
     )
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=False, verbose=0,
                                  deterministic=True)
 
@@ -206,7 +206,7 @@ def get_most_similar(design_vector, experiment_id):
 
             if distance < best_similarity:
                 best_similarity = distance
-                most_similar_id = i + 1  # IDs are 10-indexed
+                most_similar_id = i + 1  # IDs are 1-indexed
                 most_similar_gen = gen_num
                 most_similar_design = individual
 
@@ -662,11 +662,11 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    # Option 10: Run full CMA-ES optimization
+    # Option 1: Run full CMA-ES optimization
     # Option 2: Load and test best model after optimization
     # Option 3: Just get best model info without running anything
 
-    OPTION = 1  # Change this to 10, 2, or 3 as needed
+    OPTION = 1  # Change this to 1, 2, or 3 as needed
 
     if OPTION == 1:
         # Run full CMA-ES optimization

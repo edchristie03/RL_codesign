@@ -1048,31 +1048,32 @@ def test_best_design(experiment_id):
 
         test_env.close()
 
-    except FileNotFoundError:
+    except FileNotFoundError as e:
         print("No results found. Run optimization first.")
+        print(e)
 
 def analyze_results(experiment_id):
     """Analyze CMA-ES optimization results"""
     try:
-        with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
-            results = pickle.load(f)
-
-        print("\n=== CMA-ES Co-Design Results ===")
-        print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
-        print(f"Best fitness: {results['best_fitness']:.2f}")
-        print(f"Found in generation: {results['best_generation']}")
-        print(f"Total designs trained: {results['total_designs_trained']}")
-        print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
-        print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
-
-        # Print all trained designs
-        print(f"\nAll Trained Designs:")
-        trained_designs = [(design, info['fitness'], info['generation']) for design, info in
-                           results['trained_designs'].items()]
-        trained_designs.sort(key=lambda x: x[1], reverse=True)
-
-        for i, (design, fitness, gen) in enumerate(trained_designs):
-            print(f"  {i + 1}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
+        # with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
+        #     results = pickle.load(f)
+        #
+        # print("\n=== CMA-ES Co-Design Results ===")
+        # print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
+        # print(f"Best fitness: {results['best_fitness']:.2f}")
+        # print(f"Found in generation: {results['best_generation']}")
+        # print(f"Total designs trained: {results['total_designs_trained']}")
+        # print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
+        # print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
+        #
+        # # Print all trained designs
+        # print(f"\nAll Trained Designs:")
+        # trained_designs = [(design, info['fitness'], info['generation']) for design, info in
+        #                    results['trained_designs'].items()]
+        # trained_designs.sort(key=lambda x: x[11], reverse=True)
+        #
+        # for i, (design, fitness, gen) in enumerate(trained_designs):
+        #     print(f"  {i + 11}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
 
         # Load generation progression
         generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
@@ -1159,7 +1160,7 @@ def analyze_results(experiment_id):
 
                 plt.show()
 
-            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=200,
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=1500,
                                   save_individual_frames=False)
 
     except FileNotFoundError:
@@ -1481,7 +1482,7 @@ def analyze_surrogate_predictions(experiment_id):
         generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])  # Skip gen 0 (no predictions)
 
         if not generations:
-            print("No prediction data found (surrogate predictions start from generation 10)")
+            print("No prediction data found (surrogate predictions start from generation 1)")
             return
 
         # Calculate statistics for each generation
@@ -1830,7 +1831,7 @@ def create_comparison_plots(surrogate_results, baseline_results, base_experiment
 
     fig, axes = plt.subplots(1, 2, figsize=(16, 7))
 
-    # Plot 10: Final Fitness Comparison
+    # Plot 1: Final Fitness Comparison
     methods = ['Surrogate', 'Baseline']
     fitness_means = [
         np.mean([r['final_fitness'] for r in surrogate_results]),
@@ -1978,7 +1979,7 @@ def convert_numpy_types(obj):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 10: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions, 5: Print experiment config, 6: Run comparison study
+    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions, 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

@@ -80,7 +80,7 @@ def train_from_scratch(id, design_vector, generation, experiment_id):
     # Copy the observation normalization stats from the training env to the eval env
     eval_env.obs_rms = train_env.obs_rms
 
-    # Stop training if no model improvement after 10 evaluations
+    # Stop training if no model improvement after 1 evaluations
     stop_callback = StopTrainingOnNoModelImprovement(
         max_no_improvement_evals=100,
         min_evals=1,
@@ -104,7 +104,7 @@ def train_from_scratch(id, design_vector, generation, experiment_id):
         callback_after_eval=stop_callback
     )
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=False, verbose=0,
                                  deterministic=True)
 
@@ -151,7 +151,7 @@ def warm_start_train(id, design_vector, generation, experiment_id):
     # Copy the observation normalization stats from the training env to the eval env
     eval_env.obs_rms = train_env.obs_rms
 
-    # Stop training if no model improvement after 10 evaluations
+    # Stop training if no model improvement after 1 evaluations
     stop_callback = StopTrainingOnNoModelImprovement(
         max_no_improvement_evals=100,
         min_evals=1,
@@ -174,7 +174,7 @@ def warm_start_train(id, design_vector, generation, experiment_id):
         callback_after_eval=stop_callback
     )
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=False, verbose=0,
                                  deterministic=True)
 
@@ -211,7 +211,7 @@ def get_most_similar(design_vector, experiment_id):
 
             if distance < best_similarity:
                 best_similarity = distance
-                most_similar_id = i + 1  # IDs are 10-indexed
+                most_similar_id = i + 1  # IDs are 1-indexed
                 most_similar_gen = gen_num
                 most_similar_design = individual
 
@@ -262,7 +262,7 @@ def evaluate_model(id, design_vector, generation, experiment_id):
     success_rate = success_count / N
 
     # Fitness function: combine average return and success rate
-    fitness = avg_return #* (0.10 + success_rate)
+    fitness = avg_return #* (0.1 + success_rate)
 
     test_env.close()
     return fitness, success_rate
@@ -600,10 +600,10 @@ def analyze_cmaes_results(experiment_id):
         # print(f"\nAll Trained Designs:")
         # trained_designs = [(design, info['fitness'], info['generation']) for design, info in
         #                    results['trained_designs'].items()]
-        # trained_designs.sort(key=lambda x: x[10], reverse=True)
+        # trained_designs.sort(key=lambda x: x[1], reverse=True)
         #
         # for i, (design, fitness, gen) in enumerate(trained_designs):
-        #     print(f"  {i + 10}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
+        #     print(f"  {i + 1}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
 
         # Load generation progression
         generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
@@ -658,7 +658,7 @@ def analyze_cmaes_results(experiment_id):
                 fig, axes = plt.subplots(2, 3, figsize=(18, 12))
                 fig.suptitle(f'CMA-ES Co-Design Analysis - Experiment {experiment_id}', fontsize=16)
 
-                # Plot 10: Fitness evolution
+                # Plot 1: Fitness evolution
                 ax1 = axes[0, 0]
                 ax1.errorbar(generations, mean_fitnesses, yerr=std_fitnesses,
                              label='Mean ± Std', marker='o', capsize=5, color='blue')
@@ -1019,7 +1019,7 @@ def plot_design_evolution(experiment_id=None, steps_before_screenshot=100, save_
                     gif_path,
                     save_all=True,
                     append_images=frames[1:],
-                    duration=1000,  # 10 second per frame
+                    duration=1000,  # 1 second per frame
                     loop=0
                 )
                 print(f"GIF animation saved to: {gif_path}")
@@ -1139,12 +1139,12 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    # Option 10: Run full CMA-ES optimization
+    # Option 1: Run full CMA-ES optimization
     # Option 2: Load and test best model after optimization
     # Option 3: Just get best model info without running anything
     # Option 4: Analyze and visualize best result from each generation
 
-    OPTION = 4 # Change this to 10, 2, 3, or 4 as needed
+    OPTION = 4 # Change this to 1, 2, 3, or 4 as needed
 
     if OPTION == 1:
         # Run full CMA-ES optimization

@@ -198,7 +198,7 @@ def evaluate_design(design_vector, policy_model, experiment_id, shape_name, i, k
 
 def cluster():
     """Sample initial designs, cluster them, and train policies on centroids"""
-    print("=== Step 10: Cluster & Policy Prep ===")
+    print("=== Step 1: Cluster & Policy Prep ===")
 
     # Sample initial designs
     initial_designs = [create_individual() for _ in range(INITIAL_SAMPLES)]
@@ -301,8 +301,8 @@ def set_seeds(seed=42):
     if torch.cuda.is_available():
         torch.cuda.manual_seed(seed)
         torch.cuda.manual_seed_all(seed)
-    # Set OpenMP threads to 10 for reproducibility (optional)
-    os.environ['OMP_NUM_THREADS'] = '10'
+    # Set OpenMP threads to 1 for reproducibility (optional)
+    os.environ['OMP_NUM_THREADS'] = '1'
 
 def main(experiment_id, seed=42):
     """Main function to run the experiment"""
@@ -383,7 +383,7 @@ if __name__ == "__main__":
 
 
     # # Get experiment ID
-    # experiment_id = 10 #get_next_experiment_id()
+    # experiment_id = 1 #get_next_experiment_id()
     # print(f"Starting experiment {experiment_id}")
     #
     # # Set master seed for reproducibility

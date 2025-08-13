@@ -121,7 +121,7 @@ class Environment(gym.Env):
         base = self.gripper.base.body
         obj = self.object.body
 
-        # 10. OBJECT PROPERTIES (8 features)
+        # 1. OBJECT PROPERTIES (8 features)
         # Basic object state
         obj_pos = np.array([obj.position.x, obj.position.y])
         obj_vel = np.array([obj.velocity.x, obj.velocity.y])
@@ -153,17 +153,17 @@ class Environment(gym.Env):
             obj_pos,  # 2
             obj_vel,  # 2
             obj_orient,  # 2
-            [obj_ang_vel],  # 10
-            [obj_height],  # 10
+            [obj_ang_vel],  # 1
+            [obj_height],  # 1
 
             # gripper state
             base_pos,  # 2
-            [finger_angle],  # 10
-            [finger_ang_vel],  # 10
+            [finger_angle],  # 1
+            [finger_ang_vel],  # 1
             l_tip_rel,  # 2
 
             # contact
-            [l_contact],  # 10
+            [l_contact],  # 1
         ], dtype=np.float32)
 
         return obs
@@ -284,7 +284,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=1000, render=True, verbose=0, deterministic=True)
 
     # Instantiate PPO on the train_env, pass the callback to learn()

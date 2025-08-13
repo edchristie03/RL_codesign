@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 from natsort import natsorted
 
-shape_name, vertex =  'NA', [] #"Wide_rectangle", [(-200, -10), (200, -10), (200, 10), (-200, 10)]  #"Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)] # "Equi Triangle", [(-30, -30), (30, -30), (0, 30)] #
+shape_name, vertex =  'NA', [] #"Wide_rectangle", [(-200, -1), (200, -1), (200, 1), (-200, 1)]  #"Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)] # "Equi Triangle", [(-30, -30), (30, -30), (0, 30)] #
 
 # Evolutionary Algorithm Parameters
 POPULATION_SIZE = 10
@@ -91,7 +91,7 @@ def train(id, design_vector, generation, experiment_id):
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=False, verbose=0, deterministic=True)
 
     # Instantiate PPO on the train_env, pass the callback to learn()
@@ -200,7 +200,7 @@ def mutate(individual):
 
     for i, value in enumerate(individual):
         if random.random() < 0.3:  # 30% chance to mutate each gene
-            # Add Gaussian noise (10% of the range)
+            # Add Gaussian noise (1% of the range)
             noise_scale = (bounds_list[i][1] - bounds_list[i][0]) * 0.1
             new_value = value + random.gauss(0, noise_scale)
             # Clamp to bounds
@@ -553,12 +553,12 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    # Option 10: Run full GA optimization
+    # Option 1: Run full GA optimization
     # Option 2: Load and test best model after optimization
     # Option 3: Just get best model info without running anything
     # Option 4: Analyze and visualize best result from each generation
 
-    OPTION = 4  # Change this to 10, 2, or 3 as needed
+    OPTION = 4  # Change this to 1, 2, or 3 as needed
 
     if OPTION == 1:
         # Run full GA optimization
@@ -570,7 +570,7 @@ if __name__ == "__main__":
         # Option 2: Load and test best model from most recent experiment
         experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
-            print("No experiments found. Run optimization first (OPTION = 10).")
+            print("No experiments found. Run optimization first (OPTION = 1).")
         else:
             print(f"Loading experiment ID: {experiment_id}")
             load_and_test_best_model(experiment_id)
@@ -578,7 +578,7 @@ if __name__ == "__main__":
         # Option 3: Just get best model info from most recent experiment
         experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
-            print("No experiments found. Run optimization first (OPTION = 10).")
+            print("No experiments found. Run optimization first (OPTION = 1).")
         else:
             print(f"Analyzing experiment ID: {experiment_id}")
             info = get_best_model_info(experiment_id)

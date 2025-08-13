@@ -57,7 +57,7 @@ def train_model(i):
         verbose=0,
     )
 
-    # Make callback to run 10 episode every eval_freq steps
+    # Make callback to run 1 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=True, verbose=0,
                                  deterministic=True)
 

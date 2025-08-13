@@ -472,7 +472,7 @@ class SurrogateCoDesign:
 
     def step1_cluster_and_policy_prep(self):
         """Sample initial designs, cluster them, and train policies on centroids"""
-        print("=== Step 10: Cluster & Policy Prep ===")
+        print("=== Step 1: Cluster & Policy Prep ===")
 
         # Sample initial designs
         initial_designs = [self.create_individual() for _ in range(INITIAL_SAMPLES)]
@@ -589,7 +589,7 @@ class SurrogateCoDesign:
 
         # Train/validation split (80/20)
         val_split = 0.2
-        val_size = max(1, int(len(X) * val_split))  # Ensure at least 10 validation sample
+        val_size = max(1, int(len(X) * val_split))  # Ensure at least 1 validation sample
         train_size = len(X) - val_size
 
         X_train, X_val = X[:train_size], X[train_size:]
@@ -628,7 +628,7 @@ class SurrogateCoDesign:
         # Sort ALL candidates by fitness (not just first 20!)
         all_candidates.sort(key=lambda x: x[1], reverse=True)
 
-        # Take the actual top 10 designs
+        # Take the actual top 1 designs
         self.population = [(design, fitness, cluster) for design, fitness, cluster in all_candidates[:POPULATION_SIZE]]
 
         print(f"Initialized population:")
@@ -818,10 +818,10 @@ class SurrogateCoDesign:
             recent_uncertainties = gen_stats['uncertainties'][-10:]
             recent_retraining = gen_stats['retraining_decisions'][-10:]
 
-            print(f"📊 Surrogate model stats - Generation {generation} (last 10 predictions):")
+            print(f"📊 Surrogate model stats - Generation {generation} (last 1 predictions):")
             print(f"   Mean absolute error: {np.mean(recent_errors):.0f}")
             print(f"   Mean uncertainty: {np.mean(recent_uncertainties):.0f}")
-            print(f"   Retraining rate: {sum(recent_retraining)}/10")
+            print(f"   Retraining rate: {sum(recent_retraining)}/1")
 
     def step8_update_surrogate(self, evaluated_candidates):
         """Update NN with new evaluation data"""
@@ -857,7 +857,7 @@ class SurrogateCoDesign:
 
         print(f"Updated population")
 
-        print("Top 10 designs in population:")
+        print("Top 1 designs in population:")
         for i, (design, fitness, cluster) in enumerate(self.population):
             print(f"  {i + 1}. Design: {design}, Fitness: {fitness:.2f}, Cluster Policy: {cluster}")
 
@@ -964,7 +964,7 @@ class SurrogateCoDesign:
         """Run the complete surrogate-based co-design algorithm"""
         print("=== SURROGATE-BASED CO-DESIGN ALGORITHM (Neural Network) ===")
 
-        # Steps 10-4: Initialization
+        # Steps 1-4: Initialization
         self.step1_cluster_and_policy_prep()
         self.step2_surrogate_dataset()
         self.step3_fit_joint_nn()
@@ -1010,7 +1010,7 @@ class SurrogateCoDesign:
                 print(f"  Worst fitness: {min(pop_fitness):.2f}")
                 print(f"  NN dataset size: {len(self.nn_data)}")
 
-        # Step 10: Return best design
+        # Step 1: Return best design
         best_design = self.global_best_design
         best_fitness = self.global_best_fitness
         best_cluster = self.global_best_cluster
@@ -1280,7 +1280,7 @@ def load_and_analyze_surrogate_stats(filepath, experiment_id):
         print(f"  Evaluations: {gen_summary['num_evaluations']}")
         print(f"  Mean error: {gen_summary['mean_error']:.2f} ± {gen_summary['std_error']:.2f}")
         print(f"  Mean uncertainty: {gen_summary['mean_uncertainty']:.2f}")
-        print(f"  Retraining rate: {gen_summary['retraining_rate']:.10%}")
+        print(f"  Retraining rate: {gen_summary['retraining_rate']:.1%}")
 
     # Overall summary
     print(f"\n📈 OVERALL STATISTICS:")
@@ -1288,7 +1288,7 @@ def load_and_analyze_surrogate_stats(filepath, experiment_id):
     print(f"Total evaluations: {len(all_errors)}")
     print(f"Overall mean error: {np.mean(all_errors):.2f}")
     print(f"Overall mean uncertainty: {np.mean(all_uncertainties):.2f}")
-    print(f"Overall retraining rate: {np.mean(all_retraining_decisions):.10%}")
+    print(f"Overall retraining rate: {np.mean(all_retraining_decisions):.1%}")
 
     # Filter data for non-retrained predictions only
     no_retrain_errors = []
@@ -1333,7 +1333,7 @@ def load_and_analyze_surrogate_stats(filepath, experiment_id):
     fig, axes = plt.subplots(2, 2, figsize=(15, 10))
     fig.suptitle('Surrogate Model Performance Over Generations (Non-Retrained Predictions Only)', fontsize=16)
 
-    # Plot 10: Mean error per generation (non-retrained only)
+    # Plot 1: Mean error per generation (non-retrained only)
     if no_retrain_gen_summaries:
         gen_nums = [s['generation'] for s in no_retrain_gen_summaries]
         mean_errors = [s['mean_error'] for s in no_retrain_gen_summaries]
@@ -1409,13 +1409,13 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
         # Choose what to run:
-        # Option 10: Run full NN surrogate co-design optimization
+        # Option 1: Run full NN surrogate co-design optimization
         # Option 2: Load and test best NN model after optimization
         # Option 3: Just get best NN model info without running anything
         # Option 4: Analyze NN surrogate results
         # Option 5: Test best NN model from a specific generation
 
-        OPTION = 1 # Change this to 10, 2, 3, 4, or 5 as needed
+        OPTION = 1 # Change this to 1, 2, 3, 4, or 5 as needed
 
         if OPTION == 1:
             # Run full NN surrogate co-design optimization
@@ -1436,7 +1436,7 @@ if __name__ == "__main__":
             # Load and test best NN model from most recent experiment
             experiment_id = get_next_experiment_id() - 1
             if experiment_id < 1:
-                print("No experiments found. Run optimization first (OPTION = 10).")
+                print("No experiments found. Run optimization first (OPTION = 1).")
             else:
                 print(f"Loading NN surrogate experiment ID: {experiment_id}")
                 test_best_design_surrogate_nn(experiment_id)
@@ -1445,7 +1445,7 @@ if __name__ == "__main__":
             # Just get best NN model info from most recent experiment
             experiment_id = get_next_experiment_id() - 1
             if experiment_id < 1:
-                print("No experiments found. Run optimization first (OPTION = 10).")
+                print("No experiments found. Run optimization first (OPTION = 1).")
             else:
                 print(f"Analyzing NN surrogate experiment ID: {experiment_id}")
                 info = get_best_surrogate_nn_model_info(experiment_id)
@@ -1464,7 +1464,7 @@ if __name__ == "__main__":
             # Test best NN model from each generation
             experiment_id = get_next_experiment_id() - 1
             if experiment_id < 1:
-                print("No experiments found. Run optimization first (OPTION = 10).")
+                print("No experiments found. Run optimization first (OPTION = 1).")
             else:
                 generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
                                     if f.startswith("generation_") and f.endswith(".pkl")]
