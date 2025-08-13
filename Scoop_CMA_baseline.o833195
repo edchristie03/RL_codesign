@@ -1,0 +1,517 @@
+Starting optimization without surrogate (experiment ID: 1)
+📋 Experiment configuration saved to Experiments/Baseline/1//experiment_config.json
+=== CMA-ES CO-DESIGN OPTIMIZATION ===
+Population size: 10
+Initial sigma: 70.0
+Max policies per generation: 10
+=== Baseline: Skipping Surrogate Training ===
+
+============================================================
+GENERATION 1/10
+============================================================
+CMA-ES mean: (275, 215, 215, 215)
+CMA-ES sigma: 70.00
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (259, 199, 326, 269)
+  2. (275, 215, 215, 215)
+  3. (204, 237, 151, 116)
+  4. (290, 78, 122, 229)
+  5. (237, 223, 134, 241)
+  6. (378, 199, 220, 115)
+  7. (274, 141, 273, 130)
+  8. (242, 253, 183, 182)
+  9. (292, 81, 94, 176)
+  10. (233, 195, 173, 345)
+🔧 Training policy for design: (275, 215, 215, 215)
+  ✅ Fitness: 232384.41, Success rate: 0.00
+🔧 Training policy for design: (259, 199, 326, 269)
+  ✅ Fitness: 287580.19, Success rate: 0.00
+🔧 Training policy for design: (242, 253, 183, 182)
+  ✅ Fitness: 234472.53, Success rate: 0.00
+🔧 Training policy for design: (292, 81, 94, 176)
+  ✅ Fitness: 206775.28, Success rate: 0.00
+🔧 Training policy for design: (204, 237, 151, 116)
+  ✅ Fitness: 201642.41, Success rate: 0.00
+🔧 Training policy for design: (378, 199, 220, 115)
+  ✅ Fitness: 214440.80, Success rate: 0.00
+🔧 Training policy for design: (237, 223, 134, 241)
+  ✅ Fitness: 292007.94, Success rate: 0.00
+🔧 Training policy for design: (233, 195, 173, 345)
+  ✅ Fitness: 309231.56, Success rate: 0.00
+🔧 Training policy for design: (274, 141, 273, 130)
+  ✅ Fitness: 245370.92, Success rate: 0.00
+🔧 Training policy for design: (290, 78, 122, 229)
+  ✅ Fitness: 230267.70, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 1 Statistics:
+  Mean design: (241, 199, 195, 281)
+  Best fitness: 309231.56
+  Mean fitness: 245417.38
+  Std fitness: 35928.82
+  Total designs trained: 10
+  Surrogate dataset size: 10
+  CMA-ES sigma: 67.29
+
+============================================================
+GENERATION 2/10
+============================================================
+CMA-ES mean: (241, 199, 195, 281)
+CMA-ES sigma: 67.29
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (242, 200, 196, 282)
+  2. (283, 213, 153, 225)
+  3. (246, 301, 102, 126)
+  4. (345, 215, 154, 275)
+  5. (360, 179, 238, 242)
+  6. (154, 232, 179, 213)
+  7. (150, 284, 169, 296)
+  8. (257, 196, 289, 303)
+  9. (157, 144, 74, 250)
+  10. (292, 173, 218, 299)
+🔧 Training policy for design: (242, 200, 196, 282)
+  ✅ Fitness: 303579.41, Success rate: 0.00
+🔧 Training policy for design: (246, 301, 102, 126)
+  ✅ Fitness: 208772.30, Success rate: 0.00
+🔧 Training policy for design: (257, 196, 289, 303)
+  ✅ Fitness: 362664.78, Success rate: 0.00
+🔧 Training policy for design: (157, 144, 74, 250)
+  ✅ Fitness: 233580.25, Success rate: 0.00
+🔧 Training policy for design: (154, 232, 179, 213)
+  ✅ Fitness: 237292.09, Success rate: 0.00
+🔧 Training policy for design: (292, 173, 218, 299)
+  ✅ Fitness: 323692.06, Success rate: 0.00
+🔧 Training policy for design: (360, 179, 238, 242)
+  ✅ Fitness: 260896.34, Success rate: 0.00
+🔧 Training policy for design: (345, 215, 154, 275)
+  ✅ Fitness: 243259.53, Success rate: 0.00
+🔧 Training policy for design: (150, 284, 169, 296)
+  ✅ Fitness: 305867.03, Success rate: 0.00
+🔧 Training policy for design: (283, 213, 153, 225)
+  ✅ Fitness: 257425.05, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 2 Statistics:
+  Mean design: (250, 204, 241, 297)
+  Best fitness: 362664.78
+  Mean fitness: 273702.88
+  Std fitness: 45659.18
+  Total designs trained: 20
+  Surrogate dataset size: 20
+  CMA-ES sigma: 62.09
+
+============================================================
+GENERATION 3/10
+============================================================
+CMA-ES mean: (250, 204, 241, 297)
+CMA-ES sigma: 62.09
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (181, 224, 292, 185)
+  2. (172, 151, 208, 325)
+  3. (222, 163, 82, 316)
+  4. (210, 104, 168, 360)
+  5. (250, 204, 241, 297)
+  6. (159, 212, 226, 309)
+  7. (277, 169, 175, 288)
+  8. (354, 100, 327, 353)
+  9. (225, 152, 281, 230)
+  10. (233, 212, 223, 295)
+🔧 Training policy for design: (250, 204, 241, 297)
+  ✅ Fitness: 295954.31, Success rate: 0.00
+🔧 Training policy for design: (159, 212, 226, 309)
+  ✅ Fitness: 337642.31, Success rate: 0.00
+🔧 Training policy for design: (225, 152, 281, 230)
+  ✅ Fitness: 355869.81, Success rate: 0.00
+🔧 Training policy for design: (181, 224, 292, 185)
+  ✅ Fitness: 313312.72, Success rate: 0.00
+🔧 Training policy for design: (222, 163, 82, 316)
+  ✅ Fitness: 282247.03, Success rate: 0.00
+🔧 Training policy for design: (233, 212, 223, 295)
+  ✅ Fitness: 317336.22, Success rate: 0.00
+🔧 Training policy for design: (210, 104, 168, 360)
+  ✅ Fitness: 309449.59, Success rate: 0.00
+🔧 Training policy for design: (172, 151, 208, 325)
+  ✅ Fitness: 345524.06, Success rate: 0.00
+🔧 Training policy for design: (354, 100, 327, 353)
+  ✅ Fitness: 258132.33, Success rate: 0.00
+🔧 Training policy for design: (277, 169, 175, 288)
+  ✅ Fitness: 272748.94, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 3 Statistics:
+  Mean design: (199, 168, 247, 272)
+  Best fitness: 355869.81
+  Mean fitness: 308821.72
+  Std fitness: 30375.51
+  Total designs trained: 30
+  Surrogate dataset size: 30
+  CMA-ES sigma: 61.93
+
+============================================================
+GENERATION 4/10
+============================================================
+CMA-ES mean: (199, 168, 247, 272)
+CMA-ES sigma: 61.93
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (227, 177, 210, 252)
+  2. (241, 198, 225, 273)
+  3. (174, 188, 279, 333)
+  4. (200, 169, 247, 273)
+  5. (150, 166, 142, 327)
+  6. (224, 218, 285, 308)
+  7. (205, 124, 334, 279)
+  8. (201, 225, 236, 262)
+  9. (150, 171, 324, 281)
+  10. (229, 207, 269, 392)
+🔧 Training policy for design: (200, 169, 247, 273)
+  ✅ Fitness: 298014.44, Success rate: 0.00
+🔧 Training policy for design: (174, 188, 279, 333)
+  ✅ Fitness: 431341.69, Success rate: 0.00
+🔧 Training policy for design: (205, 124, 334, 279)
+  ✅ Fitness: 275178.59, Success rate: 0.00
+🔧 Training policy for design: (227, 177, 210, 252)
+  ✅ Fitness: 302535.91, Success rate: 0.00
+🔧 Training policy for design: (229, 207, 269, 392)
+  ✅ Fitness: 291457.06, Success rate: 0.00
+🔧 Training policy for design: (241, 198, 225, 273)
+  ✅ Fitness: 301605.00, Success rate: 0.00
+🔧 Training policy for design: (224, 218, 285, 308)
+  ✅ Fitness: 289824.81, Success rate: 0.00
+🔧 Training policy for design: (201, 225, 236, 262)
+  ✅ Fitness: 289296.50, Success rate: 0.00
+🔧 Training policy for design: (150, 171, 324, 281)
+  ✅ Fitness: 269445.69, Success rate: 0.00
+🔧 Training policy for design: (150, 166, 142, 327)
+  ✅ Fitness: 317420.75, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 4 Statistics:
+  Mean design: (182, 180, 225, 311)
+  Best fitness: 431341.69
+  Mean fitness: 306612.06
+  Std fitness: 43555.29
+  Total designs trained: 40
+  Surrogate dataset size: 40
+  CMA-ES sigma: 59.17
+
+============================================================
+GENERATION 5/10
+============================================================
+CMA-ES mean: (182, 180, 225, 311)
+CMA-ES sigma: 59.17
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (150, 182, 242, 271)
+  2. (259, 231, 212, 202)
+  3. (229, 243, 177, 384)
+  4. (150, 119, 236, 268)
+  5. (183, 181, 226, 312)
+  6. (204, 195, 240, 306)
+  7. (274, 85, 240, 360)
+  8. (150, 167, 216, 380)
+  9. (166, 170, 154, 322)
+  10. (155, 106, 137, 400)
+🔧 Training policy for design: (183, 181, 226, 312)
+  ✅ Fitness: 344702.53, Success rate: 0.00
+🔧 Training policy for design: (229, 243, 177, 384)
+  ✅ Fitness: 319135.31, Success rate: 0.00
+🔧 Training policy for design: (274, 85, 240, 360)
+  ✅ Fitness: 307760.59, Success rate: 0.00
+🔧 Training policy for design: (150, 119, 236, 268)
+  ✅ Fitness: 411883.72, Success rate: 0.00
+🔧 Training policy for design: (204, 195, 240, 306)
+  ✅ Fitness: 291260.97, Success rate: 0.00
+🔧 Training policy for design: (155, 106, 137, 400)
+  ✅ Fitness: 215150.16, Success rate: 0.00
+🔧 Training policy for design: (150, 167, 216, 380)
+  ✅ Fitness: 409428.00, Success rate: 0.00
+🔧 Training policy for design: (150, 182, 242, 271)
+  ✅ Fitness: 306958.28, Success rate: 0.00
+🔧 Training policy for design: (259, 231, 212, 202)
+  ✅ Fitness: 316149.41, Success rate: 0.00
+🔧 Training policy for design: (166, 170, 154, 322)
+  ✅ Fitness: 256506.58, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 5 Statistics:
+  Mean design: (164, 155, 223, 313)
+  Best fitness: 411883.72
+  Mean fitness: 317893.56
+  Std fitness: 57612.61
+  Total designs trained: 50
+  Surrogate dataset size: 50
+  CMA-ES sigma: 56.86
+
+============================================================
+GENERATION 6/10
+============================================================
+CMA-ES mean: (164, 155, 223, 313)
+CMA-ES sigma: 56.86
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (150, 205, 282, 358)
+  2. (165, 156, 223, 314)
+  3. (196, 210, 232, 361)
+  4. (150, 123, 286, 387)
+  5. (150, 107, 294, 340)
+  6. (280, 113, 293, 364)
+  7. (170, 148, 319, 326)
+  8. (158, 144, 211, 312)
+  9. (244, 113, 224, 230)
+  10. (192, 193, 258, 391)
+🔧 Training policy for design: (165, 156, 223, 314)
+  ✅ Fitness: 299398.69, Success rate: 0.00
+🔧 Training policy for design: (150, 205, 282, 358)
+  ✅ Fitness: 298840.47, Success rate: 0.00
+🔧 Training policy for design: (150, 107, 294, 340)
+  ✅ Fitness: 407130.53, Success rate: 0.00
+🔧 Training policy for design: (196, 210, 232, 361)
+  ✅ Fitness: 329604.09, Success rate: 0.00
+🔧 Training policy for design: (158, 144, 211, 312)
+  ✅ Fitness: 327991.50, Success rate: 0.00
+🔧 Training policy for design: (192, 193, 258, 391)
+  ✅ Fitness: 445033.56, Success rate: 0.00
+🔧 Training policy for design: (150, 123, 286, 387)
+  ✅ Fitness: 326617.19, Success rate: 0.00
+🔧 Training policy for design: (244, 113, 224, 230)
+  ✅ Fitness: 364379.94, Success rate: 0.00
+🔧 Training policy for design: (280, 113, 293, 364)
+  ✅ Fitness: 284076.69, Success rate: 0.00
+🔧 Training policy for design: (170, 148, 319, 326)
+  ✅ Fitness: 290669.75, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 6 Statistics:
+  Mean design: (188, 156, 259, 346)
+  Best fitness: 445033.56
+  Mean fitness: 337374.25
+  Std fitness: 50397.26
+  Total designs trained: 60
+  Surrogate dataset size: 60
+  CMA-ES sigma: 54.91
+
+============================================================
+GENERATION 7/10
+============================================================
+CMA-ES mean: (188, 156, 259, 346)
+CMA-ES sigma: 54.91
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (159, 102, 226, 381)
+  2. (207, 183, 233, 400)
+  3. (186, 119, 240, 322)
+  4. (218, 137, 232, 292)
+  5. (157, 185, 190, 388)
+  6. (150, 231, 216, 337)
+  7. (159, 107, 305, 308)
+  8. (150, 247, 315, 340)
+  9. (188, 157, 259, 347)
+  10. (195, 183, 346, 400)
+🔧 Training policy for design: (188, 157, 259, 347)
+  ✅ Fitness: 303789.09, Success rate: 0.00
+🔧 Training policy for design: (150, 231, 216, 337)
+  ✅ Fitness: 321967.06, Success rate: 0.00
+🔧 Training policy for design: (186, 119, 240, 322)
+  ✅ Fitness: 463029.59, Success rate: 0.00
+🔧 Training policy for design: (150, 247, 315, 340)
+  ✅ Fitness: 287192.06, Success rate: 0.00
+🔧 Training policy for design: (195, 183, 346, 400)
+  ✅ Fitness: 298959.47, Success rate: 0.00
+🔧 Training policy for design: (207, 183, 233, 400)
+  ✅ Fitness: 260909.66, Success rate: 0.00
+🔧 Training policy for design: (157, 185, 190, 388)
+  ✅ Fitness: 394617.50, Success rate: 0.00
+🔧 Training policy for design: (159, 102, 226, 381)
+  ✅ Fitness: 299555.06, Success rate: 0.00
+🔧 Training policy for design: (159, 107, 305, 308)
+  ✅ Fitness: 288766.31, Success rate: 0.00
+🔧 Training policy for design: (218, 137, 232, 292)
+  ✅ Fitness: 305048.59, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 7 Statistics:
+  Mean design: (175, 157, 222, 340)
+  Best fitness: 463029.59
+  Mean fitness: 322383.44
+  Std fitness: 57326.18
+  Total designs trained: 70
+  Surrogate dataset size: 70
+  CMA-ES sigma: 47.37
+
+============================================================
+GENERATION 8/10
+============================================================
+CMA-ES mean: (175, 157, 222, 340)
+CMA-ES sigma: 47.37
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (178, 164, 166, 280)
+  2. (150, 198, 192, 400)
+  3. (242, 196, 251, 349)
+  4. (235, 145, 210, 291)
+  5. (168, 137, 258, 282)
+  6. (248, 185, 246, 400)
+  7. (150, 170, 206, 382)
+  8. (150, 80, 132, 269)
+  9. (173, 160, 214, 359)
+  10. (175, 158, 223, 340)
+🔧 Training policy for design: (175, 158, 223, 340)
+  ✅ Fitness: 301672.69, Success rate: 0.00
+🔧 Training policy for design: (150, 170, 206, 382)
+  ✅ Fitness: 341662.97, Success rate: 0.00
+🔧 Training policy for design: (242, 196, 251, 349)
+  ✅ Fitness: 295300.41, Success rate: 0.00
+🔧 Training policy for design: (150, 198, 192, 400)
+  ✅ Fitness: 356614.94, Success rate: 0.00
+🔧 Training policy for design: (150, 80, 132, 269)
+  ✅ Fitness: 63.49, Success rate: 0.00
+🔧 Training policy for design: (173, 160, 214, 359)
+  ✅ Fitness: 420640.00, Success rate: 0.00
+🔧 Training policy for design: (168, 137, 258, 282)
+  ✅ Fitness: 298989.06, Success rate: 0.00
+🔧 Training policy for design: (248, 185, 246, 400)
+  ✅ Fitness: 410374.44, Success rate: 0.00
+🔧 Training policy for design: (178, 164, 166, 280)
+  ✅ Fitness: 312492.47, Success rate: 0.00
+🔧 Training policy for design: (235, 145, 210, 291)
+  ✅ Fitness: 288734.94, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 8 Statistics:
+  Mean design: (187, 174, 217, 376)
+  Best fitness: 420640.00
+  Mean fitness: 302654.56
+  Std fitness: 110398.32
+  Total designs trained: 80
+  Surrogate dataset size: 80
+  CMA-ES sigma: 45.99
+
+============================================================
+GENERATION 9/10
+============================================================
+CMA-ES mean: (187, 174, 217, 376)
+CMA-ES sigma: 45.99
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (166, 162, 308, 400)
+  2. (188, 174, 218, 377)
+  3. (168, 211, 171, 363)
+  4. (171, 211, 190, 400)
+  5. (174, 187, 178, 365)
+  6. (214, 166, 290, 309)
+  7. (157, 170, 227, 305)
+  8. (264, 180, 205, 305)
+  9. (189, 201, 208, 374)
+  10. (150, 181, 188, 359)
+🔧 Training policy for design: (188, 174, 218, 377)
+  ✅ Fitness: 412571.19, Success rate: 0.00
+🔧 Training policy for design: (157, 170, 227, 305)
+  ✅ Fitness: 384392.25, Success rate: 0.00
+🔧 Training policy for design: (174, 187, 178, 365)
+  ✅ Fitness: 302527.28, Success rate: 0.00
+🔧 Training policy for design: (166, 162, 308, 400)
+  ✅ Fitness: 326037.22, Success rate: 0.00
+🔧 Training policy for design: (150, 181, 188, 359)
+  ✅ Fitness: 400975.69, Success rate: 0.00
+🔧 Training policy for design: (168, 211, 171, 363)
+  ✅ Fitness: 302498.31, Success rate: 0.00
+🔧 Training policy for design: (189, 201, 208, 374)
+  ✅ Fitness: 308031.28, Success rate: 0.00
+🔧 Training policy for design: (264, 180, 205, 305)
+  ✅ Fitness: 273611.25, Success rate: 0.00
+🔧 Training policy for design: (214, 166, 290, 309)
+  ✅ Fitness: 371104.91, Success rate: 0.00
+🔧 Training policy for design: (171, 211, 190, 400)
+  ✅ Fitness: 336846.69, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 9 Statistics:
+  Mean design: (174, 175, 216, 354)
+  Best fitness: 412571.19
+  Mean fitness: 341859.62
+  Std fitness: 45092.31
+  Total designs trained: 90
+  Surrogate dataset size: 90
+  CMA-ES sigma: 37.94
+
+============================================================
+GENERATION 10/10
+============================================================
+CMA-ES mean: (174, 175, 216, 354)
+CMA-ES sigma: 37.94
+Generated 10 CMA-ES candidates
+=== Baseline: Random Selection (No Surrogate) ===
+Randomly selected 10 candidates for training
+  1. (181, 173, 240, 342)
+  2. (150, 194, 250, 355)
+  3. (167, 200, 249, 398)
+  4. (199, 161, 163, 339)
+  5. (186, 146, 220, 366)
+  6. (162, 199, 226, 400)
+  7. (150, 191, 171, 342)
+  8. (150, 189, 226, 357)
+  9. (166, 200, 270, 379)
+  10. (174, 175, 216, 355)
+🔧 Training policy for design: (174, 175, 216, 355)
+  ✅ Fitness: 295112.19, Success rate: 0.00
+🔧 Training policy for design: (199, 161, 163, 339)
+  ✅ Fitness: 293251.31, Success rate: 0.00
+🔧 Training policy for design: (186, 146, 220, 366)
+  ✅ Fitness: 321252.78, Success rate: 0.00
+🔧 Training policy for design: (166, 200, 270, 379)
+  ✅ Fitness: 332057.47, Success rate: 0.00
+🔧 Training policy for design: (150, 191, 171, 342)
+  ✅ Fitness: 275405.75, Success rate: 0.00
+🔧 Training policy for design: (150, 189, 226, 357)
+  ✅ Fitness: 317588.41, Success rate: 0.00
+🔧 Training policy for design: (150, 194, 250, 355)
+  ✅ Fitness: 302428.94, Success rate: 0.00
+🔧 Training policy for design: (181, 173, 240, 342)
+  ✅ Fitness: 307975.25, Success rate: 0.00
+🔧 Training policy for design: (162, 199, 226, 400)
+  ✅ Fitness: 326946.31, Success rate: 0.00
+🔧 Training policy for design: (167, 200, 249, 398)
+  ✅ Fitness: 293382.31, Success rate: 0.00
+=== Baseline: Skipping Surrogate Training ===
+
+Generation 10 Statistics:
+  Mean design: (167, 189, 245, 379)
+  Best fitness: 332057.47
+  Mean fitness: 306540.06
+  Std fitness: 16954.95
+  Total designs trained: 100
+  Surrogate dataset size: 100
+  CMA-ES sigma: 39.03
+
+============================================================
+OPTIMIZATION COMPLETE
+============================================================
+Best design: (186, 119, 240, 322)
+Best fitness: 463029.59
+Total designs trained: 100
+
+Optimization complete!
+Best design: (186, 119, 240, 322)
+Best fitness: 463029.59
+
+====================================
+CPU Time used: 66:40:05
+CPU Percent: 190%
+Memory usage: 3904124kb
+Approx Power usage: 0.8
+Walltime usage: 52:51:34
+
+====================================
