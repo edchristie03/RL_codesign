@@ -91,7 +91,7 @@ def train(id, design_vector, generation, experiment_id):
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=10000000, render=True, verbose=0,
                                  deterministic=True)
 
@@ -517,11 +517,11 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    # Option 1: Run full CMA-ES optimization
+    # Option 10: Run full CMA-ES optimization
     # Option 2: Load and test best model after optimization
     # Option 3: Just get best model info without running anything
 
-    OPTION = 1  # Change this to 1, 2, or 3 as needed
+    OPTION = 1  # Change this to 10, 2, or 3 as needed
 
     if OPTION == 1:
         # Run full CMA-ES optimization

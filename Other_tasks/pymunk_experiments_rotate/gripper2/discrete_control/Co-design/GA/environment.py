@@ -71,10 +71,10 @@ class Environment(gym.Env):
         self.walls = Walls(self.space)
 
         # if self.training:
-        #     self.gripper.left_finger1.body.angle = np.random.uniform(-1, 0)
-        #     self.gripper.right_finger1.body.angle = np.random.uniform(0, 1)
-        #     self.gripper.left_finger2.body.angle = self.gripper.left_finger1.body.angle + np.random.uniform(0, 1.7)
-        #     self.gripper.right_finger2.body.angle = self.gripper.right_finger1.body.angle - np.random.uniform(0, 1.7)
+        #     self.gripper.left_finger1.body.angle = np.random.uniform(-10, 0)
+        #     self.gripper.right_finger1.body.angle = np.random.uniform(0, 10)
+        #     self.gripper.left_finger2.body.angle = self.gripper.left_finger1.body.angle + np.random.uniform(0, 10.7)
+        #     self.gripper.right_finger2.body.angle = self.gripper.right_finger1.body.angle - np.random.uniform(0, 10.7)
         #     self.gripper.arm.body.position = (np.random.uniform(200, 600), 300)
 
         if self.vertex:
@@ -105,13 +105,13 @@ class Environment(gym.Env):
             dy = move
         elif action == 3:   # Move down
             dy = -move
-        elif action == 4:   # Open gripper left finger 1
+        elif action == 4:   # Open gripper left finger 10
             self.gripper.left_finger1.body.angle -= rotation1 if self.gripper.left_finger1.body.angle > -0.5 else 0.0
-        elif action == 5:   # Open gripper right finger 1
+        elif action == 5:   # Open gripper right finger 10
             self.gripper.right_finger1.body.angle += rotation1 if self.gripper.right_finger1.body.angle < 0.5 else 0.0
-        elif action == 6:   # Close gripper left finger 1
+        elif action == 6:   # Close gripper left finger 10
             self.gripper.left_finger1.body.angle += rotation1 if self.gripper.left_finger1.body.angle < 0.2 else 0.0
-        elif action == 7:   # Close gripper right finger 1
+        elif action == 7:   # Close gripper right finger 10
             self.gripper.right_finger1.body.angle -= rotation1 if self.gripper.right_finger1.body.angle > -0.2 else 0.0
         elif action == 8:   # Open gripper left finger 2
             self.gripper.left_finger2.body.angle -= rotation2 if self.gripper.left_finger2.body.angle - self.gripper.left_finger1.body.angle > 0 else 0.0
@@ -341,7 +341,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=100000, render=True, verbose=0,
                                  deterministic=True)
 

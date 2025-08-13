@@ -1481,7 +1481,7 @@ def analyze_surrogate_predictions(experiment_id):
         generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])  # Skip gen 0 (no predictions)
 
         if not generations:
-            print("No prediction data found (surrogate predictions start from generation 1)")
+            print("No prediction data found (surrogate predictions start from generation 10)")
             return
 
         # Calculate statistics for each generation
@@ -1830,7 +1830,7 @@ def create_comparison_plots(surrogate_results, baseline_results, base_experiment
 
     fig, axes = plt.subplots(1, 2, figsize=(16, 7))
 
-    # Plot 1: Final Fitness Comparison
+    # Plot 10: Final Fitness Comparison
     methods = ['Surrogate', 'Baseline']
     fitness_means = [
         np.mean([r['final_fitness'] for r in surrogate_results]),
@@ -1978,7 +1978,7 @@ def convert_numpy_types(obj):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions, 5: Print experiment config, 6: Run comparison study
+    OPTION = 1  # 10: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions, 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

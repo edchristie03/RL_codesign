@@ -37,11 +37,11 @@ class Gripper2():
         self.base = Base(space, height, base_width)
         # Create the arm
         self.arm = Arm(space, self.base)
-        # Create the left finger part 1
+        # Create the left finger part 10
         self.left_finger1 = Finger1(space, self.base.body.local_to_world(self.base.shape.a), self.base, lf1_length, side='left')
         # Create the left finger part 2
         self.left_finger2 = Finger2(space, self.left_finger1.body.local_to_world(self.left_finger1.shape.b), lf2_length, self.left_finger1)
-        # Create the right finger part 1
+        # Create the right finger part 10
         self.right_finger1 = Finger1(space, self.base.body.local_to_world(self.base.shape.b), self.base, rf1_length, side='right')
         # Create the right finger part 2
         self.right_finger2 = Finger2(space, self.right_finger1.body.local_to_world(self.right_finger1.shape.b), rf2_length, self.right_finger1)
@@ -150,7 +150,7 @@ class Finger2():
         space.add(self.joint)
 
         # Create limit
-        # self.limit = pymunk.RotaryLimitJoint(finger_above.body, self.body, -1, 1)
+        # self.limit = pymunk.RotaryLimitJoint(finger_above.body, self.body, -10, 10)
         # space.add(self.limit)
 
         # Create motor

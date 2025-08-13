@@ -126,7 +126,7 @@ class Environment(gym.Env):
         # Get finger tip position
         tip = self.gripper.right_fingers[-1].body.local_to_world(self.gripper.right_fingers[-1].shape.b)
 
-        # Target position (normalize to [0,1] range)
+        # Target position (normalize to [0,10] range)
         target_pos = np.array([800, 400])
 
         # Relative position from tip to target (normalized)
@@ -260,7 +260,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=1000, render=True, verbose=0, deterministic=False)
 
     # Instantiate PPO on the train_env, pass the callback to learn()

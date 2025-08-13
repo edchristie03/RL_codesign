@@ -56,7 +56,7 @@ def train_from_scratch(vertex, design_vector):
 
     )
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=500000, render=True, verbose=0,
                                  deterministic=True)
 
@@ -108,8 +108,8 @@ def train_from_similar(vertex, design_vector):
     # # Stop training if no model improvement after 10 evaluations
     # stop_callback = StopTrainingOnNoModelImprovement(
     #     max_no_improvement_evals=200,
-    #     min_evals=1,
-    #     verbose=1
+    #     min_evals=10,
+    #     verbose=10
     # )
 
     best_ckpt = SaveBestWithStats(
@@ -125,7 +125,7 @@ def train_from_similar(vertex, design_vector):
         # callback_after_eval=stop_callback
     )
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=500000, render=True, verbose=0, deterministic=False)
 
     custom_logger = CustomLoggingCallback()

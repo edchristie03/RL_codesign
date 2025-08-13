@@ -52,7 +52,7 @@ class Sensors():
 
                     # Determine which segment this contact belongs to
                     if finger_length > 0:
-                        # Calculate position along finger (0 to 1)
+                        # Calculate position along finger (0 to 10)
                         progress = max(0, min(1, (local_contact - start_local).dot(
                             end_local - start_local) / finger_length ** 2))
 

@@ -102,13 +102,13 @@ class Environment(gym.Env):
         rotation1 = 2
         rotation2 = 2
 
-        if action == 0:  # Open gripper left finger 1
+        if action == 0:  # Open gripper left finger 10
             self.gripper.left_finger1.body.angular_velocity = -rotation1 if self.gripper.left_finger1.body.angle > -1 else 0.0
-        elif action == 1:  # Open gripper right finger 1
+        elif action == 1:  # Open gripper right finger 10
             self.gripper.right_finger1.body.angular_velocity = rotation1 if self.gripper.right_finger1.body.angle < 1 else 0.0
-        elif action == 2:  # Close gripper left finger 1
+        elif action == 2:  # Close gripper left finger 10
             self.gripper.left_finger1.body.angular_velocity = rotation1 if self.gripper.left_finger1.body.angle < 0.5 else 0.0
-        elif action == 3:  # Close gripper right finger 1
+        elif action == 3:  # Close gripper right finger 10
             self.gripper.right_finger1.body.angular_velocity = -rotation1 if self.gripper.right_finger1.body.angle > -0.5 else 0.0
         elif action == 4:  # Open gripper left finger 2
             self.gripper.left_finger2.body.angular_velocity = -rotation2 if self.gripper.left_finger2.body.angle - self.gripper.left_finger1.body.angle > 0 else 0.0
@@ -211,7 +211,7 @@ class Environment(gym.Env):
         r_surf_dist = max(r_query.distance, 0.0)
 
         # Rotation Reward
-        desired_direction = 1  # 1 for CCW, -1 for CW
+        desired_direction = 1  # 10 for CCW, -10 for CW
         angular_vel = self.object.body.angular_velocity
 
         # Reward for distance to surface
@@ -411,7 +411,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=50000, render=True, verbose=0, deterministic=False)
 
     # Instantiate PPO on the train_env, pass the callback to learn()
@@ -427,7 +427,7 @@ if __name__ == "__main__":
         learning_rate=1e-3,
     )
 
-    # custom_log = CustomLoggingCallback(log_freq=1000, verbose=1)
+    # custom_log = CustomLoggingCallback(log_freq=1000, verbose=10)
 
     model.learn(total_timesteps=3000000, callback=[eval_callback, best_ckpt])
     print("Training complete and model saved")

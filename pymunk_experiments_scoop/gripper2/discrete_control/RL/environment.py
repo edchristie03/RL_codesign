@@ -46,7 +46,7 @@ class Environment(gym.Env):
         self.object = Ball(self.space, radius=30)
 
         # Define action space - variable based on number of links
-        # 4 movement actions + 2 actions per finger + 1 do nothing
+        # 4 movement actions + 2 actions per finger + 10 do nothing
         self.action_space = spaces.Discrete(2 * (self.links-1) + 1)
 
         # Define observation space - variable based on number of links
@@ -89,8 +89,8 @@ class Environment(gym.Env):
         rotation = 0.01
 
         if action < 2 * (self.links - 1):  # Exclude finger 0 from action count
-            # Map action to fingers 1, 2, 3... (skip finger 0)
-            finger_idx = (action // 2) + 1  # Start from finger 1
+            # Map action to fingers 10, 2, 3... (skip finger 0)
+            finger_idx = (action // 2) + 1  # Start from finger 10
             direction = action % 2
 
             if finger_idx < len(self.gripper.left_fingers):
@@ -313,7 +313,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=100000, render=True, verbose=0,
                                  deterministic=False)
 

@@ -137,7 +137,7 @@ class Finger2():
         space.add(self.joint)
 
         # Create limit
-        # self.limit = pymunk.RotaryLimitJoint(finger_above.body, self.body, -1, 1)
+        # self.limit = pymunk.RotaryLimitJoint(finger_above.body, self.body, -10, 10)
         # space.add(self.limit)
 
         # Create motor

@@ -191,7 +191,7 @@ class SurrogateCoDesign:
 
         avg_return = np.mean(returns)
         success_rate = success_count / N
-        fitness = avg_return  # * (0.1 + success_rate) # Could incorporate success rate
+        fitness = avg_return  # * (0.10 + success_rate) # Could incorporate success rate
 
         test_env.close()
         return fitness, success_rate
@@ -300,7 +300,7 @@ class SurrogateCoDesign:
 
     def step1_cluster_and_policy_prep(self):
         """Sample initial designs, cluster them, and train policies on centroids"""
-        print("=== Step 1: Cluster & Policy Prep ===")
+        print("=== Step 10: Cluster & Policy Prep ===")
 
         # Sample initial designs
         initial_designs = [self.create_individual() for _ in range(INITIAL_SAMPLES)]
@@ -386,8 +386,8 @@ class SurrogateCoDesign:
     #     X_scaled = self.scaler.fit_transform(X)
     #
     #     # Create kernel: RBF x RBF + noise
-    #     kernel = Product(RBF(length_scale=1.0, length_scale_bounds=(1e-2, 1e2)),
-    #                      RBF(length_scale=1.0, length_scale_bounds=(1e-2, 1e2))) + WhiteKernel(noise_level=1.0)
+    #     kernel = Product(RBF(length_scale=10.0, length_scale_bounds=(1e-2, 1e2)),
+    #                      RBF(length_scale=10.0, length_scale_bounds=(1e-2, 1e2))) + WhiteKernel(noise_level=10.0)
     #
     #     # Train GP
     #     self.gp_model = GaussianProcessRegressor(kernel=kernel, alpha=1e-6, n_restarts_optimizer=10, normalize_y=True)
@@ -443,7 +443,7 @@ class SurrogateCoDesign:
 
         # Estimate reasonable noise level from data
         # Use a fraction of the output variance as initial noise estimate
-        initial_noise = max(np.var(y_scaled) * 0.01, 1e-6)  # 1% of variance, minimum 1e-6
+        initial_noise = max(np.var(y_scaled) * 0.01, 1e-6)  # 10% of variance, minimum 1e-6
         noise_level_bounds = (1e-8,1e-2) #(1e-8, 1e0)  # Reasonable bounds for noise level
 
         # Create kernel with better bounds and initialization
@@ -731,7 +731,7 @@ class SurrogateCoDesign:
         """Run the complete surrogate-based co-design algorithm"""
         print("=== SURROGATE-BASED CO-DESIGN ALGORITHM ===")
 
-        # Steps 1-4: Initialization
+        # Steps 10-4: Initialization
         initial_designs = self.step1_cluster_and_policy_prep()
         self.step2_surrogate_dataset()
         self.step3_fit_joint_gp()
@@ -1020,13 +1020,13 @@ def get_next_experiment_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    # Option 1: Run full surrogate co-design optimization
+    # Option 10: Run full surrogate co-design optimization
     # Option 2: Load and test best model after optimization
     # Option 3: Just get best model info without running anything
     # Option 4: Analyze surrogate results
     # Option 5: Test best model from a specific generation
 
-    OPTION = 2 # Change this to 1, 2, 3, 4, or 5 as needed
+    OPTION = 2 # Change this to 10, 2, 3, 4, or 5 as needed
 
     if OPTION == 1:
         # Run full surrogate co-design optimization
@@ -1047,7 +1047,7 @@ if __name__ == "__main__":
         # Load and test best model from most recent experiment
         experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
-            print("No experiments found. Run optimization first (OPTION = 1).")
+            print("No experiments found. Run optimization first (OPTION = 10).")
         else:
             print(f"Loading surrogate experiment ID: {experiment_id}")
             test_best_design_surrogate(experiment_id)
@@ -1056,7 +1056,7 @@ if __name__ == "__main__":
         # Just get best model info from most recent experiment
         experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
-            print("No experiments found. Run optimization first (OPTION = 1).")
+            print("No experiments found. Run optimization first (OPTION = 10).")
         else:
             print(f"Analyzing surrogate experiment ID: {experiment_id}")
             info = get_best_surrogate_model_info(experiment_id)
@@ -1075,7 +1075,7 @@ if __name__ == "__main__":
         # Analyze surrogate results
         experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
-            print("No experiments found. Run optimization first (OPTION = 1).")
+            print("No experiments found. Run optimization first (OPTION = 10).")
         else:
             analyze_surrogate_results(experiment_id)
 
@@ -1083,7 +1083,7 @@ if __name__ == "__main__":
         # Test best model from each generation
         experiment_id = get_next_experiment_id() - 1
         if experiment_id < 1:
-            print("No experiments found. Run optimization first (OPTION = 1).")
+            print("No experiments found. Run optimization first (OPTION = 10).")
         else:
             generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
                                 if f.startswith("generation_") and f.endswith(".pkl")]

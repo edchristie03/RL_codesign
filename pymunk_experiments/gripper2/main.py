@@ -31,12 +31,12 @@ def game(space, object):
                     gripper.arm.body.velocity = (0, 500)
                 if event.key == pygame.K_DOWN:
                     gripper.arm.body.velocity = (0, -500)
-                # Left finger 1
+                # Left finger 10
                 if event.key == pygame.K_q:  # open
                     gripper.left_finger1.body.angle -= 0.1 if gripper.left_finger1.body.angle > -1 else 0.0
                 if event.key == pygame.K_a:  # close
                     gripper.left_finger1.body.angle += 0.1 if gripper.left_finger1.body.angle < 0.7 else 0.0
-                # Right finger 1
+                # Right finger 10
                 if event.key == pygame.K_w:  # open
                     gripper.right_finger1.body.angle += 0.1 if gripper.right_finger1.body.angle < 1 else 0.0
                 if event.key == pygame.K_s:  # close

@@ -626,7 +626,7 @@ class GACoDesign:
 
         data = {
             'generation': generation,
-            'population': self.population,
+            'population': self.population,                          # [(design, fitness)]
             'global_best_design': self.global_best_design,
             'global_best_fitness': self.global_best_fitness,
             'global_best_generation': self.global_best_generation,
@@ -941,14 +941,14 @@ def analyze_results(experiment_id):
 
                 plt.show()
 
-            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=200, save_individual_frames=False)
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=700, save_individual_frames=False)
 
     except FileNotFoundError:
         print("No results found. Run optimization first.")
 
 def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_individual_frames=True):
     """
-    Visualize gripper design evolution by rendering the global best design from each generation
+    Visualize gripper design evolution by rendering the median design from each generation
 
     Args:
         experiment_id: Experiment ID to analyze
@@ -979,7 +979,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
         final_results = pickle.load(f)
     trained_designs = final_results.get('trained_designs', {})
 
-    # Collect global best designs from each generation
+    # Collect median designs from each generation
     design_info = []
     generation_numbers = []
 
@@ -988,33 +988,41 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             gen_data = pickle.load(f)
 
         gen_num = gen_data['generation']
-        global_best_design = gen_data.get('global_best_design')
-        global_best_fitness = gen_data.get('global_best_fitness')
+        population = gen_data.get('population', [])  # [(design, fitness)]
 
-        if global_best_design is not None:
+        if population:
+            # Sort population by fitness (descending - assuming higher is better)
+            sorted_population = sorted(population, key=lambda x: x[1], reverse=True)
+
+            # Get median design (middle of sorted population)
+            median_idx = len(sorted_population) // 2
+            median_design, median_fitness = sorted_population[median_idx]
+
             generation_numbers.append(gen_num)
             design_info.append({
                 'generation': gen_num,
-                'global_best_design': global_best_design,
-                'global_best_fitness': global_best_fitness
+                'median_design': median_design,
+                'median_fitness': median_fitness,
+                'population_size': len(population)
             })
 
     print(f"Found {len(design_info)} generations to visualize")
 
     # Print design evolution summary
-    print("\nDesign Evolution Summary:")
-    print("Gen | Global Best Design | Fitness")
-    print("-" * 50)
+    print("\nDesign Evolution Summary (Median Designs):")
+    print("Gen | Median Design      | Fitness | Pop Size")
+    print("-" * 55)
     for info in design_info:
-        design_str = str(info['global_best_design'])
-        print(f"{info['generation']:3d} | {design_str:20s} | {info['global_best_fitness']:7.2f}")
+        design_str = str(info['median_design'])
+        print(
+            f"{info['generation']:3d} | {design_str:18s} | {info['median_fitness']:7.2f} | {info['population_size']:8d}")
 
     # Create environments and capture screenshots
     screenshot_paths = []
 
     for i, info in enumerate(design_info):
         gen_num = info['generation']
-        design = info['global_best_design']
+        design = info['median_design']
 
         try:
             # Find the trained model for this design
@@ -1027,14 +1035,11 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
                 model_path = model_info.get('model_path')
                 stats_path = model_info.get('stats_path')
 
-
-
                 # Check if the model path exists, if not try with .zip extension
                 if model_path and os.path.exists(model_path):
                     print(f"  Using trained model: {model_path}")
                 elif model_path and os.path.exists(model_path + '.zip'):
                     model_path = model_path + '.zip'
-
                 else:
                     print(
                         f"  Model path issue - path: {model_path}, exists: {os.path.exists(model_path) if model_path else False}")
@@ -1054,7 +1059,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             else:
                 print(f"  Design {design} not found in trained_designs")
 
-            # Create environment with the global best design
+            # Create environment with the median design
             from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
             # Create vectorized environment like in test_best_design
@@ -1136,7 +1141,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
 
             # Save individual frame if requested
             if save_individual_frames:
-                frame_path = f"{output_dir}/generation_{gen_num:02d}_design.png"
+                frame_path = f"{output_dir}/generation_{gen_num:02d}_median_design.png"
                 Image.fromarray(frame).save(frame_path)
                 screenshot_paths.append(frame_path)
             else:
@@ -1174,7 +1179,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
     rows = (n_designs + cols - 1) // cols  # Ceiling division
 
     fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5 * rows))
-    fig.suptitle(f'Gripper Design Evolution - Experiment {experiment_id}', fontsize=16)
+    fig.suptitle(f'Gripper Design Evolution (Median Designs) - Experiment {experiment_id}', fontsize=16)
 
     # Handle different subplot configurations
     if rows == 1 and cols == 1:
@@ -1209,9 +1214,10 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             ax.imshow(info['frame'])
 
         # Add title with generation and design parameters
-        title = f"Gen {info['generation']}\n"
-        title += f"Design: {info['global_best_design']}\n"
-        title += f"Fitness: {info['global_best_fitness']:.2f}"
+        title = f"Gen {info['generation']} (Median)\n"
+        title += f"Design: {info['median_design']}\n"
+        title += f"Fitness: {info['median_fitness']:.2f}\n"
+        title += f"Pop Size: {info['population_size']}"
         ax.set_title(title, fontsize=10)
         ax.set_xticks([])
         ax.set_yticks([])
@@ -1234,7 +1240,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
     plt.tight_layout()
 
     # Save combined plot
-    combined_path = f"{output_dir}/design_evolution_combined.png"
+    combined_path = f"{output_dir}/median_design_evolution_combined.png"
     plt.savefig(combined_path, dpi=200, bbox_inches='tight')
     print(f"Combined evolution plot saved to: {combined_path}")
     plt.show()
@@ -1259,7 +1265,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
                     except:
                         font = ImageFont.load_default()
 
-                    text = f"Gen {info['generation']}: {info['global_best_design']} (Fitness: {info['global_best_fitness']:.2f})"
+                    text = f"Gen {info['generation']} (Median): {info['median_design']} (Fitness: {info['median_fitness']:.2f})"
 
                     # Add background rectangle for text
                     bbox = draw.textbbox((10, 10), text, font=font)
@@ -1270,12 +1276,12 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
                     frames.append(img)
 
             if frames:
-                gif_path = f"{output_dir}/design_evolution.gif"
+                gif_path = f"{output_dir}/median_design_evolution.gif"
                 frames[0].save(
                     gif_path,
                     save_all=True,
                     append_images=frames[1:],
-                    duration=1500,  # 1.5 seconds per frame
+                    duration=1500,  # 10.5 seconds per frame
                     loop=0
                 )
                 print(f"GIF animation saved to: {gif_path}")
@@ -1284,22 +1290,24 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             print(f"Error creating GIF: {e}")
 
     # Print final summary
-    print(f"\nDesign Evolution Summary:")
+    print(f"\nMedian Design Evolution Summary:")
     print(f"Generations visualized: {len(valid_designs)}")
     if valid_designs:
-        initial_design = valid_designs[0]['global_best_design']
-        final_design = valid_designs[-1]['global_best_design']
-        print(f"Initial design (Gen {valid_designs[0]['generation']}): {initial_design}")
-        print(f"Final design (Gen {valid_designs[-1]['generation']}): {final_design}")
+        initial_design = valid_designs[0]['median_design']
+        final_design = valid_designs[-1]['median_design']
+        print(f"Initial median design (Gen {valid_designs[0]['generation']}): {initial_design}")
+        print(f"Final median design (Gen {valid_designs[-1]['generation']}): {final_design}")
 
         # Calculate parameter changes
-        print("\nParameter Evolution:")
+        print("\nParameter Evolution (Median Designs):")
         param_names = ['left_finger_1', 'amount']
         for i in range(min(len(initial_design), len(param_names))):
             initial_val = initial_design[i]
             final_val = final_design[i]
             change = final_val - initial_val
             print(f"  {param_names[i]}: {initial_val} → {final_val} (Δ{change:+.0f})")
+
+    return design_info
 
 def get_next_experiment_id():
     """Get the next experiment ID"""
@@ -1325,7 +1333,7 @@ def analyze_surrogate_predictions(experiment_id):
         generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])  # Skip gen 0 (no predictions)
 
         if not generations:
-            print("No prediction data found (surrogate predictions start from generation 1)")
+            print("No prediction data found (surrogate predictions start from generation 10)")
             return
 
         # Calculate statistics for each generation
@@ -1410,7 +1418,7 @@ def analyze_surrogate_predictions(experiment_id):
             fig, axes = plt.subplots(2, 2, figsize=(15, 10))
             fig.suptitle(f'Surrogate Prediction Analysis - Experiment {experiment_id}', fontsize=16)
 
-            # Plot 1: Predicted vs Actual
+            # Plot 10: Predicted vs Actual
             axes[0, 0].scatter(all_predictions, all_actuals, alpha=0.6)
             min_val = min(min(all_predictions), min(all_actuals))
             max_val = max(max(all_predictions), max(all_actuals))
@@ -1578,14 +1586,23 @@ class BaselineCoDesign(GACoDesign):
         print("=== Baseline: Random Selection (No Surrogate) ===")
 
         # Random selection instead of surrogate filtering
-        selected = random.sample(candidates, min(MAX_POLICIES_PER_GENERATION, len(candidates), POPULATION_SIZE))
-        print(f"Randomly selected {len(selected)} candidates for training")
+        number = min(MAX_POLICIES_PER_GENERATION, len(candidates), POPULATION_SIZE)
+
+        final_selected = []
+        while len(final_selected) < number:
+            selected = random.sample(candidates, number)
+
+            for design in selected:
+                if design not in self.trained_designs:
+                    final_selected.append(design)
+
+        print(f"Randomly selected {len(final_selected)} candidates for training")
 
         # Print selected candidates
-        for i, design in enumerate(selected):
+        for i, design in enumerate(final_selected):
             print(f"  {i + 1}. {design}")
 
-        return selected, []  # No prediction data
+        return final_selected, []  # No prediction data
 
     def fit_surrogate(self):
         """Override - don't train surrogate for baseline"""
@@ -1857,7 +1874,7 @@ def create_comparison_plots(surrogate_results, baseline_results, base_experiment
 
     fig, axes = plt.subplots(1, 2, figsize=(16, 7))
 
-    # Plot 1: Final Fitness Comparison
+    # Plot 10: Final Fitness Comparison
     methods = ['Surrogate', 'Baseline']
     fitness_means = [
         np.mean([r['final_fitness'] for r in surrogate_results]),
@@ -1995,7 +2012,7 @@ def convert_numpy_types(obj):
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 4  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
+    OPTION = 4  # 10: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
 
     if OPTION == 1:
         experiment_id = get_next_experiment_id()

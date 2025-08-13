@@ -5,7 +5,7 @@ This script investigates how many training samples are needed to build
 an effective surrogate model for the gripper co-design problem.
 
 The study will:
-1. Generate a large dataset of design-fitness pairs
+10. Generate a large dataset of design-fitness pairs
 2. Train surrogate models with increasing sample sizes
 3. Evaluate prediction accuracy on held-out test sets
 4. Visualize learning curves and sample efficiency
@@ -632,7 +632,7 @@ class SampleSizeStudy:
         fig, axes = plt.subplots(2, 2, figsize=(15, 10))
         fig.suptitle(f'Surrogate Sample Size Study - Study {self.study_id}', fontsize=16)
 
-        # Plot 1: MAE vs Sample Size
+        # Plot 10: MAE vs Sample Size
         axes[0, 0].errorbar(sample_sizes, mean_mae, yerr=std_mae, marker='o', capsize=5)
         axes[0, 0].set_xlabel('Training Sample Size')
         axes[0, 0].set_ylabel('Mean Absolute Error')
@@ -740,7 +740,7 @@ def get_next_study_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run new study, 2: Analyze existing study
+    OPTION = 1  # 10: Run new study, 2: Analyze existing study
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()

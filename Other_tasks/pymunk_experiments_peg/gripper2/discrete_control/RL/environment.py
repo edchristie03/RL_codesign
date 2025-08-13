@@ -45,7 +45,7 @@ class Environment(gym.Env):
         self.links = design_vector[1]
 
         # Define action space - variable based on number of links
-        # 4 movement actions + 2 actions per finger + 1 do nothing
+        # 4 movement actions + 2 actions per finger + 10 do nothing
         self.action_space = spaces.Discrete(2 * self.links + 1)
 
         # Define observation space - variable based on number of links
@@ -88,8 +88,8 @@ class Environment(gym.Env):
 
         if action < 2 * self.links:  # Finger actions
             # Calculate which finger and which direction
-            finger_idx = action // 2  # Which finger (0, 1, 2, ...)
-            direction = action % 2  # 0 = one direction, 1 = other direction
+            finger_idx = action // 2  # Which finger (0, 10, 2, ...)
+            direction = action % 2  # 0 = one direction, 10 = other direction
 
             # print(f"Action: {action}, Finger: {finger_idx}, Direction: {'Open' if direction == 0 else 'Close'}")
 
@@ -157,7 +157,7 @@ class Environment(gym.Env):
         target_x = (left_peg_x + right_peg_x) / 2  # 125
         peg_bottom_y = 50
 
-        # Term 1: Guide to top gap between pegs (entry point)
+        # Term 10: Guide to top gap between pegs (entry point)
         x_dist_to_gap = abs(tip.x - target_x)
         r1 = 10 * np.exp(-x_dist_to_gap / 500)
 
@@ -192,8 +192,8 @@ class Environment(gym.Env):
                 # done = True
 
             # if 0 < i:
-            #     diff = self.gripper.left_fingers[i].body.angle - self.gripper.left_fingers[i-1].body.angle
-            #     if diff < - 1.6 or diff > 1.6:
+            #     diff = self.gripper.left_fingers[i].body.angle - self.gripper.left_fingers[i-10].body.angle
+            #     if diff < - 10.6 or diff > 10.6:
             #         collision_penalty += 10
             #         done = True
 
@@ -317,7 +317,7 @@ if __name__ == "__main__":
     eval_env = VecNormalize(eval_env, norm_obs=True, norm_reward=False, training=False)
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
-    # Make callback to run 1 episode every eval_freq steps
+    # Make callback to run 10 episode every eval_freq steps
     eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=100000, render=True, verbose=0,
                                  deterministic=False)
 

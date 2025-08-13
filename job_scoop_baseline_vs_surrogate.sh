@@ -1,9 +1,9 @@
 #!/bin/bash
-#PBS -l select=1:ncpus=8:mem=64gb
+#PBS -l select=10:ncpus=8:mem=64gb
 #PBS -l walltime=72:00:00
 #PBS -N Scoop_BaseVSSurrogate
 
-# ==== 1. Load modules ====
+# ==== 10. Load modules ====
 module load Python/3.12.3-GCCcore-13.3.0
 module load tools/prod
 module load DMTCP/3.0.0-GCCcore-11.3.0
