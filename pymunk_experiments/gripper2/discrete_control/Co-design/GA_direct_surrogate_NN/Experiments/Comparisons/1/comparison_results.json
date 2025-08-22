@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "base_experiment_id": 1,
+    "timestamp": "2025-08-13T18:01:57.251874",
+    "n_runs": 3
+  },
+  "surrogate_results": [
+    {
+      "experiment_id": "Comparisons/1/surrogate_run0",
+      "final_fitness": 22080.275390625,
+      "design": [
+        167,
+        245,
+        160,
+        30,
+        200
+      ],
+      "designs_trained": 6,
+      "method": "surrogate"
+    },
+    {
+      "experiment_id": "Comparisons/1/surrogate_run1",
+      "final_fitness": 39122.22265625,
+      "design": [
+        152,
+        127,
+        168,
+        229,
+        180
+      ],
+      "designs_trained": 6,
+      "method": "surrogate"
+    },
+    {
+      "experiment_id": "Comparisons/1/surrogate_run2",
+      "final_fitness": 93310.734375,
+      "design": [
+        198,
+        300,
+        208,
+        162,
+        121
+      ],
+      "designs_trained": 6,
+      "method": "surrogate"
+    }
+  ],
+  "baseline_results": [
+    {
+      "experiment_id": "Comparisons/1/baseline_run0",
+      "final_fitness": 10117.75,
+      "design": [
+        239,
+        188,
+        171,
+        282,
+        85
+      ],
+      "designs_trained": 2,
+      "method": "baseline"
+    },
+    {
+      "experiment_id": "Comparisons/1/baseline_run1",
+      "final_fitness": 13304.0546875,
+      "design": [
+        249,
+        245,
+        95,
+        235,
+        268
+      ],
+      "designs_trained": 2,
+      "method": "baseline"
+    },
+    {
+      "experiment_id": "Comparisons/1/baseline_run2",
+      "final_fitness": 31395.46484375,
+      "design": [
+        89,
+        63,
+        88,
+        242,
+        248
+      ],
+      "designs_trained": 2,
+      "method": "baseline"
+    }
+  ],
+  "experimental_parameters": {
+    "initial_samples": 5,
+    "population_size": 2,
+    "offspring_size": 50,
+    "num_generations": 1,
+    "max_policies_per_generation": 1,
+    "min_predicted_fitness": 20,
+    "design_bounds": {
+      "base_width": [
+        50,
+        500
+      ],
+      "left_finger_1": [
+        30,
+        300
+      ],
+      "right_finger_1": [
+        30,
+        300
+      ],
+      "left_finger_2": [
+        30,
+        300
+      ],
+      "right_finger_2": [
+        30,
+        300
+      ]
+    }
+  }
+}

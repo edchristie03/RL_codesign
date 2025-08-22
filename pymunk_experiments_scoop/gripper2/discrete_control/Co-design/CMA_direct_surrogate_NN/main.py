@@ -68,7 +68,7 @@ if __name__ == "__main__":
         if experiment_id < 0:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Baseline/1/"
+            experiment_id = f"Baseline/11/"
             print(f"Analyzing results from experiment {experiment_id}")
             algo.analyze_results(experiment_id)
 

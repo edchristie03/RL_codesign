@@ -16,7 +16,8 @@ from pymunk_experiments.gripper2.discrete_control.RL.environment import Environm
 algo.Environment = Environment
 algo.shape_name = "Square"
 algo.vertex = [(-30, -30), (30, -30), (30, 30), (-30, 30)]
-algo.MIN_PREDICTED_FITNESS = 20
+# algo.vertex = []
+algo.MIN_PREDICTED_FITNESS = 150000
 
 algo.EVAL_FREQ = 10000
 algo.TOTAL_STEPS = 3000000
@@ -48,7 +49,7 @@ if __name__ == "__main__":
         algo.set_all_seeds(seed)
 
         codesign = algo.GACoDesign(experiment_id)
-        best_design, best_fitness = codesign.run_optimization(base_seed=seed)
+        best_design, best_fitness, best_gen = codesign.run_optimization(base_seed=seed)
 
         print(f"\nOptimization complete!")
         print(f"Best design: {best_design}")
@@ -59,6 +60,7 @@ if __name__ == "__main__":
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
+            experiment_id = f"Baseline/2"
             print(f"Testing best design from experiment {experiment_id}")
             algo.test_best_design(experiment_id)
 
@@ -67,9 +69,9 @@ if __name__ == "__main__":
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Baseline/2/"
+            experiment_id = f"Baseline/1/"
             print(f"Analyzing results from experiment {experiment_id}")
-            # algo.vertex = []
+            algo.vertex = []
             algo.analyze_results(experiment_id)
 
     elif OPTION == 4:
@@ -88,6 +90,7 @@ if __name__ == "__main__":
     elif OPTION == 6:
         # Run comparison study
         base_experiment_id = algo.get_next_comparison_experiment_id()
+        base_experiment_id = 2
         print(f"🔬 Starting comparison study (base ID: {base_experiment_id})")
         N_COMPARISON_RUNS = 3
         surrogate_results, baseline_results = algo.run_controlled_comparison(base_experiment_id, n_runs=N_COMPARISON_RUNS)
@@ -102,7 +105,7 @@ if __name__ == "__main__":
         experiment_id = f"Baseline/{experiment_id}/"
 
         codesign = algo.BaselineCoDesign(experiment_id)
-        best_design, best_fitness = codesign.run_optimization(base_seed=seed)
+        best_design, best_fitness, best_gen = codesign.run_optimization(base_seed=seed)
 
         print(f"\nOptimization complete!")
         print(f"Best design: {best_design}")
@@ -128,7 +131,7 @@ if __name__ == "__main__":
             experiment_id = f"Baseline/{experiment_id}/"
 
             codesign = algo.BaselineCoDesign(experiment_id)
-            best_design, best_fitness = codesign.run_optimization(base_seed=seed)
+            best_design, best_fitness, best_gen = codesign.run_optimization(base_seed=seed)
 
             print(f"\nOptimization complete!")
             print(f"Best design: {best_design}")

@@ -16,7 +16,7 @@ from pymunk_experiments.gripper2.discrete_control.RL.environment import Environm
 algo.Environment = Environment
 algo.shape_name = "Square"
 algo.vertex = [(-30, -30), (30, -30), (30, 30), (-30, 30)]
-algo.vertex = []
+# algo.vertex = []
 algo.MIN_PREDICTED_FITNESS = 20
 
 algo.EVAL_FREQ = 10000
@@ -60,6 +60,7 @@ if __name__ == "__main__":
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
+            # experiment_id = f"Baseline/1"
             print(f"Testing best design from experiment {experiment_id}")
             algo.test_best_design(experiment_id)
 
@@ -70,6 +71,7 @@ if __name__ == "__main__":
         else:
             experiment_id = f"Baseline/2/"
             print(f"Analyzing results from experiment {experiment_id}")
+            algo.vertex = []
             algo.analyze_results(experiment_id)
 
     elif OPTION == 4:

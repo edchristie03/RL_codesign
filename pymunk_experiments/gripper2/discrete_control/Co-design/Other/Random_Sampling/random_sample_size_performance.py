@@ -376,7 +376,15 @@ class RandomSamplingExperiment:
             print("No results to plot!")
             return
 
-        sample_sizes = sorted(self.results.keys())
+        # Convert to int
+        sample_sizes = [int(i) for i in self.results.keys()]
+
+        # Sort
+        sample_sizes = sorted(sample_sizes)
+
+        # Convert back to strings
+        sample_sizes = [str(n) for n in sample_sizes]
+
         mean_fitnesses = [self.results[n]['mean_fitness'] for n in sample_sizes]
         std_fitnesses = [self.results[n]['std_fitness'] for n in sample_sizes]
         best_fitnesses = [self.results[n]['best_fitness'] for n in sample_sizes]
@@ -390,35 +398,15 @@ class RandomSamplingExperiment:
                     label='Mean ± Std', color='blue', alpha=0.7)
 
         # Plot best fitness
-        ax.plot(sample_sizes, best_fitnesses, marker='s', linewidth=2,
-                markersize=8, color='red', label='Best Fitness', alpha=0.8)
+        ax.plot(sample_sizes, best_fitnesses, marker='s', linewidth=2, markersize=8, color='red', label='Best Fitness', alpha=0.8)
 
-        ax.set_xlabel('Number of Samples', fontsize=14)
-        ax.set_ylabel('Fitness', fontsize=14)
-        ax.set_title(f'Random Sampling Results - Experiment {self.experiment_id}',
-                     fontsize=16, fontweight='bold')
+        ax.set_xlabel('Number of Samples', fontsize=20)
+        ax.set_ylabel('Fitness', fontsize=20)
+        ax.set_title(f'Performance at Different Random Sample Sizes', fontsize=20, fontweight='bold')
+        ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
+        ax.set_ylim(0, 275000)
         ax.grid(True, alpha=0.3)
-        ax.legend(fontsize=12)
-
-        # Add value annotations for mean fitness
-        for i, (x, y, std) in enumerate(zip(sample_sizes, mean_fitnesses, std_fitnesses)):
-            ax.annotate(f'{y:.1f}±{std:.1f}',
-                        (x, y + std),
-                        textcoords="offset points",
-                        xytext=(0, 10),
-                        ha='center',
-                        fontsize=9,
-                        color='blue')
-
-        # Add value annotations for best fitness
-        for i, (x, y) in enumerate(zip(sample_sizes, best_fitnesses)):
-            ax.annotate(f'{y:.1f}',
-                        (x, y),
-                        textcoords="offset points",
-                        xytext=(0, -15),
-                        ha='center',
-                        fontsize=9,
-                        color='red')
+        ax.legend(fontsize=20, loc='lower left')
 
         plt.tight_layout()
 
@@ -475,14 +463,31 @@ if __name__ == "__main__":
     # Set seed for reproducibility
     set_all_seeds(42)
 
-    # Create and run experiment
-    experiment_id = get_next_random_experiment_id()
-    print(f"Starting random sampling experiment {experiment_id}")
+    OPTION = 2
 
-    experiment = RandomSamplingExperiment(experiment_id)
-    sample_sizes = [30, 50, 70]
+    if OPTION == 1:
+        # Create and run experiment
+        experiment_id = get_next_random_experiment_id()
+        print(f"Starting random sampling experiment {experiment_id}")
 
-    experiment.run_sample_size_experiment(sample_sizes)
+        experiment = RandomSamplingExperiment(experiment_id)
+        sample_sizes = [5, 10, 20]
 
-    print(f"\n✅ Random sampling experiment {experiment_id} complete!")
-    print(f"Results saved in: Experiments/{experiment_id}/")
+        experiment.run_sample_size_experiment(sample_sizes)
+
+        print(f"\n✅ Random sampling experiment {experiment_id} complete!")
+        print(f"Results saved in: Experiments/{experiment_id}/")
+
+    elif OPTION == 2:
+        # Load existing results and plot
+        experiment_id = 2
+        results_path = f"Experiments/{experiment_id}/summary.json"
+
+        experiment = RandomSamplingExperiment(experiment_id)
+
+        with open(results_path, 'rb') as f:
+            results = json.load(f)
+
+        experiment.results = results
+
+        experiment.create_summary_plot()

@@ -50,7 +50,7 @@ shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 
 # Study Parameters
 TOTAL_DATASET_SIZE = 400  # Total designs to evaluate for the study
-TEST_SET_SIZE = 30  # Hold out for final testing
+TEST_SET_SIZE = 50  # Hold out for final testing
 SAMPLE_SIZES = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
 N_RANDOM_SEEDS = 3  # Number of random seeds for each sample size
 VALIDATION_SPLIT = 0.2  # Validation split for early stopping
@@ -779,7 +779,7 @@ class SampleSizeStudy:
         ax.axhline(y=0.7, color='green', linestyle='--', alpha=0.7, label='Good Ranking (ρ=0.7)')
         ax.axhline(y=0.5, color='orange', linestyle='--', alpha=0.7, label='Moderate Ranking (ρ=0.5)')
         ax.legend(fontsize=12)
-        ax.set_ylim([-0.1, 1.05])
+        ax.set_ylim([-0.3, 1.05])
         ax.tick_params(axis='both', which='major', labelsize=12)
 
         plt.tight_layout()

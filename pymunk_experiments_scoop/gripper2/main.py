@@ -10,7 +10,7 @@ from pymunk_experiments_scoop import objects, grippers
 def game(space):
 
     floor = Floor(space, 20)
-    gripper = Gripper2(space, (200, 200, 150, 200))  # finger_length, number_of_fingers
+    gripper = Gripper2(space, (200, 150, 150, 150))  # finger_length, number_of_fingers
     walls = Walls(space)
     object = Ball(space, 30)  # radius
 

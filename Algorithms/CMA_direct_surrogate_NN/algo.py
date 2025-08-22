@@ -174,8 +174,9 @@ class DirectSurrogateEnsemble:
             return mean_pred, std_pred
         return mean_pred
 
+
 class CMAESOptimizer:
-    """CMA-ES implementation for design optimization"""
+    """CMA-ES implementation for design optimization with per-dimension sigma support"""
 
     def __init__(self, dimension, bounds, population_size=None, sigma=None, symmetry=False):
         self.dimension = dimension
@@ -187,7 +188,26 @@ class CMAESOptimizer:
         # CMA-ES parameters (configurable)
         self.population_size = population_size or (4 + int(3 * np.log(dimension)))
         self.mu = self.population_size // 2  # Number of parents
-        self.sigma = sigma or np.mean(self.upper_bounds - self.lower_bounds) / 6
+
+        # Handle per-dimension or scalar sigma
+        if sigma is None:
+            # Default sigma as 1/4 of the range for each dimension
+            self.sigma = (self.upper_bounds - self.lower_bounds) / 4
+        elif np.isscalar(sigma):
+            # Scalar sigma - same for all dimensions
+            self.sigma = np.full(dimension, float(sigma), dtype=np.float64)
+        else:
+            # Per-dimension sigma
+            sigma_array = np.array(sigma, dtype=np.float64)
+            if sigma_array.shape == (dimension,):
+                self.sigma = sigma_array.copy()
+            elif len(sigma_array) < dimension:
+                # If fewer sigmas provided, extend with the last value or default
+                self.sigma = np.full(dimension, float(sigma_array[-1]), dtype=np.float64)
+                self.sigma[:len(sigma_array)] = sigma_array
+            else:
+                # If more sigmas provided, truncate
+                self.sigma = sigma_array[:dimension]
 
         # Initialize mean to center of bounds
         self.mean = (self.lower_bounds + self.upper_bounds) / 2
@@ -218,11 +238,9 @@ class CMAESOptimizer:
 
     def clip_to_bounds(self, x):
         """Clip design vector to bounds"""
-
         clipped = np.clip(x, self.lower_bounds, self.upper_bounds)
 
         if self.symmetry:
-
             # Extract finger lengths
             lf1, rf1, lf2, rf2 = clipped[1], clipped[2], clipped[3], clipped[4]
 
@@ -253,6 +271,7 @@ class CMAESOptimizer:
         for _ in range(self.population_size):
             z = np.random.standard_normal(self.dimension)
             y = self.B @ (self.D * z)
+            # Apply per-dimension sigma scaling
             x = self.mean + self.sigma * y
             x = self.clip_to_bounds(x)
             samples.append(x)
@@ -270,7 +289,7 @@ class CMAESOptimizer:
         self.mean = np.sum(self.weights[:, np.newaxis] * sorted_solutions[:self.mu], axis=0)
         self.mean = self.clip_to_bounds(self.mean)
 
-        # Update evolution paths
+        # Update evolution paths (normalize by per-dimension sigma)
         y = (self.mean - old_mean) / self.sigma
         z = self.invsqrtC @ y
 
@@ -280,21 +299,29 @@ class CMAESOptimizer:
 
         self.pc = (1 - self.cc) * self.pc + hsig * np.sqrt(self.cc * (2 - self.cc) * self.mu_eff) * y
 
-        # Update covariance matrix
+        # Update covariance matrix (normalize by per-dimension sigma)
         artmp = (sorted_solutions[:self.mu] - old_mean) / self.sigma
         self.C = ((1 - self.c1 - self.cmu) * self.C +
                   self.c1 * (self.pc[:, np.newaxis] @ self.pc[np.newaxis, :] +
                              (1 - hsig) * self.cc * (2 - self.cc) * self.C) +
                   self.cmu * artmp.T @ np.diag(self.weights) @ artmp)
 
-        # Update step size
-        self.sigma *= np.exp((self.cs / self.damps) * (np.linalg.norm(self.ps) / self.chiN - 1))
+        # Update step size (use geometric mean of sigma for overall scaling)
+        sigma_geometric_mean = np.exp(np.mean(np.log(self.sigma)))
+        sigma_scale = np.exp((self.cs / self.damps) * (np.linalg.norm(self.ps) / self.chiN - 1))
+
+        # Scale all sigma values by the same factor to maintain relative scaling
+        self.sigma *= sigma_scale
 
         self.generation += 1
 
     def get_mean(self):
         """Get current distribution mean"""
         return self.mean.copy()
+
+    def get_sigma(self):
+        """Get current sigma values"""
+        return self.sigma.copy()
 
 class CMAESCoDesign:
     """CMA-ES based co-design with surrogate model"""
@@ -748,7 +775,7 @@ class CMAESCoDesign:
             print(f"GENERATION {generation}/{NUM_GENERATIONS}")
             print('=' * 60)
             print(f"CMA-ES mean: {tuple(int(x) for x in self.cmaes.get_mean())}")
-            print(f"CMA-ES sigma: {self.cmaes.sigma:.2f}")
+            print(f"CMA-ES sigma: {[round(x) for x in self.cmaes.sigma]}")
 
             # Generate candidates from CMA-ES
             candidate_arrays = self.cmaes.ask()
@@ -783,8 +810,7 @@ class CMAESCoDesign:
 
             # Save generation data
             mean_design = self.cmaes.get_mean()
-            trained_indices = [i for i, (design, _, _, _) in enumerate(prediction_data)
-                               if design in self.trained_designs] if prediction_data else []
+            trained_indices = [i for i, (design, _, _, _) in enumerate(prediction_data) if design in self.trained_designs] if prediction_data else []
 
             self.save_generation_data(generation, mean_design, fitness_values, trained_indices)
 
@@ -796,7 +822,7 @@ class CMAESCoDesign:
             print(f"  Std fitness: {np.std(fitness_values):.2f}")
             print(f"  Total designs trained: {len(self.trained_designs)}")
             print(f"  Surrogate dataset size: {len(self.surrogate_data)}")
-            print(f"  CMA-ES sigma: {self.cmaes.sigma:.2f}")
+            print(f"  CMA-ES sigma: {[round(x) for x in self.cmaes.sigma]}")
 
         # Final results
         print(f"\n{'=' * 60}")
@@ -860,32 +886,24 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
             symmetry=self.symmetry
         )
 
-    def hybrid_evaluation(self, candidates, generation):
+    def evaluation(self, candidates, generation):
         """No surrogate - just random selection"""
-        print("=== Baseline: Random Selection (No Surrogate) ===")
+        print("=== Baseline: Train all candidates (No Surrogate) ===")
 
-        # Random selection instead of surrogate filtering
-        selected = random.sample(candidates, min(MAX_POLICIES_PER_GENERATION, len(candidates)))
-        print(f"Randomly selected {len(selected)} candidates for training")
-
+        print("Candidates for training:")
         # Print selected candidates
-        for i, design in enumerate(selected):
+        for i, design in enumerate(candidates):
             print(f"  {i + 1}. {design}")
 
         # Train selected designs and evaluate all with predictions
         fitness_values = [0.0] * len(candidates)
 
         for i, candidate in enumerate(candidates):
-            if candidate in selected:
-                # Train this candidate
-                if candidate not in self.trained_designs:
-                    fitness = self.train_and_evaluate_design(candidate, generation)
-                else:
-                    fitness = self.trained_designs[candidate]['fitness']
-                fitness_values[i] = fitness
+            if candidate not in self.trained_designs:
+                fitness = self.train_and_evaluate_design(candidate, generation)
             else:
-                # Use random fitness for non-selected (like surrogate prediction)
-                fitness_values[i] = np.random.normal(0, 100)  # Random baseline fitness
+                fitness = self.trained_designs[candidate]['fitness']
+            fitness_values[i] = fitness
 
         return np.array(fitness_values), []  # No prediction data
 
@@ -901,16 +919,13 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
         print(f"Initial sigma: {CMAES_SIGMA}")
         print(f"Max policies per generation: {MAX_POLICIES_PER_GENERATION}")
 
-        # Fit initial surrogate
-        self.fit_surrogate()
-
         # Main CMA-ES optimization loop
         for generation in range(1, NUM_GENERATIONS + 1):
             print(f"\n{'=' * 60}")
             print(f"GENERATION {generation}/{NUM_GENERATIONS}")
             print('=' * 60)
             print(f"CMA-ES mean: {tuple(int(x) for x in self.cmaes.get_mean())}")
-            print(f"CMA-ES sigma: {self.cmaes.sigma:.2f}")
+            print(f"CMA-ES sigma: {[round(x) for x in self.cmaes.sigma]}")
 
             # Generate candidates from CMA-ES
             candidate_arrays = self.cmaes.ask()
@@ -921,27 +936,10 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
             print(f"Generated {len(candidates)} CMA-ES candidates")
 
             # Hybrid evaluation: train best, predict others
-            fitness_values, prediction_data = self.hybrid_evaluation(candidates, generation)
-
-            # Track prediction accuracy for trained designs
-            if prediction_data:
-                # Only track accuracy for designs that were actually trained
-                trained_predictions = []
-                trained_actuals = []
-                for (design, pred, unc, ucb) in prediction_data:
-                    if design in self.trained_designs:
-                        trained_predictions.append((design, pred, unc, ucb))
-                        trained_actuals.append(self.trained_designs[design]['fitness'])
-
-                if trained_predictions:
-                    self.track_prediction_accuracy(generation, trained_predictions, trained_actuals)
+            fitness_values, prediction_data = self.evaluation(candidates, generation)
 
             # Update CMA-ES with fitness values
             self.cmaes.tell(candidate_arrays, fitness_values)
-
-            # Refit surrogate with new training data
-            if len(self.surrogate_data) >= 5:
-                self.fit_surrogate()
 
             # Save generation data
             mean_design = self.cmaes.get_mean()
@@ -958,7 +956,7 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
             print(f"  Std fitness: {np.std(fitness_values):.2f}")
             print(f"  Total designs trained: {len(self.trained_designs)}")
             print(f"  Surrogate dataset size: {len(self.surrogate_data)}")
-            print(f"  CMA-ES sigma: {self.cmaes.sigma:.2f}")
+            print(f"  CMA-ES sigma: {[round(x) for x in self.cmaes.sigma]}")
 
         # Final results
         print(f"\n{'=' * 60}")
@@ -1052,7 +1050,7 @@ def test_best_design(experiment_id):
         print("No results found. Run optimization first.")
         print(e)
 
-def analyze_results(experiment_id):
+def analyze_results_trained(experiment_id):
     """Analyze CMA-ES optimization results"""
     try:
         # with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
@@ -1117,7 +1115,7 @@ def analyze_results(experiment_id):
                 mean_design_str = f"[{', '.join(f'{x:.0f}' for x in mean_design)}]"
 
                 print(f"{gen_num:3d} | {mean_design_str:11s} | {best_fitness:8.1f} | {mean_fitness:8.1f} | "
-                      f"{std_fitness:7.1f} | {sigma:5.1f} | {trained_this_gen:7d} | {total_trained:13d}")
+                      f"{std_fitness:7.1f} | {sigma} | {trained_this_gen:7d} | {total_trained:13d}")
 
             # Create the plot
             if generations:
@@ -1130,10 +1128,11 @@ def analyze_results(experiment_id):
                 ax1.plot(generations, best_fitnesses, 'r-', marker='s',
                          label='Best Fitness', linewidth=2)
 
-                ax1.set_xlabel('Generation', fontsize=14)
-                ax1.set_ylabel('Fitness', fontsize=14, color='black')
-                ax1.tick_params(axis='y', labelcolor='black', labelsize=11)
-                ax1.tick_params(axis='x', labelsize=11)
+                ax1.set_xlabel('Generation', fontsize=20)
+                ax1.set_ylabel('Fitness', fontsize=20, color='black')
+                ax1.tick_params(axis='y', labelcolor='black', labelsize=20)
+                ax1.tick_params(axis='x', labelsize=20)
+                # ax1.set_ylim(100000, 500000)  # Set scale to 0-100
                 ax1.grid(True, alpha=0.3)
 
                 # Second y-axis (right) - Cumulative Designs Trained
@@ -1141,16 +1140,143 @@ def analyze_results(experiment_id):
                 ax2.plot(generations, designs_trained_cum, 'g--', marker='^',
                          label='Cumulative Designs Trained', linewidth=2, color='green')
 
-                ax2.set_ylabel('Cumulative Designs Trained', fontsize=14, color='green')
-                ax2.tick_params(axis='y', labelcolor='green', labelsize=11)
+                ax2.set_ylabel('Cumulative Designs Trained', fontsize=20, color='green')
+                ax2.tick_params(axis='y', labelcolor='green', labelsize=20)
                 ax2.set_ylim(0, 100)  # Set scale to 0-100
 
                 # Combine legends from both axes
                 lines1, labels1 = ax1.get_legend_handles_labels()
                 lines2, labels2 = ax2.get_legend_handles_labels()
-                ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=12, loc='upper left')
+                ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=20, loc='lower right')
 
-                plt.title(f'CMA-ES Fitness Evolution - Experiment {experiment_id}', fontsize=16)
+                plt.title(f'Population Fitness Evolution over Co-design Generations', fontsize=20, fontweight='bold')
+                plt.tight_layout()
+
+                # Save plot
+                plot_path = f"Experiments/{experiment_id}/fitness_evolution_trained.png"
+                plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+                print(f"\nFitness evolution plot saved to: {plot_path}")
+
+                plt.show()
+
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=1500,
+                                  save_individual_frames=False)
+
+    except FileNotFoundError:
+        print("No results found. Run optimization first.")
+
+def analyze_results(experiment_id):
+    """Analyze CMA-ES optimization results"""
+    try:
+        # with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
+        #     results = pickle.load(f)
+        #
+        # print("\n=== CMA-ES Co-Design Results ===")
+        # print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
+        # print(f"Best fitness: {results['best_fitness']:.2f}")
+        # print(f"Found in generation: {results['best_generation']}")
+        # print(f"Total designs trained: {results['total_designs_trained']}")
+        # print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
+        # print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
+        #
+        # # Print all trained designs
+        # print(f"\nAll Trained Designs:")
+        # trained_designs = [(design, info['fitness'], info['generation']) for design, info in
+        #                    results['trained_designs'].items()]
+        # trained_designs.sort(key=lambda x: x[11], reverse=True)
+        #
+        # for i, (design, fitness, gen) in enumerate(trained_designs):
+        #     print(f"  {i + 11}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
+
+        # Load generation progression
+        generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
+                            if f.startswith("generation_") and f.endswith(".pkl")]
+        generation_files.sort(key=lambda x: int(x.split('_')[1].split('.')[0]))
+
+        if generation_files:
+            print(f"\nCMA-ES Optimization Progression:")
+            print("Gen | Mean Design | Best Fit | Mean Fit | Std Fit | Sigma | Trained | Total Trained")
+            print("-" * 95)
+
+            # Data for plotting
+            generations = []
+            mean_fitnesses = []
+            std_fitnesses = []
+            best_fitnesses = []
+            designs_trained_cum = []
+
+            fitnesses = []
+
+            for gen_file in generation_files:
+                with open(f"Experiments/{experiment_id}/evolution_data/{gen_file}", 'rb') as f:
+                    gen_data = pickle.load(f)
+
+                gen_num = gen_data['generation']
+                generations.append(gen_num)
+
+                mean_design = gen_data.get('mean_design', [0] * len(BOUNDS))
+
+                sigma = gen_data.get('cmaes_sigma', 0)
+                total_trained = gen_data.get('total_designs_trained', 0)
+                trained_this_gen = len(gen_data.get('trained_indices', []))
+
+                gen_fitness_vals = list(gen_data.get('population_fitness', 0))
+                fitnesses.extend(gen_fitness_vals)
+
+                # Sorting fitnesses for best fitness calculation
+                fitnesses.sort(reverse=True)
+
+                population = fitnesses[:10]  # Top 10 fitnesses
+
+                best_fitness = population[0]
+                mean_fitness = np.mean(population)
+                std_fitness = np.std(population)
+
+                # Store for plotting
+                mean_fitnesses.append(mean_fitness)
+                std_fitnesses.append(std_fitness)
+                best_fitnesses.append(best_fitness)
+                designs_trained_cum.append(total_trained)
+
+                # Format mean design for display
+                mean_design_str = f"[{', '.join(f'{x:.0f}' for x in mean_design)}]"
+
+                print(f"{gen_num:3d} | {mean_design_str:11s} | {best_fitness:8.1f} | {mean_fitness:8.1f} | "
+                      f"{std_fitness:7.1f} | {sigma} | {trained_this_gen:7d} | {total_trained:13d}")
+
+            # Create the plot
+            if generations:
+                fig, ax1 = plt.subplots(figsize=(12, 8))
+
+                # First y-axis (left) - Fitness
+                ax1.errorbar(generations, mean_fitnesses, yerr=std_fitnesses,
+                             label='Average Fitness ± Std Dev', marker='o', capsize=5, color='blue')
+
+                ax1.plot(generations, best_fitnesses, 'r-', marker='s',
+                         label='Best Fitness', linewidth=2)
+
+                ax1.set_xlabel('Generation', fontsize=20)
+                ax1.set_ylabel('Fitness', fontsize=20, color='black')
+                ax1.tick_params(axis='y', labelcolor='black', labelsize=20)
+                ax1.tick_params(axis='x', labelsize=20)
+                ax1.set_ylim(100000, 500000)  # Set scale to 0-100
+                ax1.grid(True, alpha=0.3)
+
+                # Second y-axis (right) - Cumulative Designs Trained
+                ax2 = ax1.twinx()
+                ax2.plot(generations, designs_trained_cum, 'g--', marker='^',
+                         label='Cumulative Designs Trained', linewidth=2, color='green')
+
+                ax2.set_ylabel('Cumulative Designs Trained', fontsize=20, color='green')
+                ax2.tick_params(axis='y', labelcolor='green', labelsize=20)
+                ax2.set_ylim(0, 100)  # Set scale to 0-100
+
+                # Combine legends from both axes
+                lines1, labels1 = ax1.get_legend_handles_labels()
+                lines2, labels2 = ax2.get_legend_handles_labels()
+                ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=20, loc='lower right')
+
+                plt.title(f'Population Fitness Evolution over Co-design Generations', fontsize=20, fontweight='bold')
                 plt.tight_layout()
 
                 # Save plot
