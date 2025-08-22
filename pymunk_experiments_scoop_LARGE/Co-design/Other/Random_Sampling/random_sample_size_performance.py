@@ -17,7 +17,7 @@ def add_project_root_to_path(levels_up=6):
     sys.path.insert(0, project_root)
     return project_root
 
-add_project_root_to_path(6)
+add_project_root_to_path(4)
 
 
 BOUNDS = {
@@ -39,6 +39,8 @@ BOUNDS = {
 }
 
 vertex = []
+
+SEED = 42
 
 # Import the RL training components
 from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
@@ -139,6 +141,7 @@ def train_single_design(design_vector, experiment_id, design_id, sample_size, se
             policy_kwargs=policy_kwargs,
             ent_coef=0.05,
             learning_rate=1e-3,
+            seed=seed
         )
 
         model.learn(total_timesteps=3000000, callback=[best_ckpt])
@@ -214,9 +217,9 @@ class RandomSamplingExperiment:
                 'shape_name': 'Scoop',
                 'vertex': vertex
             },
-            'sample_sizes': [5, 10, 30, 50, 70, 100],
+            'sample_sizes': [100],
             'design_bounds': BOUNDS,
-            'seed': 42
+            'seed': SEED
         }
 
         # Create experiment directory
@@ -251,7 +254,7 @@ class RandomSamplingExperiment:
 
         # Cluster into n_samples clusters
         print(f"  Clustering 100,000 samples into {n_samples} clusters...")
-        kmeans = KMeans(n_clusters=n_samples, random_state=42, n_init=10)
+        kmeans = KMeans(n_clusters=n_samples, random_state=SEED, n_init=10)
         cluster_labels = kmeans.fit_predict(samples_scaled)
 
         # Get cluster centers in original space
@@ -279,7 +282,7 @@ class RandomSamplingExperiment:
             experiment_id=self.experiment_id,
             design_id=design_idx,
             sample_size=sample_size,
-            seed=42
+            seed=SEED
         )
 
         return fitness
@@ -410,7 +413,7 @@ class RandomSamplingExperiment:
         ax.set_ylabel('Fitness', fontsize=20)
         ax.set_title(f'Performance at Different Random Sample Sizes', fontsize=20, fontweight='bold')
         ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
-        ax.set_ylim(200000, 550000)
+        ax.set_ylim(10000, 30000)
         ax.grid(True, alpha=0.3)
         ax.legend(fontsize=20, loc='lower left')
 
@@ -474,9 +477,9 @@ def set_all_seeds(seed):
 
 if __name__ == "__main__":
     # Set seed for reproducibility
-    set_all_seeds(42)
+    set_all_seeds(SEED)
 
-    OPTION = 2
+    OPTION = 1
 
     if OPTION == 1:
         # Create and run experiment
@@ -484,7 +487,7 @@ if __name__ == "__main__":
         print(f"Starting random sampling experiment {experiment_id}")
 
         experiment = RandomSamplingExperiment(experiment_id)
-        sample_sizes = [10, 30, 50, 70]
+        sample_sizes = [100]
 
         experiment.run_sample_size_experiment(sample_sizes)
 
@@ -493,7 +496,7 @@ if __name__ == "__main__":
 
     elif OPTION == 2:
         # Load existing results and plot
-        experiment_id = 4
+        experiment_id = 1
         results_path = f"Experiments/{experiment_id}/summary.json"
 
         experiment = RandomSamplingExperiment(experiment_id)
