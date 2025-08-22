@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -l select=1:ncpus=8:mem=64gb
 #PBS -l walltime=72:00:00
-#PBS -N How_Much_Data
+#PBS -N How_Much_Data_Reach_Large
 
 module load Python/3.12.3-GCCcore-13.3.0
 
@@ -19,6 +19,6 @@ source .venv/bin/activate
 # 4) Finally run your experiment
 #    Make sure this exactly matches the path/casing of your package
 
-cd pymunk_experiments/gripper2/discrete_control/Co-design/Other/how_much_data
+cd pymunk_experiments_tunnel_LARGE/Co-design/Other/how_much_data
 
-python main2.py
+python main.py
