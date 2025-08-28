@@ -468,7 +468,7 @@ class SampleSizeStudy:
         # Generate 100,000 random designs
         all_samples = []
         for i in range(100000):
-            design = self.create_random_design()
+            design = self.create_random_design(i)
             all_samples.append(design)
 
         samples_array = np.array(all_samples)
