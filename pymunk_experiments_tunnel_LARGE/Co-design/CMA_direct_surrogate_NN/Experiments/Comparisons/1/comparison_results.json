@@ -1,0 +1,236 @@
+{
+  "metadata": {
+    "base_experiment_id": 1,
+    "timestamp": "2025-08-27T20:04:59.949460",
+    "n_runs": 3,
+    "method": "CMA-ES"
+  },
+  "surrogate_results": [
+    {
+      "experiment_id": "Comparisons/1/surrogate_run0",
+      "final_fitness": 26210.154296875,
+      "design": [
+        354,
+        150,
+        146,
+        30,
+        72,
+        29,
+        12,
+        12,
+        1,
+        87,
+        24,
+        200,
+        21,
+        359,
+        1000
+      ],
+      "designs_trained": 110,
+      "method": "surrogate"
+    },
+    {
+      "experiment_id": "Comparisons/1/surrogate_run1",
+      "final_fitness": 25544.294921875,
+      "design": [
+        400,
+        247,
+        166,
+        30,
+        79,
+        9,
+        14,
+        6,
+        1,
+        1,
+        51,
+        144,
+        117,
+        752,
+        757
+      ],
+      "designs_trained": 110,
+      "method": "surrogate"
+    },
+    {
+      "experiment_id": "Comparisons/1/surrogate_run2",
+      "final_fitness": 25839.61328125,
+      "design": [
+        379,
+        309,
+        296,
+        37,
+        79,
+        20,
+        10,
+        17,
+        1,
+        1,
+        108,
+        52,
+        32,
+        100,
+        691
+      ],
+      "designs_trained": 110,
+      "method": "surrogate"
+    }
+  ],
+  "baseline_results": [
+    {
+      "experiment_id": "Comparisons/1/baseline_run0",
+      "final_fitness": 19459.080078125,
+      "design": [
+        361,
+        304,
+        166,
+        33,
+        216,
+        13,
+        10,
+        13,
+        1,
+        182,
+        173,
+        137,
+        109,
+        335,
+        564
+      ],
+      "designs_trained": 100,
+      "method": "baseline"
+    },
+    {
+      "experiment_id": "Comparisons/1/baseline_run1",
+      "final_fitness": 24342.251953125,
+      "design": [
+        400,
+        237,
+        78,
+        100,
+        49,
+        8,
+        30,
+        9,
+        1,
+        136,
+        200,
+        84,
+        1,
+        205,
+        686
+      ],
+      "designs_trained": 100,
+      "method": "baseline"
+    },
+    {
+      "experiment_id": "Comparisons/1/baseline_run2",
+      "final_fitness": 24542.939453125,
+      "design": [
+        186,
+        316,
+        252,
+        193,
+        147,
+        15,
+        30,
+        7,
+        1,
+        40,
+        200,
+        90,
+        1,
+        533,
+        861
+      ],
+      "designs_trained": 100,
+      "method": "baseline"
+    }
+  ],
+  "experimental_parameters": {
+    "initial_samples": 10,
+    "cmaes_population_size": 10,
+    "cmaes_sigma": [
+      90,
+      65,
+      90,
+      90,
+      90,
+      5,
+      5,
+      5,
+      5,
+      50,
+      50,
+      50,
+      50,
+      225,
+      225
+    ],
+    "num_generations": 10,
+    "max_policies_per_generation": 10,
+    "min_predicted_fitness": -20000000,
+    "design_bounds": {
+      "base_width": [
+        30,
+        400
+      ],
+      "finger1_length": [
+        150,
+        400
+      ],
+      "finger2_length": [
+        30,
+        400
+      ],
+      "finger3_length": [
+        30,
+        400
+      ],
+      "finger4_length": [
+        30,
+        400
+      ],
+      "finger1_width": [
+        1,
+        30
+      ],
+      "finger2_width": [
+        1,
+        30
+      ],
+      "finger3_width": [
+        1,
+        30
+      ],
+      "finger4_width": [
+        1,
+        30
+      ],
+      "finger1_rotation_size": [
+        1,
+        200
+      ],
+      "finger2_rotation_size": [
+        1,
+        200
+      ],
+      "finger3_rotation_size": [
+        1,
+        200
+      ],
+      "finger4_rotation_size": [
+        1,
+        200
+      ],
+      "x_action": [
+        100,
+        1000
+      ],
+      "y_action": [
+        100,
+        1000
+      ]
+    }
+  }
+}

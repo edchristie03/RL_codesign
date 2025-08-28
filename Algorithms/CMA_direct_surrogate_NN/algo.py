@@ -20,12 +20,16 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # CMA-ES Co-Design Parameters
-INITIAL_SAMPLES = 5  # Initial random samples to bootstrap surrogate
+INITIAL_SAMPLES = 10  # Initial random samples to bootstrap surrogate
 NUM_GENERATIONS = 10
-UCB_KAPPA = 2.0
+UCB_KAPPA = 3.0
 
 # CMA-ES specific parameters (configurable)
-CMAES_POPULATION_SIZE = 10  # Configurable - default based on 4 + 3*ln(n) for n=5
+CMAES_POPULATION_SIZE_BASE = 10  # Configurable - default based on 4 + 3*ln(n) for n=5
+PARENTS_BASE = None  # Default to population_size // 2 if None
+CMAES_POPULATION_SIZE_SURROGATE = 50
+PARENTS_SURROGATE = 5  # Default to population_size // 2 if None
+
 CMAES_SIGMA = 70.0  # Initial step size (configurable)
 CMAES_BOUNDS_WEIGHT = 1e3  # Weight for bounds penalty (configurable)
 
@@ -178,7 +182,7 @@ class DirectSurrogateEnsemble:
 class CMAESOptimizer:
     """CMA-ES implementation for design optimization with per-dimension sigma support"""
 
-    def __init__(self, dimension, bounds, population_size=None, sigma=None, symmetry=False):
+    def __init__(self, dimension, bounds, population_size=None, sigma=None, symmetry=False, parents=None):
         self.dimension = dimension
         self.bounds = np.array(list(bounds.values()))
         self.lower_bounds = self.bounds[:, 0]
@@ -187,7 +191,7 @@ class CMAESOptimizer:
 
         # CMA-ES parameters (configurable)
         self.population_size = population_size or (4 + int(3 * np.log(dimension)))
-        self.mu = self.population_size // 2  # Number of parents
+        self.mu = parents if parents else self.population_size // 2  # Number of parents
 
         # Handle per-dimension or scalar sigma
         if sigma is None:
@@ -337,9 +341,10 @@ class CMAESCoDesign:
         self.cmaes = CMAESOptimizer(
             dimension=len(BOUNDS),
             bounds=BOUNDS,
-            population_size=CMAES_POPULATION_SIZE,
+            population_size=CMAES_POPULATION_SIZE_SURROGATE,
             sigma=CMAES_SIGMA,
-            symmetry=self.symmetry
+            symmetry=self.symmetry,
+            parents=PARENTS_SURROGATE  # Use default mu = population_size // 2
         )
 
         self.global_best_design = None
@@ -363,7 +368,10 @@ class CMAESCoDesign:
             },
             'co_design_parameters': {
                 'INITIAL_SAMPLES': INITIAL_SAMPLES,
-                'CMAES_POPULATION_SIZE': CMAES_POPULATION_SIZE,
+                'CMAES_POPULATION_SIZE_SURROGATE': CMAES_POPULATION_SIZE_SURROGATE,
+                'CMAES_POPULATION_SIZE_BASE': CMAES_POPULATION_SIZE_BASE,
+                'PARENTS_BASE': PARENTS_BASE,
+                'PARENTS_SURROGATE': PARENTS_SURROGATE,
                 'CMAES_SIGMA': CMAES_SIGMA,
                 'NUM_GENERATIONS': NUM_GENERATIONS,
                 'UCB_KAPPA': UCB_KAPPA,
@@ -646,12 +654,14 @@ class CMAESCoDesign:
 
             else:
                 # Use surrogate prediction
-                fitness_values[idx] = pred
+                fitness_values[idx] = float('-inf')
                 if trained_count >= MAX_POLICIES_PER_GENERATION:
                     reason = "budget exhausted"
                 else:
                     reason = f"below threshold ({pred:.1f} < {MIN_PREDICTED_FITNESS})"
-                print(f"📊 Surrogate: {candidate} -> {pred:.1f} ({reason})")
+
+                print(f"Skipping training for candidate {tuple(int(x) for x in candidate)} ({reason})")
+
 
         print(f"Trained {len(prediction_data)} candidates")
         return np.array(fitness_values), prediction_data
@@ -741,7 +751,7 @@ class CMAESCoDesign:
     def run_optimization(self, base_seed=None):
         """Run CMA-ES co-design optimization"""
         print("=== CMA-ES CO-DESIGN OPTIMIZATION ===")
-        print(f"Population size: {CMAES_POPULATION_SIZE}")
+        print(f"Population size: {CMAES_POPULATION_SIZE_SURROGATE}")
         print(f"Initial sigma: {CMAES_SIGMA}")
         print(f"Max policies per generation: {MAX_POLICIES_PER_GENERATION}")
 
@@ -851,7 +861,7 @@ class CMAESCoDesign:
             'generation_data': self.generation_data,
             'parameters': {
                 'initial_samples': INITIAL_SAMPLES,
-                'cmaes_population_size': CMAES_POPULATION_SIZE,
+                'cmaes_population_size': CMAES_POPULATION_SIZE_SURROGATE,
                 'cmaes_sigma': CMAES_SIGMA,
                 'num_generations': NUM_GENERATIONS,
                 'min_predicted_fitness': MIN_PREDICTED_FITNESS,
@@ -881,9 +891,10 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
         self.cmaes = CMAESOptimizer(
             dimension=len(BOUNDS),
             bounds=BOUNDS,
-            population_size=CMAES_POPULATION_SIZE,
+            population_size=CMAES_POPULATION_SIZE_BASE,
             sigma=CMAES_SIGMA,
-            symmetry=self.symmetry
+            symmetry=self.symmetry,
+            parents=PARENTS_BASE
         )
 
     def evaluation(self, candidates, generation):
@@ -915,7 +926,7 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
     def run_optimization(self, base_seed=None):
         """Run CMA-ES co-design optimization"""
         print("=== CMA-ES CO-DESIGN OPTIMIZATION ===")
-        print(f"Population size: {CMAES_POPULATION_SIZE}")
+        print(f"Population size: {CMAES_POPULATION_SIZE_BASE}")
         print(f"Initial sigma: {CMAES_SIGMA}")
         print(f"Max policies per generation: {MAX_POLICIES_PER_GENERATION}")
 
@@ -985,7 +996,7 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
             'generation_data': self.generation_data,
             'parameters': {
                 'initial_samples': INITIAL_SAMPLES,
-                'cmaes_population_size': CMAES_POPULATION_SIZE,
+                'cmaes_population_size': CMAES_POPULATION_SIZE_BASE,
                 'cmaes_sigma': CMAES_SIGMA,
                 'num_generations': NUM_GENERATIONS,
                 'min_predicted_fitness': MIN_PREDICTED_FITNESS,
@@ -1168,8 +1179,8 @@ def analyze_results_trained(experiment_id):
 def analyze_results(experiment_id):
     """Analyze CMA-ES optimization results"""
     try:
-        # with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
-        #     results = pickle.load(f)
+        with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
+            results = pickle.load(f)
         #
         # print("\n=== CMA-ES Co-Design Results ===")
         # print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
@@ -1179,14 +1190,15 @@ def analyze_results(experiment_id):
         # print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
         # print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
         #
-        # # Print all trained designs
-        # print(f"\nAll Trained Designs:")
-        # trained_designs = [(design, info['fitness'], info['generation']) for design, info in
-        #                    results['trained_designs'].items()]
-        # trained_designs.sort(key=lambda x: x[11], reverse=True)
-        #
-        # for i, (design, fitness, gen) in enumerate(trained_designs):
-        #     print(f"  {i + 11}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
+        # Print all trained designs
+        print(f"\nAll Trained Designs:")
+        trained_designs = [(design, info['fitness'], info['generation']) for design, info in
+                           results['trained_designs'].items()]
+
+        trained_designs.sort(key=lambda x: x[1], reverse=True)
+
+        for i, (design, fitness, gen) in enumerate(trained_designs):
+            print(f"  {i + 11}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
 
         # Load generation progression
         generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
@@ -1259,7 +1271,7 @@ def analyze_results(experiment_id):
                 ax1.set_ylabel('Fitness', fontsize=20, color='black')
                 ax1.tick_params(axis='y', labelcolor='black', labelsize=20)
                 ax1.tick_params(axis='x', labelsize=20)
-                ax1.set_ylim(100000, 500000)  # Set scale to 0-100
+                # ax1.set_ylim(100000, 500000)  # Set scale to 0-100
                 ax1.grid(True, alpha=0.3)
 
                 # Second y-axis (right) - Cumulative Designs Trained
@@ -1616,6 +1628,7 @@ def analyze_surrogate_predictions(experiment_id):
         all_uncertainties = []
         all_predictions = []
         all_actuals = []
+        all_generations_labels = []  # Track which generation each point belongs to
 
         print("Per-Generation Analysis:")
         print("-" * 40)
@@ -1668,6 +1681,7 @@ def analyze_surrogate_predictions(experiment_id):
             all_uncertainties.extend(uncertainties)
             all_predictions.extend(predictions)
             all_actuals.extend(actual_values)
+            all_generations_labels.extend([gen] * len(predictions))  # Track generation for each point
 
         # Overall statistics
         print(f"\n📈 OVERALL STATISTICS:")
@@ -1686,6 +1700,114 @@ def analyze_surrogate_predictions(experiment_id):
             ss_tot = np.sum((np.array(all_actuals) - np.mean(all_actuals)) ** 2)
             r2 = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0
             print(f"R² coefficient: {r2:.3f}")
+
+        # Create visualization
+        if len(all_errors) > 0:
+            # Set font sizes
+            plt.rcParams.update({'font.size': 15})  # Increase base font size by 5 pts (from 10 to 15)
+
+            fig, axes = plt.subplots(2, 2, figsize=(15, 10))
+            # fig.suptitle(f'Surrogate Prediction Analysis - Experiment {experiment_id}', fontsize=21, fontweight='bold')
+
+            # Create colormap and markers for generations
+            import matplotlib.cm as cm
+            colors = cm.viridis(np.linspace(0, 1, len(generations)))
+            generation_colors = {gen: colors[i] for i, gen in enumerate(generations)}
+
+            # Define 5 different marker styles to distinguish consecutive generations
+            marker_styles = ['o', 's', '^', 'D', 'v']
+            generation_markers = {gen: marker_styles[i % len(marker_styles)] for i, gen in enumerate(generations)}
+
+            # Plot 1: Predicted vs Actual (colored by generation with different markers)
+            for gen in generations:
+                gen_indices = [i for i, g in enumerate(all_generations_labels) if g == gen]
+                if gen_indices:
+                    gen_predictions = [all_predictions[i] for i in gen_indices]
+                    gen_actuals = [all_actuals[i] for i in gen_indices]
+                    axes[0, 0].scatter(gen_predictions, gen_actuals,
+                                       color=generation_colors[gen],
+                                       marker=generation_markers[gen],
+                                       alpha=0.7,
+                                       label=f'Gen {gen}',
+                                       s=60,
+                                       edgecolors='black',
+                                       linewidths=0.5)
+
+            min_val = min(min(all_predictions), min(all_actuals))
+            max_val = max(max(all_predictions), max(all_actuals))
+            axes[0, 0].plot([min_val, max_val], [min_val, max_val], 'r--', alpha=0.8, linewidth=2)
+            axes[0, 0].set_xlabel('Predicted Fitness', fontsize=15)
+            axes[0, 0].set_ylabel('Actual Fitness', fontsize=15)
+            axes[0, 0].set_title('Predicted vs Actual Fitness', fontsize=15, fontweight='bold')
+            axes[0, 0].grid(True, alpha=0.3)
+            axes[0, 0].legend(bbox_to_anchor=(1.05, 1), loc='upper left', fontsize=12)
+
+            # Plot 2: Error over generations
+            gen_mean_errors = []
+            gen_numbers = []
+            for gen in generations:
+                gen_str = str(gen)
+                if stats[gen_str]['errors']:
+                    gen_mean_errors.append(np.mean(stats[gen_str]['errors']))
+                    gen_numbers.append(gen)
+
+            if gen_numbers:
+                axes[0, 1].plot(gen_numbers, gen_mean_errors, 'o-', linewidth=2, markersize=8)
+                axes[0, 1].set_xlabel('Generation', fontsize=15)
+                axes[0, 1].set_ylabel('Mean Absolute Error', fontsize=15)
+                axes[0, 1].set_title('Prediction Error Over Generations', fontsize=15, fontweight='bold')
+                axes[0, 1].grid(True, alpha=0.3)
+
+            # Plot 3: Error vs Uncertainty (colored by generation with different markers)
+            for gen in generations:
+                gen_indices = [i for i, g in enumerate(all_generations_labels) if g == gen]
+                if gen_indices:
+                    gen_uncertainties = [all_uncertainties[i] for i in gen_indices]
+                    gen_errors = [all_errors[i] for i in gen_indices]
+                    axes[1, 0].scatter(gen_uncertainties, gen_errors,
+                                       color=generation_colors[gen],
+                                       marker=generation_markers[gen],
+                                       alpha=0.7,
+                                       label=f'Gen {gen}',
+                                       s=60,
+                                       edgecolors='black',
+                                       linewidths=0.5)
+
+            axes[1, 0].set_xlabel('Prediction Uncertainty', fontsize=15)
+            axes[1, 0].set_ylabel('Absolute Error', fontsize=15)
+            axes[1, 0].set_title('Error vs Uncertainty', fontsize=15, fontweight='bold')
+            axes[1, 0].grid(True, alpha=0.3)
+            axes[1, 0].legend(bbox_to_anchor=(1.05, 1), loc='upper left', fontsize=12)
+
+            # Add correlation coefficient
+            if len(all_uncertainties) > 1:
+                correlation = np.corrcoef(all_uncertainties, all_errors)[0, 1]
+                axes[1, 0].text(0.05, 0.95, f'Correlation: {correlation:.3f}',
+                                transform=axes[1, 0].transAxes,
+                                bbox=dict(boxstyle="round", facecolor='wheat', alpha=0.8),
+                                fontsize=13)
+
+            # Plot 4: Uncertainty over generations
+            gen_mean_uncertainties = []
+            for gen in generations:
+                gen_str = str(gen)
+                if stats[gen_str]['uncertainties']:
+                    gen_mean_uncertainties.append(np.mean(stats[gen_str]['uncertainties']))
+
+            if gen_numbers:
+                axes[1, 1].plot(gen_numbers, gen_mean_uncertainties, 's-', color='orange', linewidth=2, markersize=8)
+                axes[1, 1].set_xlabel('Generation', fontsize=15)
+                axes[1, 1].set_ylabel('Mean Uncertainty', fontsize=15)
+                axes[1, 1].set_title('Prediction Uncertainty Over Generations', fontsize=15, fontweight='bold')
+                axes[1, 1].grid(True, alpha=0.3)
+
+            plt.tight_layout()
+
+            # Save plot
+            plot_path = f"Experiments/{experiment_id}/Surrogate_Data/surrogate_analysis.png"
+            plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+            print(f"\n💾 Analysis plot saved to {plot_path}")
+            plt.show()
 
         return stats
 
@@ -1908,6 +2030,280 @@ def analyze_comparison_results(surrogate_results, baseline_results, base_experim
     # Save comparison results
     save_comparison_results(surrogate_results, baseline_results, base_experiment_id)
 
+def average_comparison_seeds_cmaes(base_experiment_id, n_runs=3):
+    """Average results from multiple CMA-ES comparison runs"""
+
+    # Store data for each run
+    surrogate_data = []
+    baseline_data = []
+
+    for run in range(n_runs):
+        surrogate_exp_id = f"{base_experiment_id}/surrogate_run{run}"
+        baseline_exp_id = f"{base_experiment_id}/baseline_run{run}"
+
+        try:
+            # Load generation progression
+            surrogate_generation_files = [f for f in os.listdir(f"Experiments/{surrogate_exp_id}/evolution_data")
+                                          if f.startswith("generation_") and f.endswith(".pkl")]
+
+            baseline_generation_files = [f for f in os.listdir(f"Experiments/{baseline_exp_id}/evolution_data")
+                                         if f.startswith("generation_") and f.endswith(".pkl")]
+
+            # Get per generation data for this run
+            surrogate_gens, surrogate_avg, surrogate_best, surrogate_designs = return_averages_cmaes(
+                surrogate_generation_files, surrogate_exp_id)
+            baseline_gens, baseline_avg, baseline_best, baseline_designs = return_averages_cmaes(
+                baseline_generation_files, baseline_exp_id)
+
+            surrogate_data.append({
+                'generations': surrogate_gens,
+                'avg_fitness': surrogate_avg,
+                'best_fitness': surrogate_best,
+                'designs_trained': surrogate_designs
+            })
+
+            baseline_data.append({
+                'generations': baseline_gens,
+                'avg_fitness': baseline_avg,
+                'best_fitness': baseline_best,
+                'designs_trained': baseline_designs
+            })
+
+            print(f"Loaded run {run}: Surrogate {len(surrogate_gens)} gens, Baseline {len(baseline_gens)} gens")
+
+        except Exception as e:
+            print(f"Error loading run {run}: {e}")
+            continue
+
+    if not surrogate_data or not baseline_data:
+        print("No valid data loaded!")
+        return
+
+    # Find common generations across all runs
+    all_surrogate_generations = [set(run_data['generations']) for run_data in surrogate_data]
+    all_baseline_generations = [set(run_data['generations']) for run_data in baseline_data]
+
+    # Use intersection of all generation sets
+    common_surrogate_gens = sorted(set.intersection(*all_surrogate_generations))
+    common_baseline_gens = sorted(set.intersection(*all_baseline_generations))
+    common_generations = sorted(set.intersection(set(common_surrogate_gens), set(common_baseline_gens)))
+
+    print(f"Common generations across all runs: {common_generations}")
+
+    # Initialize arrays to store aggregated data
+    surrogate_avg_means = []
+    surrogate_avg_stds = []
+    surrogate_best_means = []
+    surrogate_best_stds = []
+    surrogate_designs_means = []
+    surrogate_designs_stds = []
+
+    baseline_avg_means = []
+    baseline_avg_stds = []
+    baseline_best_means = []
+    baseline_best_stds = []
+    baseline_designs_means = []
+    baseline_designs_stds = []
+
+    # For each common generation, collect data across all seeds
+    for gen in common_generations:
+        # Collect surrogate data for this generation across all runs
+        surr_avg_gen = []
+        surr_best_gen = []
+        surr_designs_gen = []
+
+        for run_data in surrogate_data:
+            if gen in run_data['generations']:
+                gen_idx = run_data['generations'].index(gen)
+                surr_avg_gen.append(run_data['avg_fitness'][gen_idx])
+                surr_best_gen.append(run_data['best_fitness'][gen_idx])
+                surr_designs_gen.append(run_data['designs_trained'][gen_idx])
+
+        # Collect baseline data for this generation across all runs
+        base_avg_gen = []
+        base_best_gen = []
+        base_designs_gen = []
+
+        for run_data in baseline_data:
+            if gen in run_data['generations']:
+                gen_idx = run_data['generations'].index(gen)
+                base_avg_gen.append(run_data['avg_fitness'][gen_idx])
+                base_best_gen.append(run_data['best_fitness'][gen_idx])
+                base_designs_gen.append(run_data['designs_trained'][gen_idx])
+
+        # Calculate means and stds for this generation
+        surrogate_avg_means.append(np.mean(surr_avg_gen))
+        surrogate_avg_stds.append(np.std(surr_avg_gen))
+        surrogate_best_means.append(np.mean(surr_best_gen))
+        surrogate_best_stds.append(np.std(surr_best_gen))
+        surrogate_designs_means.append(np.mean(surr_designs_gen))
+        surrogate_designs_stds.append(np.std(surr_designs_gen))
+
+        baseline_avg_means.append(np.mean(base_avg_gen))
+        baseline_avg_stds.append(np.std(base_avg_gen))
+        baseline_best_means.append(np.mean(base_best_gen))
+        baseline_best_stds.append(np.std(base_best_gen))
+        baseline_designs_means.append(np.mean(base_designs_gen))
+        baseline_designs_stds.append(np.std(base_designs_gen))
+
+    # Calculate shared y-axis limits for consistent scaling
+    all_avg_values = surrogate_avg_means + baseline_avg_means + surrogate_best_means + baseline_best_means
+    all_designs_values = surrogate_designs_means + baseline_designs_means
+
+    fitness_min = min(all_avg_values) * 0.95
+    fitness_max = max(all_avg_values) * 1.05
+    designs_max = max(all_designs_values) * 1.1
+
+    # Create side-by-side subplots
+    fig, (ax1_baseline, ax1_surrogate) = plt.subplots(1, 2, figsize=(20, 8))
+
+    # === BASELINE SUBPLOT (LEFT) ===
+    # Fitness data
+    ax1_baseline.errorbar(common_generations, baseline_avg_means, yerr=baseline_avg_stds,
+                          label=f'Average Fitness ± Std (n={len(baseline_data)})',
+                          marker='o', capsize=5, color='blue', alpha=0.7)
+
+    ax1_baseline.errorbar(common_generations, baseline_best_means, yerr=baseline_best_stds,
+                          label=f'Best Fitness ± Std (n={len(baseline_data)})',
+                          marker='s', capsize=3, color='red', linewidth=2)
+
+    ax1_baseline.set_xlabel('Generation', fontsize=18)
+    ax1_baseline.set_ylabel('Fitness', fontsize=18, color='black')
+    ax1_baseline.tick_params(axis='y', labelcolor='black', labelsize=16)
+    ax1_baseline.tick_params(axis='x', labelsize=16)
+    ax1_baseline.grid(True, alpha=0.3)
+    ax1_baseline.set_ylim(fitness_min, fitness_max)
+    ax1_baseline.set_title('Baseline CMA-ES', fontsize=18, fontweight='bold')
+
+    # Designs trained (right y-axis for baseline)
+    ax2_baseline = ax1_baseline.twinx()
+    ax2_baseline.errorbar(common_generations, baseline_designs_means, yerr=baseline_designs_stds,
+                          linestyle='--', marker='v', label='Designs Trained',
+                          linewidth=2, color='green', alpha=0.7, capsize=3)
+    ax2_baseline.set_ylabel('Cumulative Designs Trained', fontsize=18, color='green')
+    ax2_baseline.tick_params(axis='y', labelcolor='green', labelsize=16)
+    ax2_baseline.set_ylim(0, designs_max)
+
+    # Baseline legend
+    lines1_b, labels1_b = ax1_baseline.get_legend_handles_labels()
+    lines2_b, labels2_b = ax2_baseline.get_legend_handles_labels()
+    ax1_baseline.legend(lines1_b + lines2_b, labels1_b + labels2_b, fontsize=14, loc='lower right')
+
+    # === SURROGATE SUBPLOT (RIGHT) ===
+    # Fitness data
+    ax1_surrogate.errorbar(common_generations, surrogate_avg_means, yerr=surrogate_avg_stds,
+                           label=f'Average Fitness ± Std (n={len(surrogate_data)})',
+                           marker='o', capsize=5, color='blue', alpha=0.7)
+
+    ax1_surrogate.errorbar(common_generations, surrogate_best_means, yerr=surrogate_best_stds,
+                           label=f'Best Fitness ± Std (n={len(surrogate_data)})',
+                           marker='s', capsize=3, color='red', linewidth=2)
+
+    ax1_surrogate.set_xlabel('Generation', fontsize=18)
+    ax1_surrogate.set_ylabel('Fitness', fontsize=18, color='black')
+    ax1_surrogate.tick_params(axis='y', labelcolor='black', labelsize=16)
+    ax1_surrogate.tick_params(axis='x', labelsize=16)
+    ax1_surrogate.grid(True, alpha=0.3)
+    ax1_surrogate.set_ylim(fitness_min, fitness_max)
+    ax1_surrogate.set_title('Surrogate CMA-ES', fontsize=18, fontweight='bold')
+
+    # Designs trained (right y-axis for surrogate)
+    ax2_surrogate = ax1_surrogate.twinx()
+    ax2_surrogate.errorbar(common_generations, surrogate_designs_means, yerr=surrogate_designs_stds,
+                           linestyle='--', marker='^', label='Designs Trained',
+                           linewidth=2, color='green', alpha=0.7, capsize=3)
+    ax2_surrogate.set_ylabel('Cumulative Designs Trained', fontsize=18, color='green')
+    ax2_surrogate.tick_params(axis='y', labelcolor='green', labelsize=16)
+    ax2_surrogate.set_ylim(0, designs_max)
+
+    # Surrogate legend
+    lines1_s, labels1_s = ax1_surrogate.get_legend_handles_labels()
+    lines2_s, labels2_s = ax2_surrogate.get_legend_handles_labels()
+    ax1_surrogate.legend(lines1_s + lines2_s, labels1_s + labels2_s, fontsize=14, loc='lower right')
+
+    # Overall figure title
+    fig.suptitle(f'CMA-ES Fitness Evolution Comparison Across {n_runs} Seeds',
+                 fontsize=20, fontweight='bold', y=0.99)
+    plt.tight_layout()
+
+    # Save plot
+    os.makedirs(f"Experiments/{base_experiment_id}", exist_ok=True)
+    plot_path = f"Experiments/{base_experiment_id}/seed_averaged_fitness_evolution_cmaes.png"
+    plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+    print(f"\nAverage CMA-ES fitness evolution plot saved to: {plot_path}")
+
+    plt.show()
+
+    # Print summary statistics
+    print(f"\n=== CROSS-SEED CMA-ES COMPARISON SUMMARY ===")
+    print(f"Number of seeds: {len(surrogate_data)}")
+    print(f"Common generations: {len(common_generations)}")
+
+    if common_generations:
+        final_gen_idx = -1
+        print(f"\nFinal Generation ({common_generations[final_gen_idx]}):")
+        print(f"  Surrogate Best: {surrogate_best_means[final_gen_idx]:.1f} ± {surrogate_best_stds[final_gen_idx]:.1f}")
+        print(f"  Baseline Best:  {baseline_best_means[final_gen_idx]:.1f} ± {baseline_best_stds[final_gen_idx]:.1f}")
+        print(f"  Improvement: {surrogate_best_means[final_gen_idx] - baseline_best_means[final_gen_idx]:+.1f}")
+
+        print(f"\nDesigns Trained:")
+        print(
+            f"  Surrogate: {surrogate_designs_means[final_gen_idx]:.1f} ± {surrogate_designs_stds[final_gen_idx]:.1f}")
+        print(f"  Baseline:  {baseline_designs_means[final_gen_idx]:.1f} ± {baseline_designs_stds[final_gen_idx]:.1f}")
+
+    return (common_generations, surrogate_avg_means, surrogate_avg_stds, surrogate_best_means,
+            baseline_avg_means, baseline_avg_stds, baseline_best_means)
+
+def return_averages_cmaes(generation_files, experiment_id):
+    """Extract average data from CMA-ES generation files"""
+
+    generation_files.sort(key=lambda x: int(x.split('_')[1].split('.')[0]))
+
+    # Data for plotting
+    generations = []
+    mean_fitnesses = []
+    best_fitnesses = []
+    designs_trained_cum = []
+
+    # Accumulate all fitness values like in the original analyze_results
+    fitnesses = []
+
+    for gen_file in generation_files:
+        try:
+            with open(f"Experiments/{experiment_id}/evolution_data/{gen_file}", 'rb') as f:
+                gen_data = pickle.load(f)
+
+            gen_num = gen_data['generation']
+            generations.append(gen_num)
+
+            # Extract fitness values for this generation
+            gen_fitness_vals = list(gen_data.get('population_fitness', []))
+            fitnesses.extend(gen_fitness_vals)
+
+            # Sort all accumulated fitnesses and take top 10 (like original code)
+            fitnesses_sorted = sorted(fitnesses, reverse=True)
+            population = fitnesses_sorted[:10]  # Top 10 fitnesses
+
+            if population:
+                best_fitness = population[0]
+                mean_fitness = np.mean(population)
+            else:
+                best_fitness = 0
+                mean_fitness = 0
+
+            designs_trained = gen_data.get('total_designs_trained', 0)
+
+            # Store for plotting
+            mean_fitnesses.append(mean_fitness)
+            best_fitnesses.append(best_fitness)
+            designs_trained_cum.append(designs_trained)
+
+        except Exception as e:
+            print(f"Error processing {gen_file}: {e}")
+            continue
+
+    return generations, mean_fitnesses, best_fitnesses, designs_trained_cum
+
 def save_comparison_results(surrogate_results, baseline_results, base_experiment_id):
     """Save raw comparison results"""
 
@@ -1927,7 +2323,7 @@ def save_comparison_results(surrogate_results, baseline_results, base_experiment
         'baseline_results': baseline_results,
         'experimental_parameters': {
             'initial_samples': INITIAL_SAMPLES,
-            'cmaes_population_size': CMAES_POPULATION_SIZE,
+            'cmaes_population_size': CMAES_POPULATION_SIZE_BASE,
             'cmaes_sigma': CMAES_SIGMA,
             'num_generations': NUM_GENERATIONS,
             'max_policies_per_generation': MAX_POLICIES_PER_GENERATION,

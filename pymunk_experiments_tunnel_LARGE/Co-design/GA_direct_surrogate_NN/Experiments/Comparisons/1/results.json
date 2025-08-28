@@ -1,0 +1,150 @@
+{
+  "surrogate_results": [
+    {
+      "experiment_id": "Comparisons/1/surrogate_run0",
+      "final_fitness": "26182.52",
+      "design": [
+        319,
+        148,
+        271,
+        59,
+        133,
+        14,
+        7,
+        5,
+        1,
+        1,
+        200,
+        24,
+        87,
+        557,
+        1000
+      ],
+      "designs_trained": 110,
+      "best_generation": 9,
+      "method": "surrogate"
+    },
+    {
+      "experiment_id": "Comparisons/1/surrogate_run1",
+      "final_fitness": "19517.307",
+      "design": [
+        376,
+        199,
+        152,
+        171,
+        300,
+        21,
+        30,
+        19,
+        1,
+        157,
+        12,
+        145,
+        15,
+        100,
+        925
+      ],
+      "designs_trained": 110,
+      "best_generation": 8,
+      "method": "surrogate"
+    },
+    {
+      "experiment_id": "Comparisons/1/surrogate_run2",
+      "final_fitness": "23671.785",
+      "design": [
+        299,
+        10,
+        198,
+        167,
+        64,
+        20,
+        5,
+        26,
+        1,
+        160,
+        14,
+        200,
+        53,
+        672,
+        807
+      ],
+      "designs_trained": 110,
+      "best_generation": 10,
+      "method": "surrogate"
+    }
+  ],
+  "baseline_results": [
+    {
+      "experiment_id": "Comparisons/1/baseline_run0",
+      "final_fitness": "18966.95",
+      "design": [
+        141,
+        115,
+        173,
+        117,
+        116,
+        19,
+        22,
+        7,
+        1,
+        147,
+        98,
+        196,
+        2,
+        1000,
+        354
+      ],
+      "designs_trained": 100,
+      "best_generation": 9,
+      "method": "baseline"
+    },
+    {
+      "experiment_id": "Comparisons/1/baseline_run1",
+      "final_fitness": "24285.182",
+      "design": [
+        316,
+        155,
+        155,
+        106,
+        275,
+        16,
+        30,
+        15,
+        2,
+        140,
+        1,
+        123,
+        15,
+        260,
+        493
+      ],
+      "designs_trained": 100,
+      "best_generation": 9,
+      "method": "baseline"
+    },
+    {
+      "experiment_id": "Comparisons/1/baseline_run2",
+      "final_fitness": "17564.69",
+      "design": [
+        293,
+        100,
+        159,
+        236,
+        147,
+        15,
+        16,
+        24,
+        5,
+        131,
+        98,
+        135,
+        62,
+        711,
+        388
+      ],
+      "designs_trained": 100,
+      "best_generation": 9,
+      "method": "baseline"
+    }
+  ]
+}

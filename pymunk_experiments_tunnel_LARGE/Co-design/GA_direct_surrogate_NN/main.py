@@ -42,13 +42,15 @@ algo.BOUNDS = {
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 6  # 1: Run optimization with surrogate,
+    OPTION = 9  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
                 # 5: Print experiment config,
                 # 6: Run comparison study between surrogate and baseline
                 # 7: Run optimization without surrogate
+                # 8: Run optimization without surrogate over different shapes
+                # 9: Average results over comparison different seeds
 
     if OPTION == 1:
         experiment_id = algo.get_next_experiment_id()
@@ -57,7 +59,7 @@ if __name__ == "__main__":
         seed = 42  # Fixed seed for reproducibility
         algo.set_all_seeds(seed)
 
-        codesign = algo.GACoDesign(experiment_id, symmetry=True)
+        codesign = algo.GACoDesign(experiment_id, seed=seed)
         best_design, best_fitness = codesign.run_optimization(base_seed=seed)
 
         print(f"\nOptimization complete!")
@@ -78,15 +80,16 @@ if __name__ == "__main__":
         if experiment_id < 0:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Baseline/1/"
+            experiment_id = f"Comparisons/1/surrogate_run1"
             print(f"Analyzing results from experiment {experiment_id}")
             algo.analyze_results(experiment_id)
 
     elif OPTION == 4:
         experiment_id = algo.get_next_experiment_id() - 1
-        if experiment_id < 1:
+        if experiment_id < 0:
             print("No experiments found. Run optimization first.")
         else:
+            experiment_id = f"Comparisons/1/surrogate_run2"
             print(f"Analyzing surrogate predictions from experiment {experiment_id}")
             algo.analyze_surrogate_predictions(experiment_id)
 
@@ -141,9 +144,16 @@ if __name__ == "__main__":
             algo.set_all_seeds(seed)
             experiment_id = f"Baseline/{experiment_id}/"
 
-            codesign = algo.BaselineCMAESCoDesign(experiment_id, symmetry=True)
+            codesign = algo.BaselineCoDesign(experiment_id, seed=seed)
             best_design, best_fitness = codesign.run_optimization(base_seed=seed)
 
             print(f"\nOptimization complete!")
             print(f"Best design: {best_design}")
             print(f"Best fitness: {best_fitness:.2f}")
+
+    elif OPTION == 9:
+
+        experiment_id = f"Comparisons/1/"
+        algo.average_comparison_seeds(experiment_id, n_runs=3)
+
+
