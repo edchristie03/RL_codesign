@@ -490,7 +490,7 @@ def set_all_seeds(seed):
 
 if __name__ == "__main__":
     # Set seed for reproducibility
-    print(SAMPLE_SIZES)
+
     set_all_seeds(SEED)
 
     OPTION = 1

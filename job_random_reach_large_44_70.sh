@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -l select=1:ncpus=8:mem=64gb
 #PBS -l walltime=72:00:00
-#PBS -N Random_Sample_Reach_Large_Seed_43_70
+#PBS -N Random_Sample_Reach_Large_Seed_44_70
 
 module load Python/3.12.3-GCCcore-13.3.0
 
