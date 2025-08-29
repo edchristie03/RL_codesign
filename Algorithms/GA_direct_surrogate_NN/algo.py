@@ -1839,6 +1839,10 @@ def analyze_surrogate_predictions(experiment_id):
         print("Per-Generation Analysis:")
         print("-" * 40)
 
+        # Store Spearman coefficients for each generation
+        spearman_coefficients = []
+        spearman_generations = []
+
         for gen in generations:
             gen_str = str(gen)
             gen_data = stats[gen_str]
@@ -1864,12 +1868,24 @@ def analyze_surrogate_predictions(experiment_id):
             relative_errors = [abs(p - a) / max(a, 1) * 100 for p, a in zip(predictions, actual_values)]
             mean_relative_error = np.mean(relative_errors)
 
+            # Calculate Spearman rank coefficient for this generation
+            if len(predictions) > 1:  # Need at least 2 points for correlation
+                from scipy.stats import spearmanr
+                spearman_coeff, spearman_p = spearmanr(predictions, actual_values)
+                spearman_coefficients.append(spearman_coeff)
+                spearman_generations.append(gen)
+            else:
+                spearman_coeff = float('nan')
+
             print(f"\nGeneration {gen} ({len(predictions)} predictions):")
             print(f"  Mean Prediction: {mean_prediction:.1f}")
             print(f"  Mean Actual: {mean_actual:.1f}")
             print(f"  Mean Error: {mean_error:.1f} ± {std_error:.1f}")
             print(f"  Mean Relative Error: {mean_relative_error:.1f}%")
             print(f"  Mean Uncertainty: {mean_uncertainty:.1f}")
+
+            if not np.isnan(spearman_coeff):
+                print(f"  Spearman Rank Coefficient: {spearman_coeff:.3f}")
 
             if not designs:
                 designs = [f"{i + 1}" for i in range(len(predictions))]
@@ -1906,6 +1922,12 @@ def analyze_surrogate_predictions(experiment_id):
             ss_tot = np.sum((np.array(all_actuals) - np.mean(all_actuals)) ** 2)
             r2 = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0
             print(f"R² coefficient: {r2:.3f}")
+
+            # Overall Spearman coefficient
+            if len(all_predictions) > 1:
+                from scipy.stats import spearmanr
+                overall_spearman, overall_spearman_p = spearmanr(all_predictions, all_actuals)
+                print(f"Overall Spearman rank coefficient: {overall_spearman:.3f}")
 
         # Create visualization
         if len(all_errors) > 0:
@@ -2014,6 +2036,49 @@ def analyze_surrogate_predictions(experiment_id):
             plt.savefig(plot_path, dpi=300, bbox_inches='tight')
             print(f"\n💾 Analysis plot saved to {plot_path}")
             plt.show()
+
+            # NEW SEPARATE PLOT: Spearman Rank Coefficient Over Generations
+            if spearman_coefficients and spearman_generations:
+                fig2, ax2 = plt.subplots(figsize=(10, 6))
+
+                ax2.plot(spearman_generations, spearman_coefficients, 'D-',
+                         color='darkred', linewidth=3, markersize=10,
+                         markerfacecolor='red', markeredgecolor='darkred',
+                         markeredgewidth=2, alpha=0.8)
+
+                ax2.set_xlabel('Generation', fontsize=15)
+                ax2.set_ylabel('Spearman Rank Coefficient', fontsize=15)
+                ax2.set_title('Spearman Rank Coefficient Over Generations', fontsize=16, fontweight='bold')
+                ax2.grid(True, alpha=0.3)
+                ax2.set_ylim(-1.1, 1.1)  # Spearman coefficient ranges from -1 to 1
+
+                # Add horizontal lines at key values
+                ax2.axhline(y=0, color='black', linestyle='--', alpha=0.5, linewidth=1)
+                ax2.axhline(y=1, color='green', linestyle='--', alpha=0.5, linewidth=1)
+                ax2.axhline(y=-1, color='red', linestyle='--', alpha=0.5, linewidth=1)
+
+                # Add text annotations for interpretation
+                ax2.text(0.02, 0.98, 'Perfect Positive Rank Correlation', transform=ax2.transAxes,
+                         verticalalignment='top', fontsize=12, alpha=0.7)
+                ax2.text(0.02, 0.52, 'No Rank Correlation', transform=ax2.transAxes,
+                         verticalalignment='center', fontsize=12, alpha=0.7)
+                ax2.text(0.02, 0.02, 'Perfect Negative Rank Correlation', transform=ax2.transAxes,
+                         verticalalignment='bottom', fontsize=12, alpha=0.7)
+
+                # # Highlight the mean value
+                # mean_spearman = np.mean(spearman_coefficients)
+                # ax2.axhline(y=mean_spearman, color='blue', linestyle=':', alpha=0.8, linewidth=2)
+                # # ax2.text(0.98, mean_spearman + 0.05, f'Mean: {mean_spearman:.3f}',
+                #          transform=ax2.get_yaxis_transform(), horizontalalignment='right',
+                #          fontsize=13, bbox=dict(boxstyle="round,pad=0.3", facecolor='lightblue', alpha=0.8))
+
+                plt.tight_layout()
+
+                # Save separate Spearman plot
+                spearman_plot_path = f"Experiments/{experiment_id}/Surrogate_Data/spearman_rank_analysis.png"
+                plt.savefig(spearman_plot_path, dpi=300, bbox_inches='tight')
+                print(f"📊 Spearman rank analysis plot saved to {spearman_plot_path}")
+                plt.show()
 
         return stats
 
@@ -2230,7 +2295,6 @@ class BaselineCoDesign(GACoDesign):
 
         return self.global_best_design, self.global_best_fitness, self.global_best_generation
 
-
 def run_controlled_comparison(base_experiment_id, n_runs=3):
     """Run both methods with controlled seeds for fair comparison"""
 
@@ -2241,7 +2305,7 @@ def run_controlled_comparison(base_experiment_id, n_runs=3):
     baseline_results = []
 
     # Use same seeds for both methods to ensure fair comparison
-    base_seeds = [43 + i for i in range(n_runs)]
+    base_seeds = [46 + i for i in range(n_runs)]
 
     for run in range(n_runs):
         seed = base_seeds[run]
@@ -2576,7 +2640,7 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
     ax1_surrogate.legend(lines1_s + lines2_s, labels1_s + labels2_s, fontsize=14, loc='lower right')
 
     # Overall figure title
-    fig.suptitle(f'Fitness Evolution Comparison Across {n_runs} Seeds',
+    fig.suptitle(f'GA Fitness Evolution Comparison Across {n_runs} Seeds',
                  fontsize=20, fontweight='bold', y=0.99)
     plt.tight_layout()
 

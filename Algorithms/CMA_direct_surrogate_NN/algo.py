@@ -1,4 +1,4 @@
-from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
@@ -330,7 +330,7 @@ class CMAESOptimizer:
 class CMAESCoDesign:
     """CMA-ES based co-design with surrogate model"""
 
-    def __init__(self, experiment_id, symmetry=False):
+    def __init__(self, experiment_id, symmetry=False, seed=None):
         self.experiment_id = experiment_id
         self.nn_model = None
         self.trained_designs = {}  # {design: {'fitness': float, 'model_path': str, 'generation': int}}
@@ -346,6 +346,8 @@ class CMAESCoDesign:
             symmetry=self.symmetry,
             parents=PARENTS_SURROGATE  # Use default mu = population_size // 2
         )
+
+        self.seed = seed
 
         self.global_best_design = None
         self.global_best_fitness = float('-inf')
@@ -389,7 +391,8 @@ class CMAESCoDesign:
                 'NN_DROPOUT': NN_DROPOUT,
                 'NN_ENSEMBLE_SIZE': NN_ENSEMBLE_SIZE
             },
-            'design_bounds': BOUNDS
+            'design_bounds': BOUNDS,
+            'seed': self.seed
         }
 
         # Create experiment directory if it doesn't exist
@@ -470,6 +473,12 @@ class CMAESCoDesign:
         models_dir = f"Experiments/{self.experiment_id}/models/design_{design_id}_gen{generation}"
         os.makedirs(models_dir, exist_ok=True)
 
+        # Stop training if no model improvement after 1 evaluations
+        stop_callback = StopTrainingOnNoModelImprovement(
+            max_no_improvement_evals=19,
+            min_evals=10,
+            verbose=1)
+
         best_ckpt = SaveBestWithStats(
             eval_env_fast,
             vecnormalize=train_env,
@@ -482,6 +491,7 @@ class CMAESCoDesign:
             deterministic=True,
             render=False,
             verbose=0,
+            callback_after_eval=stop_callback,
         )
 
         model = PPO(
@@ -882,8 +892,8 @@ class CMAESCoDesign:
 class BaselineCMAESCoDesign(CMAESCoDesign):
     """Baseline version without surrogate filtering"""
 
-    def __init__(self, experiment_id, symmetry=False):
-        super().__init__(experiment_id)
+    def __init__(self, experiment_id, symmetry=False, seed=None):
+        super().__init__(experiment_id, symmetry=symmetry, seed=seed)
         self.method_name = "baseline"
         self.symmetry = symmetry
 
@@ -1633,6 +1643,10 @@ def analyze_surrogate_predictions(experiment_id):
         print("Per-Generation Analysis:")
         print("-" * 40)
 
+        # Store Spearman coefficients for each generation
+        spearman_coefficients = []
+        spearman_generations = []
+
         for gen in generations:
             gen_str = str(gen)
             gen_data = stats[gen_str]
@@ -1658,12 +1672,24 @@ def analyze_surrogate_predictions(experiment_id):
             relative_errors = [abs(p - a) / max(a, 1) * 100 for p, a in zip(predictions, actual_values)]
             mean_relative_error = np.mean(relative_errors)
 
+            # Calculate Spearman rank coefficient for this generation
+            if len(predictions) > 1:  # Need at least 2 points for correlation
+                from scipy.stats import spearmanr
+                spearman_coeff, spearman_p = spearmanr(predictions, actual_values)
+                spearman_coefficients.append(spearman_coeff)
+                spearman_generations.append(gen)
+            else:
+                spearman_coeff = float('nan')
+
             print(f"\nGeneration {gen} ({len(predictions)} predictions):")
             print(f"  Mean Prediction: {mean_prediction:.1f}")
             print(f"  Mean Actual: {mean_actual:.1f}")
             print(f"  Mean Error: {mean_error:.1f} ± {std_error:.1f}")
             print(f"  Mean Relative Error: {mean_relative_error:.1f}%")
             print(f"  Mean Uncertainty: {mean_uncertainty:.1f}")
+
+            if not np.isnan(spearman_coeff):
+                print(f"  Spearman Rank Coefficient: {spearman_coeff:.3f}")
 
             if not designs:
                 designs = [f"{i + 1}" for i in range(len(predictions))]
@@ -1700,6 +1726,12 @@ def analyze_surrogate_predictions(experiment_id):
             ss_tot = np.sum((np.array(all_actuals) - np.mean(all_actuals)) ** 2)
             r2 = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0
             print(f"R² coefficient: {r2:.3f}")
+
+            # Overall Spearman coefficient
+            if len(all_predictions) > 1:
+                from scipy.stats import spearmanr
+                overall_spearman, overall_spearman_p = spearmanr(all_predictions, all_actuals)
+                print(f"Overall Spearman rank coefficient: {overall_spearman:.3f}")
 
         # Create visualization
         if len(all_errors) > 0:
@@ -1809,6 +1841,49 @@ def analyze_surrogate_predictions(experiment_id):
             print(f"\n💾 Analysis plot saved to {plot_path}")
             plt.show()
 
+            # NEW SEPARATE PLOT: Spearman Rank Coefficient Over Generations
+            if spearman_coefficients and spearman_generations:
+                fig2, ax2 = plt.subplots(figsize=(10, 6))
+
+                ax2.plot(spearman_generations, spearman_coefficients, 'D-',
+                         color='darkred', linewidth=3, markersize=10,
+                         markerfacecolor='red', markeredgecolor='darkred',
+                         markeredgewidth=2, alpha=0.8)
+
+                ax2.set_xlabel('Generation', fontsize=15)
+                ax2.set_ylabel('Spearman Rank Coefficient', fontsize=15)
+                ax2.set_title('Spearman Rank Coefficient Over Generations', fontsize=16, fontweight='bold')
+                ax2.grid(True, alpha=0.3)
+                ax2.set_ylim(-1.1, 1.1)  # Spearman coefficient ranges from -1 to 1
+
+                # Add horizontal lines at key values
+                ax2.axhline(y=0, color='black', linestyle='--', alpha=0.5, linewidth=1)
+                ax2.axhline(y=1, color='green', linestyle='--', alpha=0.5, linewidth=1)
+                ax2.axhline(y=-1, color='red', linestyle='--', alpha=0.5, linewidth=1)
+
+                # Add text annotations for interpretation
+                ax2.text(0.02, 0.98, 'Perfect Positive Rank Correlation', transform=ax2.transAxes,
+                         verticalalignment='top', fontsize=12, alpha=0.7)
+                ax2.text(0.02, 0.52, 'No Rank Correlation', transform=ax2.transAxes,
+                         verticalalignment='center', fontsize=12, alpha=0.7)
+                ax2.text(0.02, 0.02, 'Perfect Negative Rank Correlation', transform=ax2.transAxes,
+                         verticalalignment='bottom', fontsize=12, alpha=0.7)
+
+                # # Highlight the mean value
+                # mean_spearman = np.mean(spearman_coefficients)
+                # ax2.axhline(y=mean_spearman, color='blue', linestyle=':', alpha=0.8, linewidth=2)
+                # # ax2.text(0.98, mean_spearman + 0.05, f'Mean: {mean_spearman:.3f}',
+                #          transform=ax2.get_yaxis_transform(), horizontalalignment='right',
+                #          fontsize=13, bbox=dict(boxstyle="round,pad=0.3", facecolor='lightblue', alpha=0.8))
+
+                plt.tight_layout()
+
+                # Save separate Spearman plot
+                spearman_plot_path = f"Experiments/{experiment_id}/Surrogate_Data/spearman_rank_analysis.png"
+                plt.savefig(spearman_plot_path, dpi=300, bbox_inches='tight')
+                print(f"📊 Spearman rank analysis plot saved to {spearman_plot_path}")
+                plt.show()
+
         return stats
 
     except FileNotFoundError as e:
@@ -1911,7 +1986,7 @@ def run_controlled_comparison(base_experiment_id, n_runs=3, symmetry=False):
     baseline_results = []
 
     # Use same seeds for both methods to ensure fair comparison
-    base_seeds = [42 + i * 100 for i in range(n_runs)]
+    base_seeds = [46 + i for i in range(n_runs)]
 
     for run in range(n_runs):
         seed = base_seeds[run]
@@ -1924,7 +1999,7 @@ def run_controlled_comparison(base_experiment_id, n_runs=3, symmetry=False):
         # Run surrogate version
         print("🧠 Running SURROGATE method...")
         surrogate_exp_id = f"Comparisons/{base_experiment_id}/surrogate_run{run}"
-        surrogate_exp = CMAESCoDesign(surrogate_exp_id, symmetry=symmetry)
+        surrogate_exp = CMAESCoDesign(surrogate_exp_id, symmetry=symmetry, seed=seed)
         surrogate_design, surrogate_fitness = surrogate_exp.run_optimization(base_seed=seed)
 
         surrogate_results.append({
@@ -1944,7 +2019,7 @@ def run_controlled_comparison(base_experiment_id, n_runs=3, symmetry=False):
         # Run baseline version
         print("🎲 Running BASELINE method...")
         baseline_exp_id = f"Comparisons/{base_experiment_id}/baseline_run{run}"
-        baseline_exp = BaselineCMAESCoDesign(baseline_exp_id, symmetry=symmetry)
+        baseline_exp = BaselineCMAESCoDesign(baseline_exp_id, symmetry=symmetry, seed=seed)
         baseline_design, baseline_fitness = baseline_exp.run_optimization(base_seed=seed)
         baseline_results.append({
             'experiment_id': baseline_exp_id,

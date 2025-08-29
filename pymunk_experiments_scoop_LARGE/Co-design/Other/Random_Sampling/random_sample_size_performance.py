@@ -413,7 +413,7 @@ class RandomSamplingExperiment:
         ax.set_ylabel('Fitness', fontsize=20)
         ax.set_title(f'Performance at Different Random Sample Sizes', fontsize=20, fontweight='bold')
         ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
-        ax.set_ylim(10000, 30000)
+        ax.set_ylim(200000, 550000)
         ax.grid(True, alpha=0.3)
         ax.legend(fontsize=20, loc='lower left')
 
@@ -479,7 +479,7 @@ if __name__ == "__main__":
     # Set seed for reproducibility
     set_all_seeds(SEED)
 
-    OPTION = 1
+    OPTION = 2
 
     if OPTION == 1:
         # Create and run experiment
@@ -496,7 +496,7 @@ if __name__ == "__main__":
 
     elif OPTION == 2:
         # Load existing results and plot
-        experiment_id = 1
+        experiment_id = 4
         results_path = f"Experiments/{experiment_id}/summary.json"
 
         experiment = RandomSamplingExperiment(experiment_id)

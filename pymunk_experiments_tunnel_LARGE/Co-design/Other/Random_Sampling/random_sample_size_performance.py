@@ -10,6 +10,19 @@ from sklearn.preprocessing import StandardScaler
 import random
 import torch
 
+import argparse
+
+# Add command line argument parsing for SEED
+parser = argparse.ArgumentParser(description='Random Sampling Experiment with configurable seed')
+parser.add_argument('--seed', type=int, default=42, help='Random seed for reproducibility (default: 42)')
+parser.add_argument('--sample-sizes', type=int, nargs='+', default=[50, 100],
+                   help='List of sample sizes to test (default: 50 100)')
+args = parser.parse_args()
+
+# Override the default SEED with command line argument
+SEED = args.seed
+SAMPLE_SIZES = args.sample_sizes
+
 def add_project_root_to_path(levels_up=6):
     project_root = os.path.abspath(__file__)
     for _ in range(levels_up + 1):
@@ -40,7 +53,7 @@ BOUNDS = {
 
 vertex = [(-30, -30), (30, -30), (0, 30)]
 
-SEED = 42
+# SEED = 43
 
 # Import the RL training components
 from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoModelImprovement
@@ -217,7 +230,7 @@ class RandomSamplingExperiment:
                 'shape_name': 'Scoop',
                 'vertex': vertex
             },
-            'sample_sizes': [100],
+            'sample_sizes': SAMPLE_SIZES,
             'design_bounds': BOUNDS,
             'seed': SEED
         }
@@ -477,6 +490,7 @@ def set_all_seeds(seed):
 
 if __name__ == "__main__":
     # Set seed for reproducibility
+    print(SAMPLE_SIZES)
     set_all_seeds(SEED)
 
     OPTION = 1
@@ -487,9 +501,9 @@ if __name__ == "__main__":
         print(f"Starting random sampling experiment {experiment_id}")
 
         experiment = RandomSamplingExperiment(experiment_id)
-        sample_sizes = [100]
+        # sample_sizes = [10, 30, 50, 70, 100]
 
-        experiment.run_sample_size_experiment(sample_sizes)
+        experiment.run_sample_size_experiment(SAMPLE_SIZES)
 
         print(f"\n✅ Random sampling experiment {experiment_id} complete!")
         print(f"Results saved in: Experiments/{experiment_id}/")
