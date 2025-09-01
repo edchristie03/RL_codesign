@@ -1,0 +1,368 @@
+Starting random sampling experiment 6
+📋 Random sampling experiment configuration saved to Experiments/6/experiment_config.json
+🧪 RANDOM SAMPLING BASELINE EXPERIMENT
+============================================================
+
+========================================
+TESTING 10 SAMPLES
+========================================
+Generating 10 diverse samples using clustering...
+  Clustering 100,000 samples into 10 clusters...
+  Generated 10 diverse designs
+Training design 1/10: (213, 207, 146, 106, 157, 18, 13, 15, 20, 109, 140, 105, 137, 428, 382)
+🔧 Training design 0: (213, 207, 146, 106, 157, 18, 13, 15, 20, 109, 140, 105, 137, 428, 382)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14046.10, Success rate: 0.00
+Training design 2/10: (206, 119, 149, 125, 156, 9, 15, 15, 20, 91, 57, 95, 62, 401, 398)
+🔧 Training design 1: (206, 119, 149, 125, 156, 9, 15, 15, 20, 91, 57, 95, 62, 401, 398)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13791.31, Success rate: 0.00
+Training design 3/10: (213, 187, 148, 219, 154, 16, 21, 15, 10, 108, 62, 98, 134, 509, 391)
+🔧 Training design 2: (213, 187, 148, 219, 154, 16, 21, 15, 10, 108, 62, 98, 134, 509, 391)
+  ✅ Fitness: 16284.15, Success rate: 0.00
+Training design 4/10: (204, 181, 153, 115, 153, 9, 21, 15, 18, 102, 97, 88, 130, 687, 757)
+🔧 Training design 3: (204, 181, 153, 115, 153, 9, 21, 15, 18, 102, 97, 88, 130, 687, 757)
+  ✅ Fitness: 14158.43, Success rate: 0.00
+Training design 5/10: (215, 144, 162, 98, 156, 19, 20, 17, 9, 91, 121, 104, 60, 711, 451)
+🔧 Training design 4: (215, 144, 162, 98, 156, 19, 20, 17, 9, 91, 121, 104, 60, 711, 451)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16498.53, Success rate: 0.00
+Training design 6/10: (224, 97, 167, 206, 159, 10, 10, 15, 16, 101, 129, 108, 116, 744, 415)
+🔧 Training design 5: (224, 97, 167, 206, 159, 10, 10, 15, 16, 101, 129, 108, 116, 744, 415)
+  ✅ Fitness: 14873.97, Success rate: 0.00
+Training design 7/10: (209, 205, 150, 167, 152, 10, 10, 14, 9, 99, 125, 111, 66, 413, 681)
+🔧 Training design 6: (209, 205, 150, 167, 152, 10, 10, 14, 9, 99, 125, 111, 66, 413, 681)
+  ✅ Fitness: 16356.07, Success rate: 0.00
+Training design 8/10: (232, 98, 161, 207, 151, 19, 20, 15, 18, 94, 132, 103, 91, 384, 702)
+🔧 Training design 7: (232, 98, 161, 207, 151, 19, 20, 15, 18, 94, 132, 103, 91, 384, 702)
+  ✅ Fitness: 14707.42, Success rate: 0.00
+Training design 9/10: (222, 206, 148, 198, 169, 21, 11, 16, 20, 103, 72, 93, 69, 711, 627)
+🔧 Training design 8: (222, 206, 148, 198, 169, 21, 11, 16, 20, 103, 72, 93, 69, 711, 627)
+  ✅ Fitness: 14156.15, Success rate: 0.00
+Training design 10/10: (212, 101, 162, 108, 139, 20, 10, 14, 11, 104, 65, 95, 136, 509, 681)
+🔧 Training design 9: (212, 101, 162, 108, 139, 20, 10, 14, 11, 104, 65, 95, 136, 509, 681)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15875.69, Success rate: 0.00
+
+📊 Results for 10 samples:
+  Mean fitness: 15074.78 ± 1016.72
+  Best fitness: 16498.53
+  Worst fitness: 13791.31
+  Success rate: 1.00 (10/10)
+
+========================================
+TESTING 30 SAMPLES
+========================================
+Generating 30 diverse samples using clustering...
+  Clustering 100,000 samples into 30 clusters...
+  Generated 30 diverse designs
+Training design 1/30: (254, 108, 103, 87, 112, 19, 17, 20, 21, 115, 125, 59, 79, 709, 398)
+🔧 Training design 0: (254, 108, 103, 87, 112, 19, 17, 20, 21, 115, 125, 59, 79, 709, 398)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14483.61, Success rate: 0.00
+Training design 2/30: (270, 217, 99, 158, 195, 20, 10, 20, 12, 79, 145, 117, 116, 700, 732)
+🔧 Training design 1: (270, 217, 99, 158, 195, 20, 10, 20, 12, 79, 145, 117, 116, 700, 732)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15964.69, Success rate: 0.00
+Training design 3/30: (275, 199, 196, 101, 214, 9, 21, 14, 9, 106, 119, 71, 128, 691, 398)
+🔧 Training design 2: (275, 199, 196, 101, 214, 9, 21, 14, 9, 106, 119, 71, 128, 691, 398)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16683.58, Success rate: 0.00
+Training design 4/30: (282, 117, 203, 136, 114, 20, 16, 9, 21, 127, 127, 144, 149, 535, 611)
+🔧 Training design 3: (282, 117, 203, 136, 114, 20, 16, 9, 21, 127, 127, 144, 149, 535, 611)
+  ✅ Fitness: 14235.80, Success rate: 0.00
+Training design 5/30: (146, 124, 202, 125, 200, 10, 9, 10, 19, 64, 136, 130, 73, 738, 584)
+🔧 Training design 4: (146, 124, 202, 125, 200, 10, 9, 10, 19, 64, 136, 130, 73, 738, 584)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13652.28, Success rate: 0.00
+Training design 6/30: (273, 123, 177, 104, 129, 9, 15, 19, 9, 130, 141, 119, 65, 362, 715)
+🔧 Training design 5: (273, 123, 177, 104, 129, 9, 15, 19, 9, 130, 141, 119, 65, 362, 715)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16555.11, Success rate: 0.00
+Training design 7/30: (282, 197, 110, 170, 102, 11, 8, 10, 12, 130, 77, 131, 77, 699, 375)
+🔧 Training design 6: (282, 197, 110, 170, 102, 11, 8, 10, 12, 130, 77, 131, 77, 699, 375)
+  ✅ Fitness: 15967.53, Success rate: 0.00
+Training design 8/30: (146, 113, 198, 150, 218, 19, 21, 20, 18, 71, 126, 63, 121, 403, 709)
+🔧 Training design 7: (146, 113, 198, 150, 218, 19, 21, 20, 18, 71, 126, 63, 121, 403, 709)
+  ✅ Fitness: 13082.25, Success rate: 0.00
+Training design 9/30: (186, 96, 106, 152, 112, 10, 21, 19, 12, 71, 79, 145, 144, 711, 603)
+🔧 Training design 8: (186, 96, 106, 152, 112, 10, 21, 19, 12, 71, 79, 145, 144, 711, 603)
+  ✅ Fitness: 15892.98, Success rate: 0.00
+Training design 10/30: (282, 105, 190, 202, 101, 19, 19, 10, 10, 59, 116, 71, 65, 668, 700)
+🔧 Training design 9: (282, 105, 190, 202, 101, 19, 19, 10, 10, 59, 116, 71, 65, 668, 700)
+  ✅ Fitness: 16518.24, Success rate: 0.00
+Training design 11/30: (178, 188, 133, 208, 177, 21, 15, 11, 20, 63, 59, 77, 136, 737, 383)
+🔧 Training design 10: (178, 188, 133, 208, 177, 21, 15, 11, 20, 63, 59, 77, 136, 737, 383)
+  ✅ Fitness: 13553.53, Success rate: 0.00
+Training design 12/30: (278, 106, 210, 115, 181, 20, 11, 19, 11, 59, 66, 135, 100, 451, 351)
+🔧 Training design 11: (278, 106, 210, 115, 181, 20, 11, 19, 11, 59, 66, 135, 100, 451, 351)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16048.36, Success rate: 0.00
+Training design 13/30: (149, 118, 213, 212, 110, 14, 9, 20, 10, 128, 129, 74, 132, 624, 411)
+🔧 Training design 12: (149, 118, 213, 212, 110, 14, 9, 20, 10, 128, 129, 74, 132, 624, 411)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16023.20, Success rate: 0.00
+Training design 14/30: (167, 103, 209, 129, 109, 10, 19, 10, 19, 123, 55, 79, 75, 406, 364)
+🔧 Training design 13: (167, 103, 209, 129, 109, 10, 19, 10, 19, 123, 55, 79, 75, 406, 364)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13883.04, Success rate: 0.00
+Training design 15/30: (288, 99, 96, 204, 193, 8, 12, 13, 18, 67, 124, 78, 133, 387, 442)
+🔧 Training design 14: (288, 99, 96, 204, 193, 8, 12, 13, 18, 67, 124, 78, 133, 387, 442)
+  ✅ Fitness: 14596.71, Success rate: 0.00
+Training design 16/30: (148, 114, 104, 204, 96, 19, 10, 17, 20, 88, 74, 135, 70, 378, 703)
+🔧 Training design 15: (148, 114, 104, 204, 96, 19, 10, 17, 20, 88, 74, 135, 70, 378, 703)
+  ✅ Fitness: 13687.30, Success rate: 0.00
+Training design 17/30: (256, 209, 205, 118, 94, 11, 10, 16, 20, 64, 75, 60, 132, 521, 710)
+🔧 Training design 16: (256, 209, 205, 118, 94, 11, 10, 16, 20, 64, 75, 60, 132, 521, 710)
+  ✅ Fitness: 14441.70, Success rate: 0.00
+Training design 18/30: (151, 192, 107, 102, 101, 18, 15, 9, 10, 61, 142, 100, 108, 364, 409)
+🔧 Training design 17: (151, 192, 107, 102, 101, 18, 15, 9, 10, 61, 142, 100, 108, 364, 409)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15780.27, Success rate: 0.00
+Training design 19/30: (237, 207, 190, 168, 210, 21, 9, 10, 18, 131, 126, 64, 61, 381, 472)
+🔧 Training design 18: (237, 207, 190, 168, 210, 21, 9, 10, 18, 131, 126, 64, 61, 381, 472)
+  ✅ Fitness: 14522.67, Success rate: 0.00
+Training design 20/30: (229, 215, 207, 217, 117, 13, 20, 20, 21, 80, 139, 136, 78, 566, 378)
+🔧 Training design 19: (229, 215, 207, 217, 117, 13, 20, 20, 21, 80, 139, 136, 78, 566, 378)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13799.64, Success rate: 0.00
+Training design 21/30: (147, 198, 108, 191, 115, 10, 20, 11, 19, 143, 131, 65, 94, 649, 753)
+🔧 Training design 20: (147, 198, 108, 191, 115, 10, 20, 11, 19, 143, 131, 65, 94, 649, 753)
+  ✅ Fitness: 14046.39, Success rate: 0.00
+Training design 22/30: (294, 111, 191, 210, 213, 14, 13, 20, 20, 142, 62, 92, 80, 704, 668)
+🔧 Training design 21: (294, 111, 191, 210, 213, 14, 13, 20, 20, 142, 62, 92, 80, 704, 668)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14487.44, Success rate: 0.00
+Training design 23/30: (165, 208, 203, 212, 198, 11, 15, 10, 9, 106, 74, 138, 129, 395, 725)
+🔧 Training design 22: (165, 208, 203, 212, 198, 11, 15, 10, 9, 106, 74, 138, 129, 395, 725)
+  ✅ Fitness: 15825.64, Success rate: 0.00
+Training design 24/30: (286, 193, 120, 201, 116, 21, 21, 20, 10, 131, 67, 72, 126, 368, 522)
+🔧 Training design 23: (286, 193, 120, 201, 116, 21, 21, 20, 10, 131, 67, 72, 126, 368, 522)
+  ✅ Fitness: 16413.12, Success rate: 0.00
+Training design 25/30: (289, 189, 106, 110, 207, 14, 21, 11, 20, 70, 69, 127, 62, 452, 677)
+🔧 Training design 24: (289, 189, 106, 110, 207, 14, 21, 11, 20, 70, 69, 127, 62, 452, 677)
+  ✅ Fitness: 14884.17, Success rate: 0.00
+Training design 26/30: (153, 193, 114, 108, 198, 12, 12, 21, 20, 142, 103, 134, 142, 416, 404)
+🔧 Training design 25: (153, 193, 114, 108, 198, 12, 12, 21, 20, 142, 103, 134, 142, 416, 404)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13379.03, Success rate: 0.00
+Training design 27/30: (134, 213, 210, 95, 122, 21, 18, 18, 12, 125, 67, 123, 74, 719, 657)
+🔧 Training design 26: (134, 213, 210, 95, 122, 21, 18, 18, 12, 125, 67, 123, 74, 719, 657)
+  ✅ Fitness: 15496.26, Success rate: 0.00
+Training design 28/30: (164, 104, 113, 199, 217, 20, 20, 12, 11, 134, 123, 137, 71, 642, 392)
+🔧 Training design 27: (164, 104, 113, 199, 217, 20, 20, 12, 11, 134, 123, 137, 71, 642, 392)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15870.30, Success rate: 0.00
+Training design 29/30: (200, 100, 108, 93, 180, 18, 11, 9, 10, 131, 59, 64, 128, 553, 728)
+🔧 Training design 28: (200, 100, 108, 93, 180, 18, 11, 9, 10, 131, 59, 64, 128, 553, 728)
+  ✅ Fitness: 16338.29, Success rate: 0.00
+Training design 30/30: (139, 180, 106, 168, 190, 9, 14, 21, 10, 63, 69, 62, 52, 558, 457)
+🔧 Training design 29: (139, 180, 106, 168, 190, 9, 14, 21, 10, 63, 69, 62, 52, 558, 457)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15952.97, Success rate: 0.00
+
+📊 Results for 30 samples:
+  Mean fitness: 15068.87 ± 1104.23
+  Best fitness: 16683.58
+  Worst fitness: 13082.25
+  Success rate: 1.00 (30/30)
+
+========================================
+TESTING 50 SAMPLES
+========================================
+Generating 50 diverse samples using clustering...
+  Clustering 100,000 samples into 50 clusters...
+  Generated 50 diverse designs
+Training design 1/50: (148, 149, 122, 207, 216, 8, 16, 10, 11, 135, 141, 71, 109, 338, 717)
+🔧 Training design 0: (148, 149, 122, 207, 216, 8, 16, 10, 11, 135, 141, 71, 109, 338, 717)
+  ✅ Fitness: 15370.42, Success rate: 0.00
+Training design 2/50: (131, 102, 198, 184, 224, 20, 10, 11, 11, 142, 101, 144, 72, 708, 408)
+🔧 Training design 1: (131, 102, 198, 184, 224, 20, 10, 11, 11, 142, 101, 144, 72, 708, 408)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15473.75, Success rate: 0.00
+Training design 3/50: (238, 104, 134, 207, 206, 19, 20, 11, 21, 67, 134, 56, 130, 751, 695)
+🔧 Training design 2: (238, 104, 134, 207, 206, 19, 20, 11, 21, 67, 134, 56, 130, 751, 695)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14101.54, Success rate: 0.00
+Training design 4/50: (179, 94, 223, 167, 96, 20, 10, 9, 11, 60, 66, 67, 125, 389, 432)
+🔧 Training design 3: (179, 94, 223, 167, 96, 20, 10, 9, 11, 60, 66, 67, 125, 389, 432)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15404.21, Success rate: 0.00
+Training design 5/50: (280, 97, 103, 190, 94, 20, 11, 13, 18, 73, 133, 138, 59, 357, 714)
+🔧 Training design 4: (280, 97, 103, 190, 94, 20, 11, 13, 18, 73, 133, 138, 59, 357, 714)
+  ✅ Fitness: 14464.71, Success rate: 0.00
+Training design 6/50: (144, 143, 185, 116, 210, 9, 20, 21, 10, 137, 60, 67, 112, 703, 735)
+🔧 Training design 5: (144, 143, 185, 116, 210, 9, 20, 21, 10, 137, 60, 67, 112, 703, 735)
+  ✅ Fitness: 15805.93, Success rate: 0.00
+Training design 7/50: (198, 100, 108, 107, 182, 8, 10, 20, 21, 67, 73, 71, 138, 386, 377)
+🔧 Training design 6: (198, 100, 108, 107, 182, 8, 10, 20, 21, 67, 73, 71, 138, 386, 377)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13690.68, Success rate: 0.00
+Training design 8/50: (297, 91, 147, 117, 112, 19, 14, 8, 19, 131, 64, 141, 131, 693, 347)
+🔧 Training design 7: (297, 91, 147, 117, 112, 19, 14, 8, 19, 131, 64, 141, 131, 693, 347)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14728.69, Success rate: 0.00
+Training design 9/50: (267, 187, 100, 100, 97, 12, 9, 9, 18, 122, 82, 57, 143, 697, 744)
+🔧 Training design 8: (267, 187, 100, 100, 97, 12, 9, 9, 18, 122, 82, 57, 143, 697, 744)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14947.17, Success rate: 0.00
+Training design 10/50: (141, 197, 108, 142, 124, 20, 9, 15, 10, 140, 58, 145, 146, 416, 629)
+🔧 Training design 9: (141, 197, 108, 142, 124, 20, 9, 15, 10, 140, 58, 145, 146, 416, 629)
+  ✅ Fitness: 15620.95, Success rate: 0.00
+Training design 11/50: (287, 159, 88, 212, 214, 10, 11, 11, 10, 53, 54, 89, 65, 624, 475)
+🔧 Training design 10: (287, 159, 88, 212, 214, 10, 11, 11, 10, 53, 54, 89, 65, 624, 475)
+  ✅ Fitness: 16292.26, Success rate: 0.00
+Training design 12/50: (254, 222, 213, 92, 104, 21, 11, 20, 19, 134, 134, 134, 79, 676, 401)
+🔧 Training design 11: (254, 222, 213, 92, 104, 21, 11, 20, 19, 134, 134, 134, 79, 676, 401)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14476.32, Success rate: 0.00
+Training design 13/50: (269, 186, 214, 203, 202, 20, 10, 20, 9, 68, 120, 66, 69, 658, 775)
+🔧 Training design 12: (269, 186, 214, 203, 202, 20, 10, 20, 9, 68, 120, 66, 69, 658, 775)
+  ✅ Fitness: 16662.72, Success rate: 0.00
+Training design 14/50: (285, 95, 208, 208, 119, 12, 21, 16, 21, 122, 59, 63, 55, 458, 673)
+🔧 Training design 13: (285, 95, 208, 208, 119, 12, 21, 16, 21, 122, 59, 63, 55, 458, 673)
+  ✅ Fitness: 13934.26, Success rate: 0.00
+Training design 15/50: (190, 212, 92, 194, 92, 9, 19, 9, 20, 120, 67, 72, 86, 389, 377)
+🔧 Training design 14: (190, 212, 92, 194, 92, 9, 19, 9, 20, 120, 67, 72, 86, 389, 377)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14262.04, Success rate: 0.00
+Training design 16/50: (297, 186, 198, 130, 99, 18, 21, 8, 20, 54, 135, 75, 81, 429, 379)
+🔧 Training design 15: (297, 186, 198, 130, 99, 18, 21, 8, 20, 54, 135, 75, 81, 429, 379)
+  ✅ Fitness: 14514.38, Success rate: 0.00
+Training design 17/50: (145, 196, 87, 98, 113, 11, 11, 17, 10, 62, 133, 137, 58, 448, 394)
+🔧 Training design 16: (145, 196, 87, 98, 113, 11, 11, 17, 10, 62, 133, 137, 58, 448, 394)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15916.31, Success rate: 0.00
+Training design 18/50: (142, 100, 108, 117, 207, 10, 21, 10, 21, 79, 78, 148, 63, 635, 525)
+🔧 Training design 17: (142, 100, 108, 117, 207, 10, 21, 10, 21, 79, 78, 148, 63, 635, 525)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13395.14, Success rate: 0.00
+Training design 19/50: (269, 176, 201, 94, 119, 8, 9, 11, 9, 132, 64, 117, 52, 383, 625)
+🔧 Training design 18: (269, 176, 201, 94, 119, 8, 9, 11, 9, 132, 64, 117, 52, 383, 625)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16689.70, Success rate: 0.00
+Training design 20/50: (187, 85, 200, 86, 96, 17, 13, 21, 15, 57, 59, 117, 76, 746, 691)
+🔧 Training design 19: (187, 85, 200, 86, 96, 17, 13, 21, 15, 57, 59, 117, 76, 746, 691)
+  ✅ Fitness: 15021.30, Success rate: 0.00
+Training design 21/50: (298, 187, 101, 103, 209, 21, 21, 20, 18, 116, 54, 87, 74, 734, 416)
+🔧 Training design 20: (298, 187, 101, 103, 209, 21, 21, 20, 18, 116, 54, 87, 74, 734, 416)
+  ✅ Fitness: 14619.22, Success rate: 0.00
+Training design 22/50: (252, 213, 212, 125, 214, 10, 13, 12, 21, 60, 71, 132, 129, 393, 756)
+🔧 Training design 21: (252, 213, 212, 125, 214, 10, 13, 12, 21, 60, 71, 132, 129, 393, 756)
+  ✅ Fitness: 13715.46, Success rate: 0.00
+Training design 23/50: (275, 97, 113, 88, 219, 20, 19, 8, 9, 97, 67, 72, 113, 392, 654)
+🔧 Training design 22: (275, 97, 113, 88, 219, 20, 19, 8, 9, 97, 67, 72, 113, 392, 654)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16752.47, Success rate: 0.00
+Training design 24/50: (300, 211, 152, 212, 189, 21, 11, 15, 9, 145, 122, 63, 81, 403, 347)
+🔧 Training design 23: (300, 211, 152, 212, 189, 21, 11, 15, 9, 145, 122, 63, 81, 403, 347)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16933.60, Success rate: 0.00
+Training design 25/50: (144, 204, 208, 155, 210, 19, 18, 10, 21, 145, 65, 54, 137, 571, 432)
+🔧 Training design 24: (144, 204, 208, 155, 210, 19, 18, 10, 21, 145, 65, 54, 137, 571, 432)
+  ✅ Fitness: 13536.20, Success rate: 0.00
+Training design 26/50: (290, 200, 201, 198, 161, 17, 22, 9, 9, 135, 121, 139, 126, 712, 742)
+🔧 Training design 25: (290, 200, 201, 198, 161, 17, 22, 9, 9, 135, 121, 139, 126, 712, 742)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16587.66, Success rate: 0.00
+Training design 27/50: (263, 186, 87, 208, 201, 10, 10, 19, 21, 140, 120, 140, 66, 700, 705)
+🔧 Training design 26: (263, 186, 87, 208, 201, 10, 10, 19, 21, 140, 120, 140, 66, 700, 705)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14093.00, Success rate: 0.00
+Training design 28/50: (154, 138, 103, 207, 105, 18, 22, 21, 20, 126, 123, 133, 140, 727, 394)
+🔧 Training design 27: (154, 138, 103, 207, 105, 18, 22, 21, 20, 126, 123, 133, 140, 727, 394)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13868.04, Success rate: 0.00
+Training design 29/50: (256, 98, 220, 96, 215, 16, 21, 19, 9, 60, 132, 140, 77, 401, 488)
+🔧 Training design 28: (256, 98, 220, 96, 215, 16, 21, 19, 9, 60, 132, 140, 77, 401, 488)
+  ✅ Fitness: 16560.42, Success rate: 0.00
+Training design 30/50: (135, 95, 91, 213, 182, 21, 20, 20, 10, 60, 104, 64, 91, 455, 368)
+🔧 Training design 29: (135, 95, 91, 213, 182, 21, 20, 20, 10, 60, 104, 64, 91, 455, 368)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16199.94, Success rate: 0.00
+Training design 31/50: (146, 107, 101, 198, 96, 12, 9, 20, 14, 139, 70, 63, 71, 735, 411)
+🔧 Training design 30: (146, 107, 101, 198, 96, 12, 9, 20, 14, 139, 70, 63, 71, 735, 411)
+  ✅ Fitness: 15349.56, Success rate: 0.00
+Training design 32/50: (153, 216, 207, 217, 93, 12, 9, 20, 19, 98, 135, 67, 140, 461, 695)
+🔧 Training design 31: (153, 216, 207, 217, 93, 12, 9, 20, 19, 98, 135, 67, 140, 461, 695)
+  ✅ Fitness: 13706.43, Success rate: 0.00
+Training design 33/50: (244, 105, 201, 219, 101, 8, 9, 10, 11, 78, 149, 138, 120, 655, 454)
+🔧 Training design 32: (244, 105, 201, 219, 101, 8, 9, 10, 11, 78, 149, 138, 120, 655, 454)
+  ✅ Fitness: 15877.84, Success rate: 0.00
+Training design 34/50: (277, 86, 193, 212, 210, 20, 10, 21, 20, 128, 77, 121, 140, 404, 657)
+🔧 Training design 33: (277, 86, 193, 212, 210, 20, 10, 21, 20, 128, 77, 121, 140, 404, 657)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14079.51, Success rate: 0.00
+Training design 35/50: (163, 144, 116, 127, 84, 20, 20, 8, 9, 138, 133, 67, 62, 719, 602)
+🔧 Training design 34: (163, 144, 116, 127, 84, 20, 20, 8, 9, 138, 133, 67, 62, 719, 602)
+  ✅ Fitness: 16936.86, Success rate: 0.00
+Training design 36/50: (277, 84, 174, 123, 95, 14, 17, 21, 10, 145, 144, 53, 124, 417, 451)
+🔧 Training design 35: (277, 84, 174, 123, 95, 14, 17, 21, 10, 145, 144, 53, 124, 417, 451)
+  ✅ Fitness: 16307.94, Success rate: 0.00
+Training design 37/50: (137, 223, 181, 203, 128, 19, 14, 9, 19, 67, 67, 115, 58, 772, 715)
+🔧 Training design 36: (137, 223, 181, 203, 128, 19, 14, 9, 19, 67, 67, 115, 58, 772, 715)
+  ✅ Fitness: 13830.49, Success rate: 0.00
+Training design 38/50: (206, 220, 99, 206, 204, 21, 13, 11, 20, 60, 131, 135, 135, 426, 380)
+🔧 Training design 37: (206, 220, 99, 206, 204, 21, 13, 11, 20, 60, 131, 135, 135, 426, 380)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 13772.92, Success rate: 0.00
+Training design 39/50: (143, 164, 222, 218, 206, 10, 17, 22, 21, 74, 132, 98, 59, 520, 369)
+🔧 Training design 38: (143, 164, 222, 218, 206, 10, 17, 22, 21, 74, 132, 98, 59, 520, 369)
+  ✅ Fitness: 13175.11, Success rate: 0.00
+Training design 40/50: (248, 206, 119, 109, 110, 9, 21, 21, 16, 62, 139, 71, 71, 695, 736)
+🔧 Training design 39: (248, 206, 119, 109, 110, 9, 21, 21, 16, 62, 139, 71, 71, 695, 736)
+  ✅ Fitness: 14775.83, Success rate: 0.00
+Training design 41/50: (183, 142, 105, 94, 198, 21, 9, 19, 11, 68, 142, 119, 146, 760, 657)
+🔧 Training design 40: (183, 142, 105, 94, 198, 21, 9, 19, 11, 68, 142, 119, 146, 760, 657)
+  ✅ Fitness: 15978.64, Success rate: 0.00
+Training design 42/50: (129, 217, 194, 100, 187, 11, 17, 10, 8, 58, 111, 70, 130, 679, 362)
+🔧 Training design 41: (129, 217, 194, 100, 187, 11, 17, 10, 8, 58, 111, 70, 130, 679, 362)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16357.28, Success rate: 0.00
+Training design 43/50: (131, 114, 215, 96, 100, 13, 20, 11, 20, 130, 130, 134, 137, 438, 707)
+🔧 Training design 42: (131, 114, 215, 96, 100, 13, 20, 11, 20, 130, 130, 134, 137, 438, 707)
+  ✅ Fitness: 13434.22, Success rate: 0.00
+Training design 44/50: (287, 203, 110, 93, 214, 9, 18, 17, 13, 141, 135, 135, 141, 417, 393)
+🔧 Training design 43: (287, 203, 110, 93, 214, 9, 18, 17, 13, 141, 135, 135, 141, 417, 393)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15637.02, Success rate: 0.00
+Training design 45/50: (137, 162, 117, 94, 203, 20, 12, 18, 21, 130, 120, 67, 56, 348, 687)
+🔧 Training design 44: (137, 162, 117, 94, 203, 20, 12, 18, 21, 130, 120, 67, 56, 348, 687)
+  ✅ Fitness: 13545.27, Success rate: 0.00
+Training design 46/50: (280, 198, 208, 207, 137, 11, 15, 21, 13, 80, 50, 119, 142, 723, 316)
+🔧 Training design 45: (280, 198, 208, 207, 137, 11, 15, 21, 13, 80, 50, 119, 142, 723, 316)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 15775.07, Success rate: 0.00
+Training design 47/50: (269, 116, 204, 113, 213, 10, 9, 10, 20, 120, 140, 59, 69, 729, 452)
+🔧 Training design 46: (269, 116, 204, 113, 213, 10, 9, 10, 20, 120, 140, 59, 69, 729, 452)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 14134.51, Success rate: 0.00
+Training design 48/50: (137, 199, 199, 197, 130, 18, 21, 19, 10, 124, 65, 148, 54, 343, 507)
+🔧 Training design 47: (137, 199, 199, 197, 130, 18, 21, 19, 10, 124, 65, 148, 54, 343, 507)
+  ✅ Fitness: 15399.50, Success rate: 0.00
+Training design 49/50: (270, 222, 122, 146, 98, 22, 20, 21, 14, 67, 60, 71, 127, 382, 707)
+🔧 Training design 48: (270, 222, 122, 146, 98, 22, 20, 21, 14, 67, 60, 71, 127, 382, 707)
+  ✅ Fitness: 15924.40, Success rate: 0.00
+Training design 50/50: (211, 95, 103, 210, 98, 9, 21, 15, 9, 63, 72, 135, 140, 500, 728)
+🔧 Training design 49: (211, 95, 103, 210, 98, 9, 21, 15, 9, 63, 72, 135, 140, 500, 728)
+Stopping training because there was no new best model in the last 20 evaluations
+  ✅ Fitness: 16331.27, Success rate: 0.00
+
+📊 Results for 50 samples:
+  Mean fitness: 15079.36 ± 1125.27
+  Best fitness: 16936.86
+  Worst fitness: 13175.11
+  Success rate: 1.00 (50/50)
+
+============================================================
+EXPERIMENT COMPLETE
+============================================================
+
+====================================
+CPU Time used: 55:55:13
+CPU Percent: 149%
+Memory usage: 3473852kb
+Approx Power usage: 0.671
+Walltime usage: 44:15:18
+
+====================================

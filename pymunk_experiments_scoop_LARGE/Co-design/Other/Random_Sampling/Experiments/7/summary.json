@@ -1,0 +1,29 @@
+{
+  "10": {
+    "mean_fitness": 300650.0625,
+    "std_fitness": 70848.34375,
+    "best_fitness": 417720.4375,
+    "worst_fitness": 213334.78125,
+    "success_rate": 1.0,
+    "total_designs": 10,
+    "valid_designs": 10
+  },
+  "30": {
+    "mean_fitness": 296643.1875,
+    "std_fitness": 83301.5546875,
+    "best_fitness": 487850.09375,
+    "worst_fitness": 205379.015625,
+    "success_rate": 1.0,
+    "total_designs": 30,
+    "valid_designs": 30
+  },
+  "50": {
+    "mean_fitness": 283322.4375,
+    "std_fitness": 76077.4765625,
+    "best_fitness": 538244.625,
+    "worst_fitness": 199668.03125,
+    "success_rate": 1.0,
+    "total_designs": 50,
+    "valid_designs": 50
+  }
+}
