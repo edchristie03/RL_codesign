@@ -21,4 +21,4 @@ source .venv/bin/activate
 
 cd pymunk_experiments_tunnel_LARGE/Co-design/Other/Random_Sampling
 
-python random_sample_size_performance.py --seed 48 --sample-sizes 100
+python random_sample_size_performance.py --seed 48 --sample-sizes 100 --ID 29

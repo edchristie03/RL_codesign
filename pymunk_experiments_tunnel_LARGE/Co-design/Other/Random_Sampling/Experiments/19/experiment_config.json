@@ -20,7 +20,7 @@
     ]
   },
   "sample_sizes": [
-    70
+    100
   ],
   "design_bounds": {
     "base_width": [
@@ -85,4 +85,4 @@
     ]
   },
   "seed": 50
-}}
+}

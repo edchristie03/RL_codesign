@@ -17,11 +17,13 @@ parser = argparse.ArgumentParser(description='Random Sampling Experiment with co
 parser.add_argument('--seed', type=int, default=42, help='Random seed for reproducibility (default: 42)')
 parser.add_argument('--sample-sizes', type=int, nargs='+', default=[50, 100],
                    help='List of sample sizes to test (default: 50 100)')
+parser.add_argument('--ID', type=int, default=100)
 args = parser.parse_args()
 
 # Override the default SEED with command line argument
 SEED = args.seed
 SAMPLE_SIZES = args.sample_sizes
+EXPERIMENT_ID = args.ID
 
 def add_project_root_to_path(levels_up=6):
     project_root = os.path.abspath(__file__)
@@ -498,6 +500,7 @@ if __name__ == "__main__":
     if OPTION == 1:
         # Create and run experiment
         experiment_id = get_next_random_experiment_id()
+        experiment_id = EXPERIMENT_ID  # Override with command line ID
         print(f"Starting random sampling experiment {experiment_id}")
 
         experiment = RandomSamplingExperiment(experiment_id)
