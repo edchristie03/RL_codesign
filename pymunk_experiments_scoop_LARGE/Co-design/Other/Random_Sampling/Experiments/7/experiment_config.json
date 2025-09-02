@@ -7,7 +7,9 @@
     "vertex": []
   },
   "sample_sizes": [
-    70
+    10,
+    30,
+    50
   ],
   "design_bounds": {
     "finger1_length": [
@@ -71,7 +73,5 @@
       200
     ]
   },
-  "seed": 43
-},
   "seed": 43
 }

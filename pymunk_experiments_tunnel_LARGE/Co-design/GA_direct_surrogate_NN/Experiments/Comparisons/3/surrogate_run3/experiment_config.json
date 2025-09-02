@@ -1,0 +1,110 @@
+{
+  "experiment_metadata": {
+    "experiment_id": "Comparisons/2/surrogate_run0",
+    "timestamp": "2025-08-28T15:50:29.943213",
+    "shape_name": "Equi Triangle",
+    "vertex": [
+      [
+        -30,
+        -30
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        0,
+        30
+      ]
+    ]
+  },
+  "co_design_parameters": {
+    "INITIAL_SAMPLES": 10,
+    "POPULATION_SIZE": 10,
+    "OFFSPRING_SIZE": 50,
+    "NUM_GENERATIONS": 10,
+    "UCB_KAPPA": 3.0,
+    "MUTATION_RATE": 0.8,
+    "CROSSOVER_RATE": 0.8,
+    "TOURNAMENT_SIZE": 4
+  },
+  "surrogate_filtering": {
+    "MIN_PREDICTED_FITNESS": -20000000,
+    "MAX_POLICIES_PER_GENERATION": 10
+  },
+  "neural_network_parameters": {
+    "NN_HIDDEN_SIZES": [
+      256,
+      128,
+      64
+    ],
+    "NN_LEARNING_RATE": 0.001,
+    "NN_BATCH_SIZE": 4,
+    "NN_EPOCHS": 500,
+    "NN_DROPOUT": 0.2,
+    "NN_ENSEMBLE_SIZE": 5
+  },
+  "design_bounds": {
+    "base_width": [
+      30,
+      400
+    ],
+    "finger1_length": [
+      10,
+      300
+    ],
+    "finger2_length": [
+      10,
+      300
+    ],
+    "finger3_length": [
+      10,
+      300
+    ],
+    "finger4_length": [
+      10,
+      300
+    ],
+    "finger1_width": [
+      1,
+      30
+    ],
+    "finger2_width": [
+      1,
+      30
+    ],
+    "finger3_width": [
+      1,
+      30
+    ],
+    "finger4_width": [
+      1,
+      30
+    ],
+    "finger1_rotation_size": [
+      1,
+      200
+    ],
+    "finger2_rotation_size": [
+      1,
+      200
+    ],
+    "finger3_rotation_size": [
+      1,
+      200
+    ],
+    "finger4_rotation_size": [
+      1,
+      200
+    ],
+    "x_action": [
+      100,
+      1000
+    ],
+    "y_action": [
+      100,
+      1000
+    ]
+  },
+  "seed": 46
+}

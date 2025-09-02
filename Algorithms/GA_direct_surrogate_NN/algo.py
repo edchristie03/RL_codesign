@@ -17,6 +17,7 @@ from stable_baselines3.common.monitor import Monitor
 
 import random
 import numpy as np
+
 import pickle
 import json
 import os
@@ -28,6 +29,12 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 import warnings
+
+import pandas as pd
+from sklearn.neighbors import NearestNeighbors
+from scipy.spatial.distance import pdist
+from scipy import stats
+
 
 warnings.filterwarnings('ignore')
 
@@ -75,7 +82,6 @@ class SurrogateNN(nn.Module):
 
     def forward(self, x):
         return self.model(x)
-
 
 class DirectSurrogateEnsemble:
     """Ensemble that directly predicts fitness from design vectors"""
@@ -185,7 +191,6 @@ class DirectSurrogateEnsemble:
         if return_std:
             return mean_pred, std_pred
         return mean_pred
-
 
 class GACoDesign:
     """Ultra-simplified co-design: only train policies for promising designs"""
@@ -754,6 +759,127 @@ class GACoDesign:
             # Refit surrogate with new data
             if len(promising_candidates) > 0:
                 self.fit_surrogate()
+
+            # Update population and global best
+            self.update_population()
+            self.update_global_best(generation)
+            self.save_generation_data(generation)
+
+            # Print generation stats
+            if self.population:
+                pop_fitness = [fitness for _, fitness in self.population]
+                print(f"\nGeneration {generation} Statistics:")
+                print(f"  Best fitness: {max(pop_fitness):.2f}")
+                print(f"  Average fitness: {np.mean(pop_fitness):.2f}")
+                print(f"  Total designs trained: {len(self.trained_designs)}")
+                print(f"  Surrogate dataset size: {len(self.surrogate_data)}")
+
+        # Final results
+        print(f"\n{'=' * 60}")
+        print("OPTIMIZATION COMPLETE")
+        print('=' * 60)
+        print(f"Best design: {self.global_best_design}")
+        print(f"Best fitness: {self.global_best_fitness:.2f}")
+        print(f"Total designs trained: {len(self.trained_designs)}")
+
+        # Save final results
+        final_results = {
+            'best_design': self.global_best_design,
+            'best_fitness': self.global_best_fitness,
+            'best_generation': self.global_best_generation,
+            'trained_designs': self.trained_designs,
+            'total_designs_trained': len(self.trained_designs),
+            'parameters': {
+                'initial_samples': INITIAL_SAMPLES,
+                'population_size': POPULATION_SIZE,
+                'offspring_size': OFFSPRING_SIZE,
+                'num_generations': NUM_GENERATIONS,
+                'min_predicted_fitness': MIN_PREDICTED_FITNESS,
+                'max_policies_per_generation': MAX_POLICIES_PER_GENERATION
+            }
+        }
+
+        os.makedirs(f"Experiments/{self.experiment_id}/evolution_data", exist_ok=True)
+        with open(f"Experiments/{self.experiment_id}/evolution_data/final_results.pkl", 'wb') as f:
+            pickle.dump(final_results, f)
+
+        # Save surrogate prediction statistics
+        self.save_surrogate_stats()
+
+        return self.global_best_design, self.global_best_fitness, self.global_best_generation
+
+class BaselineCoDesign(GACoDesign):
+    """Baseline version without surrogate filtering"""
+
+    def __init__(self, experiment_id, seed=None):
+        super().__init__(experiment_id, seed=seed)
+        self.method_name = "baseline"
+
+    def select_random_candidates(self, candidates, generation):
+        print("=== Baseline: Random Selection (No Surrogate) ===")
+
+        number = min(len(candidates), POPULATION_SIZE)
+        final_selected = []
+        max_attempts = 1000  # Prevent infinite loop
+        attempts = 0
+
+        while len(final_selected) < number and attempts < max_attempts:
+
+            # Sample up to what we need
+            sample_size = min(len(candidates), number - len(final_selected))
+            selected = random.sample(candidates, sample_size)
+
+            for design in selected:
+                if design not in final_selected:
+                    final_selected.append(design)
+
+            attempts += 1
+
+        print(f"Selected {len(final_selected)} candidates for training")
+        return final_selected, []
+
+    def fit_surrogate(self):
+        """Override - don't train surrogate for baseline"""
+        print("=== Baseline: Skipping Surrogate Training ===")
+        return
+
+    def run_optimization(self, base_seed=None):
+        """Run the simplified co-design optimization"""
+        print("=== SIMPLIFIED CO-DESIGN OPTIMIZATION ===")
+
+        # Main optimization loop
+        for generation in range(1, NUM_GENERATIONS + 1):
+            print(f"\n{'=' * 60}")
+            print(f"GENERATION {generation}/{NUM_GENERATIONS}")
+            print('=' * 60)
+
+            if generation == 1:
+                # Initial population
+                promising_candidates = self.generate_initial_samples()
+                prediction_data = []
+
+            else:
+
+                # Generate offspring
+                offspring = self.generate_offspring()
+                offspring = [tuple(int(round(x)) for x in tup) for tup in offspring]
+                print(f"Generated {len(offspring)} offspring")
+
+                # Select promising candidates using surrogate
+                promising_candidates, prediction_data = self.select_random_candidates(offspring, generation)
+
+            # Train policies only for promising candidates
+            print(f"Training {len(promising_candidates)} promising candidates:")
+            actual_results = []
+
+            for candidate_idx, candidate in enumerate(promising_candidates):
+                if candidate not in self.trained_designs:
+                    fitness = self.train_and_evaluate_design(candidate, generation, seed=base_seed)
+                    actual_results.append(fitness)
+                else:
+                    # Already trained, get existing fitness
+                    fitness = self.trained_designs[candidate]['fitness']
+                    actual_results.append(fitness)
 
             # Update population and global best
             self.update_population()
@@ -2174,127 +2300,6 @@ def print_experiment_config(experiment_id):
     except Exception as e:
         print(f"❌ Unexpected error reading configuration: {e}")
 
-class BaselineCoDesign(GACoDesign):
-    """Baseline version without surrogate filtering"""
-
-    def __init__(self, experiment_id, seed=None):
-        super().__init__(experiment_id, seed=seed)
-        self.method_name = "baseline"
-
-    def select_random_candidates(self, candidates, generation):
-        print("=== Baseline: Random Selection (No Surrogate) ===")
-
-        number = min(len(candidates), POPULATION_SIZE)
-        final_selected = []
-        max_attempts = 1000  # Prevent infinite loop
-        attempts = 0
-
-        while len(final_selected) < number and attempts < max_attempts:
-
-            # Sample up to what we need
-            sample_size = min(len(candidates), number - len(final_selected))
-            selected = random.sample(candidates, sample_size)
-
-            for design in selected:
-                if design not in final_selected:
-                    final_selected.append(design)
-
-            attempts += 1
-
-        print(f"Selected {len(final_selected)} candidates for training")
-        return final_selected, []
-
-    def fit_surrogate(self):
-        """Override - don't train surrogate for baseline"""
-        print("=== Baseline: Skipping Surrogate Training ===")
-        return
-
-    def run_optimization(self, base_seed=None):
-        """Run the simplified co-design optimization"""
-        print("=== SIMPLIFIED CO-DESIGN OPTIMIZATION ===")
-
-        # Main optimization loop
-        for generation in range(1, NUM_GENERATIONS + 1):
-            print(f"\n{'=' * 60}")
-            print(f"GENERATION {generation}/{NUM_GENERATIONS}")
-            print('=' * 60)
-
-            if generation == 1:
-                # Initial population
-                promising_candidates = self.generate_initial_samples()
-                prediction_data = []
-
-            else:
-
-                # Generate offspring
-                offspring = self.generate_offspring()
-                offspring = [tuple(int(round(x)) for x in tup) for tup in offspring]
-                print(f"Generated {len(offspring)} offspring")
-
-                # Select promising candidates using surrogate
-                promising_candidates, prediction_data = self.select_random_candidates(offspring, generation)
-
-            # Train policies only for promising candidates
-            print(f"Training {len(promising_candidates)} promising candidates:")
-            actual_results = []
-
-            for candidate_idx, candidate in enumerate(promising_candidates):
-                if candidate not in self.trained_designs:
-                    fitness = self.train_and_evaluate_design(candidate, generation, seed=base_seed)
-                    actual_results.append(fitness)
-                else:
-                    # Already trained, get existing fitness
-                    fitness = self.trained_designs[candidate]['fitness']
-                    actual_results.append(fitness)
-
-            # Update population and global best
-            self.update_population()
-            self.update_global_best(generation)
-            self.save_generation_data(generation)
-
-            # Print generation stats
-            if self.population:
-                pop_fitness = [fitness for _, fitness in self.population]
-                print(f"\nGeneration {generation} Statistics:")
-                print(f"  Best fitness: {max(pop_fitness):.2f}")
-                print(f"  Average fitness: {np.mean(pop_fitness):.2f}")
-                print(f"  Total designs trained: {len(self.trained_designs)}")
-                print(f"  Surrogate dataset size: {len(self.surrogate_data)}")
-
-        # Final results
-        print(f"\n{'=' * 60}")
-        print("OPTIMIZATION COMPLETE")
-        print('=' * 60)
-        print(f"Best design: {self.global_best_design}")
-        print(f"Best fitness: {self.global_best_fitness:.2f}")
-        print(f"Total designs trained: {len(self.trained_designs)}")
-
-        # Save final results
-        final_results = {
-            'best_design': self.global_best_design,
-            'best_fitness': self.global_best_fitness,
-            'best_generation': self.global_best_generation,
-            'trained_designs': self.trained_designs,
-            'total_designs_trained': len(self.trained_designs),
-            'parameters': {
-                'initial_samples': INITIAL_SAMPLES,
-                'population_size': POPULATION_SIZE,
-                'offspring_size': OFFSPRING_SIZE,
-                'num_generations': NUM_GENERATIONS,
-                'min_predicted_fitness': MIN_PREDICTED_FITNESS,
-                'max_policies_per_generation': MAX_POLICIES_PER_GENERATION
-            }
-        }
-
-        os.makedirs(f"Experiments/{self.experiment_id}/evolution_data", exist_ok=True)
-        with open(f"Experiments/{self.experiment_id}/evolution_data/final_results.pkl", 'wb') as f:
-            pickle.dump(final_results, f)
-
-        # Save surrogate prediction statistics
-        self.save_surrogate_stats()
-
-        return self.global_best_design, self.global_best_fitness, self.global_best_generation
-
 def run_controlled_comparison(base_experiment_id, n_runs=3):
     """Run both methods with controlled seeds for fair comparison"""
 
@@ -2449,7 +2454,9 @@ def analyze_comparison_results(surrogate_results, baseline_results, base_experim
     save_comparison_results(surrogate_results, baseline_results, base_experiment_id)
 
 def average_comparison_seeds(base_experiment_id, n_runs=3):
-    """Average results from multiple comparison runs"""
+    """Average results from multiple comparison runs with statistical significance testing"""
+
+    import scipy.stats as stats  # Add this import for statistical testing
 
     # Store data for each run
     surrogate_data = []
@@ -2523,6 +2530,9 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
     baseline_designs_means = []
     baseline_designs_stds = []
 
+    # Store raw data for statistical testing
+    significance_stars = []
+
     # For each common generation, collect data across all seeds
     for gen in common_generations:
         # Collect surrogate data for this generation across all runs
@@ -2549,6 +2559,25 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
                 base_best_gen.append(run_data['best_fitness'][gen_idx])
                 base_designs_gen.append(run_data['designs_trained'][gen_idx])
 
+        # Statistical significance testing for best fitness
+        if len(surr_best_gen) > 1 and len(base_best_gen) > 1:
+            # Perform one-tailed t-test (surrogate > baseline)
+            t_stat, p_value = stats.ttest_ind(surr_best_gen, base_best_gen, alternative='greater')
+
+            # Determine number of stars based on p-value
+            if p_value <= 0.001:
+                stars = "***"
+            elif p_value <= 0.01:
+                stars = "**"
+            elif p_value <= 0.05:
+                stars = "*"
+            else:
+                stars = ""
+        else:
+            stars = ""
+
+        significance_stars.append(stars)
+
         # Calculate means and stds for this generation
         surrogate_avg_means.append(np.mean(surr_avg_gen))
         surrogate_avg_stds.append(np.std(surr_avg_gen))
@@ -2569,7 +2598,7 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
     all_designs_values = surrogate_designs_means + baseline_designs_means
 
     fitness_min = min(all_avg_values) * 0.95
-    fitness_max = max(all_avg_values) * 1.05
+    fitness_max = max(all_avg_values) * 1.1
     designs_max = max(all_designs_values) * 1.1
 
     # Create side-by-side subplots
@@ -2590,7 +2619,7 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
     ax1_baseline.tick_params(axis='y', labelcolor='black', labelsize=16)
     ax1_baseline.tick_params(axis='x', labelsize=16)
     ax1_baseline.grid(True, alpha=0.3)
-    ax1_baseline.set_ylim(fitness_min, fitness_max)
+    ax1_baseline.set_ylim(14000, 28000)
     ax1_baseline.set_title('Baseline Method', fontsize=18, fontweight='bold')
 
     # Designs trained (right y-axis for baseline)
@@ -2617,12 +2646,20 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
                            label=f'Best Fitness ± Std (n={len(surrogate_data)})',
                            marker='s', capsize=3, color='red', linewidth=2)
 
+    # Add significance stars above the best fitness points
+    for i, (gen, best_mean, stars) in enumerate(zip(common_generations, surrogate_best_means, significance_stars)):
+        if stars:  # Only add annotation if there are stars
+            # Position stars slightly above the error bars
+            y_pos = best_mean + surrogate_best_stds[i] + (fitness_max - fitness_min) * 0.03
+            ax1_surrogate.annotate(stars, (gen, y_pos), ha='center', va='bottom',
+                                   fontsize=16, fontweight='bold', color='black')
+
     ax1_surrogate.set_xlabel('Generation', fontsize=18)
     ax1_surrogate.set_ylabel('Fitness', fontsize=18, color='black')
     ax1_surrogate.tick_params(axis='y', labelcolor='black', labelsize=16)
     ax1_surrogate.tick_params(axis='x', labelsize=16)
     ax1_surrogate.grid(True, alpha=0.3)
-    ax1_surrogate.set_ylim(fitness_min, fitness_max)
+    ax1_surrogate.set_ylim(14000, 28000)
     ax1_surrogate.set_title('Surrogate Method', fontsize=18, fontweight='bold')
 
     # Designs trained (right y-axis for surrogate)
@@ -2634,10 +2671,15 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
     ax2_surrogate.tick_params(axis='y', labelcolor='green', labelsize=16)
     ax2_surrogate.set_ylim(0, designs_max)
 
-    # Surrogate legend
+    # Surrogate legend with significance explanation
     lines1_s, labels1_s = ax1_surrogate.get_legend_handles_labels()
     lines2_s, labels2_s = ax2_surrogate.get_legend_handles_labels()
-    ax1_surrogate.legend(lines1_s + lines2_s, labels1_s + labels2_s, fontsize=14, loc='lower right')
+
+    # Add significance legend explanation
+    legend_labels = labels1_s + labels2_s + ['* p≤0.05, ** p≤0.01, *** p≤0.001']
+    legend_handles = lines1_s + lines2_s + [plt.Line2D([0], [0], color='black', linewidth=0, marker='*', markersize=10)]
+
+    ax1_surrogate.legend(legend_handles, legend_labels, fontsize=12, loc='lower right')
 
     # Overall figure title
     fig.suptitle(f'GA Fitness Evolution Comparison Across {n_runs} Seeds',
@@ -2657,12 +2699,24 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
     print(f"Number of seeds: {len(surrogate_data)}")
     print(f"Common generations: {len(common_generations)}")
 
+    # Print significance summary
+    significant_generations = [gen for gen, stars in zip(common_generations, significance_stars) if stars]
+    if significant_generations:
+        print(f"\nGenerations with significant surrogate advantage:")
+        for gen, stars in zip(common_generations, significance_stars):
+            if stars:
+                print(f"  Generation {gen}: {stars}")
+    else:
+        print("\nNo generations showed significant surrogate advantage")
+
     if common_generations:
         final_gen_idx = -1
         print(f"\nFinal Generation ({common_generations[final_gen_idx]}):")
         print(f"  Surrogate Best: {surrogate_best_means[final_gen_idx]:.1f} ± {surrogate_best_stds[final_gen_idx]:.1f}")
         print(f"  Baseline Best:  {baseline_best_means[final_gen_idx]:.1f} ± {baseline_best_stds[final_gen_idx]:.1f}")
         print(f"  Improvement: {surrogate_best_means[final_gen_idx] - baseline_best_means[final_gen_idx]:+.1f}")
+        print(
+            f"  Significance: {significance_stars[final_gen_idx] if significance_stars[final_gen_idx] else 'Not significant'}")
 
         print(f"\nDesigns Trained:")
         print(
@@ -2670,7 +2724,7 @@ def average_comparison_seeds(base_experiment_id, n_runs=3):
         print(f"  Baseline:  {baseline_designs_means[final_gen_idx]:.1f} ± {baseline_designs_stds[final_gen_idx]:.1f}")
 
     return (common_generations, surrogate_avg_means, surrogate_avg_stds, surrogate_best_means,
-            baseline_avg_means, baseline_avg_stds, baseline_best_means)
+            baseline_avg_means, baseline_avg_stds, baseline_best_means, significance_stars)
 
 def return_averages(generation_files, experiment_id):
     """Extract average data from generation files"""
@@ -2896,56 +2950,268 @@ def convert_numpy_types(obj):
     else:
         return obj
 
+class ExplorationAnalysis:
+    """
+    Simplified exploration analysis focusing on the 3 most important metrics
+    for sparse sampling in high-dimensional spaces
+    """
+
+    def __init__(self):
+        self.bounds_dict = BOUNDS
+        self.dimension_names = list(self.bounds_dict.keys())
+        self.bounds = np.array([self.bounds_dict[key] for key in self.dimension_names])
+
+    def normalize_designs(self, designs):
+        """Normalize designs to [0,1] hypercube"""
+        return (designs - self.bounds[:, 0]) / (self.bounds[:, 1] - self.bounds[:, 0])
+
+    def calculate_three_key_metrics(self, designs):
+        """
+        Calculate the 3 most important metrics for sparse high-D sampling:
+        1. Diversity Index - How spread out are the designs
+        2. Space Utilization - How much of each dimension's range is used
+        3. Uniformity Score - How evenly distributed are the designs
+        """
+        if len(designs) < 2:
+            return {'diversity_index': 0, 'space_utilization': 0, 'uniformity_score': 0}
+
+        designs_norm = self.normalize_designs(designs)
+
+        # 1. DIVERSITY INDEX - Overall spread relative to maximum possible
+        distances = pdist(designs_norm)
+        theoretical_max = np.sqrt(len(self.bounds))  # Diagonal of unit hypercube (furthest possible distance between two points)
+        diversity_index = np.mean(distances) / theoretical_max
+
+        # 2. SPACE UTILIZATION - How much of the design space range is used
+        ranges = np.max(designs_norm, axis=0) - np.min(designs_norm, axis=0)
+        space_utilization = np.mean(ranges)  # Average across all dimensions
+
+        # 3. UNIFORMITY SCORE - How evenly distributed (vs clustered)
+        k = min(3, len(designs_norm) - 1)
+        nbrs = NearestNeighbors(n_neighbors=k + 1).fit(designs_norm)
+        nn_distances, _ = nbrs.kneighbors(designs_norm)
+        nn_distances = nn_distances[:, 1:]  # Exclude self-distances
+
+        # Higher uniformity = lower coefficient of variation in NN distances
+        mean_nn = np.mean(nn_distances)
+        std_nn = np.std(nn_distances)
+        uniformity_score = 1.0 / (1.0 + std_nn / (mean_nn + 1e-10))
+
+        return {
+            'diversity_index': diversity_index,
+            'space_utilization': space_utilization,
+            'uniformity_score': uniformity_score
+        }
+
+    def load_and_analyze(self, base_experiment_id, n_runs=3):
+        """Load data and calculate metrics for all runs"""
+
+        surrogate_metrics = []
+        baseline_metrics = []
+
+        print(f"Analyzing {n_runs} runs...")
+
+        for run in range(n_runs):
+            surrogate_exp_id = f"{base_experiment_id}/surrogate_run{run}"
+            baseline_exp_id = f"{base_experiment_id}/baseline_run{run}"
+
+            surrogate_path = f"Experiments/{surrogate_exp_id}/evolution_data/final_results.pkl"
+            baseline_path = f"Experiments/{baseline_exp_id}/evolution_data/final_results.pkl"
+
+            # Load surrogate data
+            if os.path.exists(surrogate_path):
+                try:
+                    with open(surrogate_path, 'rb') as f:
+                        surrogate_results = pickle.load(f)
+                    surrogate_designs = np.array(
+                        [list(design) for design in surrogate_results['trained_designs'].keys()])
+
+                    metrics = self.calculate_three_key_metrics(surrogate_designs)
+                    metrics['n_designs'] = len(surrogate_designs)
+                    metrics['run'] = run
+                    surrogate_metrics.append(metrics)
+
+                    print(f"✓ Run {run}: {len(surrogate_designs)} surrogate designs")
+
+                except Exception as e:
+                    print(f"✗ Run {run}: Error loading surrogate data - {e}")
+
+            # Load baseline data
+            if os.path.exists(baseline_path):
+                try:
+                    with open(baseline_path, 'rb') as f:
+                        baseline_results = pickle.load(f)
+                    baseline_designs = np.array([list(design) for design in baseline_results['trained_designs'].keys()])
+
+                    metrics = self.calculate_three_key_metrics(baseline_designs)
+                    metrics['n_designs'] = len(baseline_designs)
+                    metrics['run'] = run
+                    baseline_metrics.append(metrics)
+
+                    print(f"✓ Run {run}: {len(baseline_designs)} baseline designs")
+
+                except Exception as e:
+                    print(f"✗ Run {run}: Error loading baseline data - {e}")
+
+        return surrogate_metrics, baseline_metrics
+
+    def create_simple_comparison(self, surrogate_metrics, baseline_metrics):
+        """Create clean, focused comparison"""
+
+        if not surrogate_metrics or not baseline_metrics:
+            print("No data to analyze!")
+            return None, None
+
+        # Extract values for each metric
+        metrics_names = ['diversity_index', 'space_utilization', 'uniformity_score']
+        metrics_labels = ['Diversity Index\n(Higher = More Spread)',
+                          'Space Utilization\n(Higher = More Coverage)',
+                          'Uniformity Score\n(Higher = Less Clustering)']
+
+        surrogate_values = {metric: [run[metric] for run in surrogate_metrics] for metric in metrics_names}
+        baseline_values = {metric: [run[metric] for run in baseline_metrics] for metric in metrics_names}
+
+        # Calculate stats
+        stats_data = []
+        for i, metric in enumerate(metrics_names):
+            surr_mean = np.mean(surrogate_values[metric])
+            surr_std = np.std(surrogate_values[metric])
+            base_mean = np.mean(baseline_values[metric])
+            base_std = np.std(baseline_values[metric])
+
+            # Statistical significance
+            t_stat, p_val = stats.ttest_ind(surrogate_values[metric], baseline_values[metric])
+            significance = "***" if p_val < 0.001 else "**" if p_val < 0.01 else "*" if p_val < 0.05 else ""
+
+            stats_data.append({
+                'metric': metrics_labels[i],
+                'surrogate_mean': surr_mean,
+                'surrogate_std': surr_std,
+                'baseline_mean': base_mean,
+                'baseline_std': base_std,
+                'p_value': p_val,
+                'significance': significance,
+                'winner': 'Surrogate' if surr_mean > base_mean else 'Baseline',
+                'advantage': abs(surr_mean - base_mean) / max(surr_mean, base_mean) * 100
+            })
+
+        return stats_data, (surrogate_values, baseline_values)
+
+    def plot_simple_comparison(self, stats_data, raw_values, experiment_id):
+        """Create clean, focused visualization"""
+
+        fig, (ax1) = plt.subplots(1, 1, figsize=(9, 6))
+
+        # Left plot: Bar chart with error bars
+        metrics = [s['metric'] for s in stats_data]
+        surrogate_means = [s['surrogate_mean'] for s in stats_data]
+        surrogate_stds = [s['surrogate_std'] for s in stats_data]
+        baseline_means = [s['baseline_mean'] for s in stats_data]
+        baseline_stds = [s['baseline_std'] for s in stats_data]
+
+        x = np.arange(len(metrics))
+        width = 0.35
+
+        ax1.bar(x - width / 2, surrogate_means, width, yerr=surrogate_stds,
+                        label='Surrogate', color='#2E86C1', alpha=0.8, capsize=5)
+        ax1.bar(x + width / 2, baseline_means, width, yerr=baseline_stds,
+                        label='Baseline', color='#E74C3C', alpha=0.8, capsize=5)
+
+        # Add green reference lines for each metric
+        reference_values = [0.4, 0.6, 0.6]  # One value per metric
+
+        for i, ref_val in enumerate(reference_values[:len(metrics)]):
+            # Draw horizontal line spanning the width of each metric's bars
+            line_start = i - width
+            line_end = i + width
+            # Add label only for the first line to appear once in legend
+            label = 'Good Score Threshold' if i == 0 else None
+            ax1.plot([line_start, line_end], [ref_val, ref_val],
+                     color='green', linewidth=2, alpha=0.7, label=label)
+
+        # Add significance stars
+        for i, stat in enumerate(stats_data):
+            if stat['significance']:
+                max_val = max(stat['surrogate_mean'] + stat['surrogate_std'],
+                              stat['baseline_mean'] + stat['baseline_std'])
+                ax1.text(i, max_val + 0.02, stat['significance'],
+                         ha='center', va='bottom', fontsize=16, fontweight='bold')
+
+        ax1.set_ylabel('Score', fontsize=12)
+        ax1.set_title('Key Exploration Metrics\n(100 Designs in 15D Space)', fontsize=14, fontweight='bold')
+        ax1.set_xticks(x)
+        ax1.set_xticklabels(metrics, fontsize=10)
+        ax1.legend(fontsize=11)
+        ax1.grid(axis='y', alpha=0.3)
+        ax1.set_ylim(0, 1.2)
+
+        # Add significance legend in top left
+        significance_text = "Significance:\n*** p < 0.001\n** p < 0.01\n* p < 0.05"
+        ax1.text(0.02, 0.98, significance_text, transform=ax1.transAxes,
+                 fontsize=9, verticalalignment='top',
+                 bbox=dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.8, edgecolor='gray'))
+
+        plt.tight_layout()
+
+        # Save plot
+        os.makedirs(f"Experiments/{experiment_id}", exist_ok=True)
+        plot_path = f"Experiments/{experiment_id}/exploration_analysis.png"
+        plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+
+
+        plt.show()
+        return
+
+    def print_simple_summary(self, stats_data):
+        """Print clean, actionable summary"""
+
+        print("\n" + "=" * 60)
+        print("EXPLORATION EFFICIENCY: SURROGATE vs BASELINE")
+        print("=" * 60)
+        print("Context: 100 designs in 15D space (extremely sparse sampling)")
+        print("Question: Which method uses these 100 evaluations more effectively?")
+        print()
+
+        # Create summary table
+        df_data = []
+        for stat in stats_data:
+            df_data.append([
+                stat['metric'].split('\n')[0],
+                f"{stat['surrogate_mean']:.3f} ± {stat['surrogate_std']:.3f}",
+                f"{stat['baseline_mean']:.3f} ± {stat['baseline_std']:.3f}",
+                stat['winner'],
+                f"{stat['advantage']:.1f}%" + (" " + stat['significance'] if stat['significance'] else "")
+            ])
+
+        df = pd.DataFrame(df_data, columns=[
+            'Metric', 'Surrogate', 'Baseline', 'Winner', 'Advantage'
+        ])
+
+        print(df.to_string(index=False))
+        print("\nSignificance: *** p<0.001, ** p<0.01, * p<0.05")
+
+        # Overall winner
+        surrogate_wins = sum(1 for s in stats_data if s['winner'] == 'Surrogate')
+        baseline_wins = sum(1 for s in stats_data if s['winner'] == 'Baseline')
+
+        print(f"\n🏆 VERDICT:")
+        if surrogate_wins > baseline_wins:
+            print(f"SURROGATE METHOD wins {surrogate_wins}/3 key metrics")
+            print("→ Makes better use of limited design evaluations")
+        elif baseline_wins > surrogate_wins:
+            print(f"BASELINE METHOD wins {baseline_wins}/3 key metrics")
+            print("→ Makes better use of limited design evaluations")
+        else:
+            print("TIE - Both methods perform similarly")
+
+        # Practical interpretation
+        print(f"\n📊 PRACTICAL MEANING:")
+        print("• Diversity: How different are your 100 designs from each other?")
+        print("• Space Utilization: How much of each parameter's range did you explore?")
+        print("• Uniformity: Are designs evenly spread or clustered together?")
+        print()
+        print("In sparse sampling, these matter more than absolute coverage!")
+
 if __name__ == "__main__":
-    # Choose what to run:
-    OPTION = 4  # 1: Run optimization, 2: Test best design, 3: Analyze results, 4: Analyze surrogate predictions 5: Print experiment config, 6: Run comparison study
 
-    if OPTION == 1:
-        experiment_id = get_next_experiment_id()
-        print(f"Starting simplified co-design experiment {experiment_id}")
-
-        seed = 42  # Fixed seed for reproducibility
-        set_all_seeds(seed)
-
-        codesign = GACoDesign(experiment_id)
-        best_design, best_fitness, best_gen = codesign.run_optimization(base_seed=seed)
-
-        print(f"\nOptimization complete!")
-        print(f"Best design: {best_design}")
-        print(f"Best fitness: {best_fitness:.2f}")
-
-    elif OPTION == 2:
-        experiment_id = get_next_experiment_id() - 1
-        if experiment_id < 1:
-            print("No experiments found. Run optimization first.")
-        else:
-            print(f"Testing best design from experiment {experiment_id}")
-            test_best_design(experiment_id)
-
-    elif OPTION == 3:
-        experiment_id = get_next_experiment_id() - 1
-        if experiment_id < 1:
-            print("No experiments found. Run optimization first.")
-        else:
-            print(f"Analyzing results from experiment {experiment_id}")
-            analyze_results(experiment_id)
-
-    elif OPTION == 4:
-        experiment_id = get_next_experiment_id() - 1
-        if experiment_id < 1:
-            print("No experiments found. Run optimization first.")
-        else:
-            print(f"Analyzing surrogate predictions from experiment {experiment_id}")
-            analyze_surrogate_predictions(experiment_id)
-
-    elif OPTION == 5:
-
-        experiment_id = get_next_experiment_id() - 1
-        print_experiment_config(experiment_id=experiment_id)
-
-    elif OPTION == 6:
-        # Run comparison study
-        base_experiment_id = get_next_comparison_experiment_id()
-        print(f"🔬 Starting comparison study (base ID: {base_experiment_id})")
-        N_COMPARISON_RUNS = 3
-        surrogate_results, baseline_results = run_controlled_comparison(base_experiment_id, n_runs=N_COMPARISON_RUNS)
+    print('Run from main.py')
