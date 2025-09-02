@@ -1,0 +1,88 @@
+{
+  "experiment_metadata": {
+    "experiment_id": 24,
+    "timestamp": "2025-09-01T10:37:57.769443",
+    "experiment_type": "random_sampling_baseline",
+    "shape_name": "Scoop",
+    "vertex": [
+      [
+        -30,
+        -30
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        0,
+        30
+      ]
+    ]
+  },
+  "sample_sizes": [
+    70
+  ],
+  "design_bounds": {
+    "base_width": [
+      30,
+      400
+    ],
+    "finger1_length": [
+      10,
+      300
+    ],
+    "finger2_length": [
+      10,
+      300
+    ],
+    "finger3_length": [
+      10,
+      300
+    ],
+    "finger4_length": [
+      10,
+      300
+    ],
+    "finger1_width": [
+      1,
+      30
+    ],
+    "finger2_width": [
+      1,
+      30
+    ],
+    "finger3_width": [
+      1,
+      30
+    ],
+    "finger4_width": [
+      1,
+      30
+    ],
+    "finger1_rotation_size": [
+      1,
+      200
+    ],
+    "finger2_rotation_size": [
+      1,
+      200
+    ],
+    "finger3_rotation_size": [
+      1,
+      200
+    ],
+    "finger4_rotation_size": [
+      1,
+      200
+    ],
+    "x_action": [
+      100,
+      1000
+    ],
+    "y_action": [
+      100,
+      1000
+    ]
+  },
+  "seed": 45
+}
