@@ -17,11 +17,13 @@ parser = argparse.ArgumentParser(description='Random Sampling Experiment with co
 parser.add_argument('--seed', type=int, default=42, help='Random seed for reproducibility (default: 42)')
 parser.add_argument('--sample-sizes', type=int, nargs='+', default=[50, 100],
                    help='List of sample sizes to test (default: 50 100)')
+parser.add_argument('--ID', type=int, default=100)
 args = parser.parse_args()
 
 # Override the default SEED with command line argument
 SEED = args.seed
 SAMPLE_SIZES = args.sample_sizes
+EXPERIMENT_ID = args.ID
 
 def add_project_root_to_path(levels_up=6):
     project_root = os.path.abspath(__file__)
@@ -311,7 +313,20 @@ class RandomSamplingExperiment:
             print('=' * 40)
 
             # Generate diverse samples
-            designs = self.generate_clustered_samples(n_samples)
+            if "Clustered" in self.experiment_id:
+                designs = self.generate_clustered_samples(n_samples)
+            elif "Uniform" in self.experiment_id:
+                # Generate 100,000 random designs for clustering
+                designs = []
+                for i in range(n_samples):
+                    design = []
+                    for param, (min_val, max_val) in BOUNDS.items():
+                        value = round(random.uniform(min_val, max_val), 2)
+                        design.append(int(value))
+                    designs.append(tuple(design))
+            else:
+                raise ValueError(
+                    "Experiment ID must contain either 'Clustered' or 'Uniform' to determine sampling method.")
 
             # Train all designs
             fitnesses = []
@@ -566,17 +581,18 @@ if __name__ == "__main__":
     # Set seed for reproducibility
     set_all_seeds(SEED)
 
-    OPTION = 3
+    OPTION = 1
 
     if OPTION == 1:
         # Create and run experiment
-        experiment_id = get_next_random_experiment_id()
+        # experiment_id = get_next_random_experiment_id()
+        experiment_id = f"Uniform/{EXPERIMENT_ID}"  # Override with command line ID
+
         print(f"Starting random sampling experiment {experiment_id}")
 
         experiment = RandomSamplingExperiment(experiment_id)
-        sample_sizes = SAMPLE_SIZES
 
-        experiment.run_sample_size_experiment(sample_sizes)
+        experiment.run_sample_size_experiment(SAMPLE_SIZES)
 
         print(f"\n✅ Random sampling experiment {experiment_id} complete!")
         print(f"Results saved in: Experiments/{experiment_id}/")
