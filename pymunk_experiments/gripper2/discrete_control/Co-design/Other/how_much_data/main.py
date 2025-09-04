@@ -51,8 +51,8 @@ shape_name, vertex = "Square", [(-30, -30), (30, -30), (30, 30), (-30, 30)]
 # Study Parameters
 TOTAL_DATASET_SIZE = 400  # Total designs to evaluate for the study
 TEST_SET_SIZE = 50  # Hold out for final testing
-SAMPLE_SIZES = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
-N_RANDOM_SEEDS = 3  # Number of random seeds for each sample size
+SAMPLE_SIZES = [10, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
+N_RANDOM_SEEDS = 10  # Number of random seeds for each sample size
 VALIDATION_SPLIT = 0.2  # Validation split for early stopping
 MASTER_SEED = 42  # Master seed for reproducibility
 
@@ -68,10 +68,10 @@ BOUNDS = {
 # Neural Network Parameters
 NN_HIDDEN_SIZES = [256, 128, 64]
 NN_LEARNING_RATE = 1e-3
-NN_BATCH_SIZE = 32
+NN_BATCH_SIZE = 4
 NN_EPOCHS = 800
 NN_DROPOUT = 0.2
-NN_ENSEMBLE_SIZE = 3  # Smaller ensemble for speed
+NN_ENSEMBLE_SIZE = 5  # Smaller ensemble for speed
 
 
 def set_all_seeds(seed):
@@ -157,7 +157,7 @@ class SurrogateEnsemble:
             y_val_tensor = torch.FloatTensor(y_val_scaled).to(self.device)
 
         dataset = TensorDataset(X_train_tensor, y_train_tensor)
-        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, drop_last=True)
+        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, drop_last=False)
 
         for i, model in enumerate(self.models):
             if verbose:

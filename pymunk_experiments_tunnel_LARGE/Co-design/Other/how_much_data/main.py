@@ -51,8 +51,8 @@ shape_name, vertex = "Equi Triangle", [(-30, -30), (30, -30), (0, 30)]
 # Study Parameters
 TOTAL_DATASET_SIZE = 450  # Total designs to evaluate for the study
 TEST_SET_SIZE = 50  # Hold out for final testing
-SAMPLE_SIZES = [10, 20, 30, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
-N_RANDOM_SEEDS = 3  # Number of random seeds for each sample size
+SAMPLE_SIZES = [10, 20, 30, 40, 50, 75, 100, 150, 200]#, 300, 400]  # Sample sizes to test
+N_RANDOM_SEEDS = 10  # Number of random seeds for each sample size
 VALIDATION_SPLIT = 0.2  # Validation split for early stopping
 MASTER_SEED = 42  # Master seed for reproducibility
 
@@ -78,10 +78,10 @@ BOUNDS = {
 # Neural Network Parameters
 NN_HIDDEN_SIZES = [256, 128, 64]
 NN_LEARNING_RATE = 1e-3
-NN_BATCH_SIZE = 32
+NN_BATCH_SIZE = 4
 NN_EPOCHS = 800
 NN_DROPOUT = 0.2
-NN_ENSEMBLE_SIZE = 3  # Smaller ensemble for speed
+NN_ENSEMBLE_SIZE = 5  # Smaller ensemble for speed
 
 def set_all_seeds(seed):
     """Set all random seeds for reproducibility"""
@@ -164,7 +164,7 @@ class SurrogateEnsemble:
             y_val_tensor = torch.FloatTensor(y_val_scaled).to(self.device)
 
         dataset = TensorDataset(X_train_tensor, y_train_tensor)
-        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, drop_last=True)
+        dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, drop_last=False)
 
         for i, model in enumerate(self.models):
             if verbose:
@@ -212,6 +212,7 @@ class SurrogateEnsemble:
                     else:
                         patience_counter += 1
                         if patience_counter > 30:
+                            # print(f"Early stopping at epoch {epoch + 1}")
                             break
 
     def predict(self, X, return_std=True):
@@ -597,7 +598,7 @@ class SampleSizeStudy:
 
         # Train surrogate model
         surrogate = SurrogateEnsemble(
-            input_dim=5,
+            input_dim=len(BOUNDS),
             hidden_sizes=NN_HIDDEN_SIZES,
             ensemble_size=NN_ENSEMBLE_SIZE,
             dropout_rate=NN_DROPOUT
@@ -982,7 +983,7 @@ def get_next_study_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run new study, 2: Analyze existing study
+    OPTION = 3  # 1: Run new study, 2: Analyze existing study
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()
@@ -1003,14 +1004,31 @@ if __name__ == "__main__":
             load_and_analyze_study(study_id)
 
     elif OPTION == 3:
-        study_id = get_next_study_id()
-        print(f"Starting sample size study {study_id}")
-        print(f"Will generate {TOTAL_DATASET_SIZE} designs and test sample sizes: {SAMPLE_SIZES}")
+        study_id = 1
 
+        results_path = f"Studies/{study_id}/data/Equi Triangle_full_dataset.pkl"
+        with open(results_path, 'rb') as f:
+            results = pickle.load(f)
+
+        print(f"Loaded {len(results)} results from study {study_id}")
+        print(results)
+
+
+        # Create a temporary study object for analysis
         study = SampleSizeStudy(study_id)
+        study.dataset = results
 
-        old_id = 1  # Replace with the ID of an existing study to use its dataset
+        all_results = []
+        for sample_size in SAMPLE_SIZES:
+            print(f"\n=== Testing Sample Size {sample_size} ===")
+            for seed in range(N_RANDOM_SEEDS):
+                try:
+                    result = study.evaluate_sample_size(sample_size, seed)
+                    all_results.append(result)
+                except Exception as e:
+                    print(f"  Error with sample size {sample_size}, seed {seed}: {e}")
 
-        study.run_sample_size_study(old_id)
+        # Store results
+        study.results = all_results
+        study.analyze_results()
 
-        print(f"\nStudy {study_id} complete!")
