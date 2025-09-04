@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -l select=1:ncpus=8:mem=64gb
 #PBS -l walltime=72:00:00
-#PBS -N Random_scoop_Large_Seed_52_100
+#PBS -N Uniform_Scoop_Large_Seed_52_100
 
 module load Python/3.12.3-GCCcore-13.3.0
 
@@ -21,4 +21,4 @@ source .venv/bin/activate
 
 cd pymunk_experiments_scoop_LARGE/Co-design/Other/Random_Sampling
 
-python random_sample_size_performance.py --seed 52 --sample-sizes 100
+python random_sample_size_performance.py --seed 52 --sample-sizes 100 --ID 10
