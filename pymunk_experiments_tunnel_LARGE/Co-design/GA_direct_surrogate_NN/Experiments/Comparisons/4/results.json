@@ -1,0 +1,54 @@
+{
+  "surrogate_results": [
+    {
+      "experiment_id": "Comparisons/4/surrogate_run0",
+      "final_fitness": "19212.78",
+      "design": [
+        286,
+        158,
+        85,
+        270,
+        173,
+        9,
+        14,
+        8,
+        1,
+        164,
+        1,
+        1,
+        198,
+        750,
+        1000
+      ],
+      "designs_trained": 110,
+      "best_generation": 10,
+      "method": "surrogate"
+    }
+  ],
+  "baseline_results": [
+    {
+      "experiment_id": "Comparisons/4/baseline_run0",
+      "final_fitness": "27028.193",
+      "design": [
+        334,
+        221,
+        101,
+        63,
+        100,
+        12,
+        6,
+        12,
+        1,
+        114,
+        134,
+        21,
+        90,
+        453,
+        424
+      ],
+      "designs_trained": 100,
+      "best_generation": 10,
+      "method": "baseline"
+    }
+  ]
+}

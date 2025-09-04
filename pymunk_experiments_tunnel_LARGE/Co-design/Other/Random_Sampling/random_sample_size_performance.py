@@ -471,6 +471,80 @@ class RandomSamplingExperiment:
             else:
                 print(f"   📈 Still improving: Average improvement in last 2 steps = {avg_recent_improvement:.1f}")
 
+def average_over_seeds():
+
+    final_results = {'10': {'mean_fitness': [], 'best_fitness': []}, '30': {'mean_fitness': [], 'best_fitness': []},
+                     '50': {'mean_fitness': [], 'best_fitness': []}, '70': {'mean_fitness': [], 'best_fitness': []},
+                     '100': {'mean_fitness': [], 'best_fitness': []}}
+
+    for f in os.listdir("Experiments"):
+
+        results_path = f"Experiments/{f}/summary.json"
+
+        try:
+
+            with open(results_path, 'rb') as file:
+                results = json.load(file)
+
+            for n_samples in results.keys():
+                final_results[n_samples]['mean_fitness'].append(results[n_samples]['mean_fitness'])
+                final_results[n_samples]['best_fitness'].append(results[n_samples]['best_fitness'])
+
+        except Exception as e:
+            print(f"Failed to load results from {results_path}: {e}")
+            continue
+
+    # Extract sample sizes and convert to integers for proper ordering
+    sample_sizes = sorted([int(k) for k in final_results.keys()])
+    sample_labels = [str(s) for s in sample_sizes]
+
+    # Calculate means and stds
+    mean_fitness_means = []
+    mean_fitness_stds = []
+    best_fitness_means = []
+    best_fitness_stds = []
+
+    for size in sample_labels:
+        # Mean fitness statistics
+        mean_vals = final_results[size]['mean_fitness']
+        mean_fitness_means.append(np.mean(mean_vals))
+        mean_fitness_stds.append(np.std(mean_vals))
+
+        # Best fitness statistics
+        best_vals = final_results[size]['best_fitness']
+        best_fitness_means.append(np.mean(best_vals))
+        best_fitness_stds.append(np.std(best_vals))
+
+    sample_sizes = [str(n) for n in sample_sizes]
+
+    # Create single plot
+    fig, ax = plt.subplots(1, 1, figsize=(12, 8))
+
+    # Plot mean fitness with error bars
+    ax.errorbar(sample_sizes, mean_fitness_means, yerr=mean_fitness_stds,
+                marker='o', capsize=5, linewidth=2, markersize=8,
+                label='Mean ± Std', color='blue', alpha=0.7)
+
+    # Plot best fitness
+    ax.errorbar(sample_sizes, best_fitness_means, yerr=best_fitness_stds, marker='s', linewidth=2, markersize=8, color='red', label='Best Fitness',
+            alpha=0.8)
+
+    ax.set_xlabel('Number of Samples', fontsize=20)
+    ax.set_ylabel('Fitness', fontsize=20)
+    ax.set_title(f'Performance at Different Random Sample Sizes', fontsize=20, fontweight='bold')
+    ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
+    ax.set_ylim(10000, 30000)
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=20, loc='lower left')
+
+    plt.tight_layout()
+
+    # Save plot
+    plot_path = f"Experiments/seed_averaged_sampling_results.png"
+    plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+    print(f"📈 Results plot saved to: {plot_path}")
+    plt.show()
+
 def get_next_random_experiment_id():
     """Get the next random sampling experiment ID"""
     base_dir = "Experiments"
@@ -495,7 +569,7 @@ if __name__ == "__main__":
 
     set_all_seeds(SEED)
 
-    OPTION = 1
+    OPTION = 4
 
     if OPTION == 1:
         # Create and run experiment
@@ -524,3 +598,39 @@ if __name__ == "__main__":
         experiment.results = results
 
         experiment.create_summary_plot()
+
+    elif OPTION == 3:
+        average_over_seeds()
+
+    elif OPTION == 4:
+
+        import Algorithms.GA_direct_surrogate_NN.algo as algo
+        from Algorithms.GA_direct_surrogate_NN.algo import ExplorationAnalysis
+        algo.BOUNDS = BOUNDS
+
+        for i in range(35):
+
+            try:
+
+                experiment_id = i
+                results_path = f"Experiments/{experiment_id}/results.pkl"
+
+                with open(results_path, 'rb') as f:
+                    results = pickle.load(f)
+
+                designs = results[100]['designs']
+                designs2 = np.array([list(design) for design in designs])
+
+                analyser = ExplorationAnalysis()
+
+                metrics = analyser.calculate_three_key_metrics(designs2)
+
+                print(metrics)
+
+            except Exception as e:
+                print(f"Failed to process experiment {i}: {e}")
+                continue
+
+
+
+
