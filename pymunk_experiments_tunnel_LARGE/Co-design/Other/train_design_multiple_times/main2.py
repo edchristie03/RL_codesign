@@ -304,9 +304,9 @@ if __name__ == "__main__":
     experiment_id = 1 #get_next_experiment_id()
     print(f"Starting experiment {experiment_id}")
 
-    plot_results(experiment_id)
+    # plot_results(experiment_id)
 
-    # # Set master seed for reproducibility
-    # MASTER_SEED = 42  # Change this value to get different but reproducible results
-    # main(experiment_id, MASTER_SEED)
+    # Set master seed for reproducibility
+    MASTER_SEED = 42  # Change this value to get different but reproducible results
+    main(experiment_id, MASTER_SEED)
 

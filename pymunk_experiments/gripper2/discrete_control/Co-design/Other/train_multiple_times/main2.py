@@ -293,6 +293,67 @@ def plot_results(results, experiment_id):
 
     print(f"Plots saved to {results_dir}/results_plot.png")
 
+def plot_results_only_square(results, experiment_id):
+    """Plot mean and std of fitness and success rate for square design only"""
+    results_dir = f"Experiments/{experiment_id}/results"
+    os.makedirs(results_dir, exist_ok=True)
+
+    # Extract only square results
+    if 'Square' not in results:
+        print("Warning: No 'square' results found in data")
+        return
+
+    square_data = results['Square']
+    designs = list(square_data.keys())
+
+    # Calculate means and stds for square designs
+    fitness_means = []
+    fitness_stds = []
+    success_means = []
+    success_stds = []
+
+    for design in designs:
+        design_data = square_data[design]
+        fitness_values = [run_data['fitness'] for run_data in design_data['runs']]
+        success_values = [run_data['success_rate'] for run_data in design_data['runs']]
+
+        fitness_means.append(np.mean(fitness_values))
+        fitness_stds.append(np.std(fitness_values))
+        success_means.append(np.mean(success_values))
+        success_stds.append(np.std(success_values))
+
+    design_indices = range(len(designs))
+
+    # Create subplots: fitness on left, success rate on right
+    fig, axes = plt.subplots(1, 2, figsize=(20, 8))
+
+    # Plot fitness (left)
+    axes[0].errorbar(design_indices, fitness_means, yerr=fitness_stds,
+                     marker='o', capsize=5, capthick=2)
+    axes[0].set_title('Square - Fitness', fontweight='bold', fontsize=20)
+    axes[0].set_xlabel('Design Index', fontsize=20)
+    axes[0].set_ylabel('Fitness', fontsize=20)
+    axes[0].set_xticks(design_indices)
+    axes[0].tick_params(axis='both', which='major', labelsize=20)
+    axes[0].grid(True, alpha=0.3)
+
+    # Plot success rate (right)
+    axes[1].errorbar(design_indices, success_means, yerr=success_stds,
+                     marker='s', capsize=5, capthick=2, color='orange')
+    axes[1].set_title('Square - Success Rate', fontweight='bold', fontsize=20)
+    axes[1].set_xlabel('Design', fontsize=20)
+    axes[1].set_ylabel('Success Rate', fontsize=20)
+    axes[1].set_xticks(design_indices)
+    axes[1].set_ylim(0, 1)
+    axes[1].tick_params(axis='both', which='major', labelsize=20)
+    axes[1].grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig(f"{results_dir}/square_results_plot.png", dpi=300, bbox_inches='tight')
+    plt.show()
+
+    print(f"Square plots saved to {results_dir}/square_results_plot.png")
+
 def set_seeds(seed=42):
     """Set random seeds for reproducibility"""
     random.seed(seed)
@@ -382,21 +443,21 @@ def main(experiment_id, seed=42):
 if __name__ == "__main__":
 
 
-    # Get experiment ID
-    experiment_id = 1 #get_next_experiment_id()
-    print(f"Starting experiment {experiment_id}")
+    # # Get experiment ID
+    # experiment_id = 1 #get_next_experiment_id()
+    # print(f"Starting experiment {experiment_id}")
+    #
+    # # Set master seed for reproducibility
+    # MASTER_SEED = 42  # Change this value to get different but reproducible results
+    # main(experiment_id, MASTER_SEED)
 
-    # Set master seed for reproducibility
-    MASTER_SEED = 42  # Change this value to get different but reproducible results
-    main(experiment_id, MASTER_SEED)
+    # Get experiment ID from file
+    experiment_id = 1
+    results_dir = f"Experiments/{experiment_id}/results"
 
-    # # Get experiment ID from file
-    # experiment_id = 1
-    # results_dir = f"Experiments/{experiment_id}/results"
-    #
-    # with open(f"{results_dir}/experiment_results_circle.json", 'r') as f:
-    #     results = json.load(f)
-    #
-    #
-    #
-    # plot_results(results, experiment_id)
+    with open(f"{results_dir}/experiment_results_circle.json", 'r') as f:
+        results = json.load(f)
+
+
+
+    plot_results_only_square(results, experiment_id)

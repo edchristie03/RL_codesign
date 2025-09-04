@@ -470,6 +470,17 @@ class SampleSizeStudy:
             X, y, test_size=TEST_SET_SIZE, random_state=seed, stratify=None
         )
 
+        # Plot fitness distribution
+        plt.figure(figsize=(8, 5))
+        plt.hist(y_test, bins=30, color='skyblue', edgecolor='black', alpha=0.7)
+        plt.title(f'Test Set Fitness Distribution - Sample Size {sample_size}', fontsize=16)
+        plt.xlabel('Fitness', fontsize=14)
+        plt.ylabel('Number of Designs', fontsize=14)
+        plt.grid(axis='y', alpha=0.3)
+        plt.tight_layout()
+        plt.show()
+
+
         # Sample from training pool
         if sample_size >= len(X_pool):
             X_train_full = X_pool
@@ -875,7 +886,7 @@ def get_next_study_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 4  # 11: Run new study, 2: Analyze existing study
+    OPTION = 1  # 11: Run new study, 2: Analyze existing study
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()
