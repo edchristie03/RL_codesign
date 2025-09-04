@@ -1,0 +1,75 @@
+{
+  "experiment_metadata": {
+    "experiment_id": "Uniform/5",
+    "timestamp": "2025-09-04T09:50:41.866979",
+    "experiment_type": "random_sampling_baseline",
+    "shape_name": "Scoop",
+    "vertex": []
+  },
+  "sample_sizes": [
+    100
+  ],
+  "design_bounds": {
+    "finger1_length": [
+      150,
+      400
+    ],
+    "finger2_length": [
+      30,
+      400
+    ],
+    "finger3_length": [
+      30,
+      400
+    ],
+    "finger4_length": [
+      30,
+      400
+    ],
+    "finger1_width": [
+      1,
+      30
+    ],
+    "finger2_width": [
+      1,
+      30
+    ],
+    "finger3_width": [
+      1,
+      30
+    ],
+    "finger4_width": [
+      1,
+      30
+    ],
+    "finger1_friction": [
+      1,
+      10
+    ],
+    "finger2_friction": [
+      1,
+      10
+    ],
+    "finger3_friction": [
+      1,
+      10
+    ],
+    "finger4_friction": [
+      1,
+      10
+    ],
+    "finger2_rotation_size": [
+      1,
+      200
+    ],
+    "finger3_rotation_size": [
+      1,
+      200
+    ],
+    "finger4_rotation_size": [
+      1,
+      200
+    ]
+  },
+  "seed": 47
+}
