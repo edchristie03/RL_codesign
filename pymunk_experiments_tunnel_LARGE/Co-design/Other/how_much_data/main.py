@@ -983,7 +983,7 @@ def get_next_study_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 3  # 1: Run new study, 2: Analyze existing study
+    OPTION = 4  # 1: Run new study, 2: Analyze existing study 3: Analyse incomplete study 4: Plot fitness distribution
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()
@@ -1032,3 +1032,23 @@ if __name__ == "__main__":
         study.results = all_results
         study.analyze_results()
 
+    elif OPTION == 4:
+
+        study_id = 1
+
+        results_path = f"Studies/{study_id}/data/Equi Triangle_full_dataset.pkl"
+        with open(results_path, 'rb') as f:
+            results = pickle.load(f)
+
+        print(f"Loaded {len(results)} results from study {study_id}")
+        fitnesses = [int(fitness) for _, fitness in results]
+
+        # Plot fitness distribution
+        plt.figure(figsize=(8, 5))
+        plt.hist(fitnesses, bins=30, color='skyblue', edgecolor='black', alpha=0.7)
+        plt.title(f'Fitness Distribution - Study {study_id}', fontsize=16)
+        plt.xlabel('Fitness', fontsize=14)
+        plt.ylabel('Number of Designs', fontsize=14)
+        plt.grid(axis='y', alpha=0.3)
+        plt.tight_layout()
+        plt.show()

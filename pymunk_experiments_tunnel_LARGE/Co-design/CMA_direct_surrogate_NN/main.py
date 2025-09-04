@@ -86,9 +86,10 @@ if __name__ == "__main__":
 
     elif OPTION == 2:
         experiment_id = algo.get_next_experiment_id() - 1
-        if experiment_id < 1:
+        if experiment_id < 0:
             print("No experiments found. Run optimization first.")
         else:
+            experiment_id = f"Comparisons/4/surrogate_run0"
             print(f"Testing best design from experiment {experiment_id}")
             algo.test_best_design(experiment_id)
 
