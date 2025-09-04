@@ -313,7 +313,19 @@ class RandomSamplingExperiment:
             print('=' * 40)
 
             # Generate diverse samples
-            designs = self.generate_clustered_samples(n_samples)
+            if "Clustered" in self.experiment_id:
+                designs = self.generate_clustered_samples(n_samples)
+            elif "Uniform" in self.experiment_id:
+                # Generate 100,000 random designs for clustering
+                designs = []
+                for i in range(n_samples):
+                    design = []
+                    for param, (min_val, max_val) in BOUNDS.items():
+                        value = round(random.uniform(min_val, max_val), 2)
+                        design.append(int(value))
+                    designs.append(tuple(design))
+            else:
+                raise ValueError("Experiment ID must contain either 'Clustered' or 'Uniform' to determine sampling method.")
 
             # Train all designs
             fitnesses = []
@@ -518,7 +530,7 @@ def average_over_seeds():
     sample_sizes = [str(n) for n in sample_sizes]
 
     # Create single plot
-    fig, ax = plt.subplots(1, 1, figsize=(12, 8))
+    fig, ax = plt.subplots(1, 1, figsize=(13, 9))
 
     # Plot mean fitness with error bars
     ax.errorbar(sample_sizes, mean_fitness_means, yerr=mean_fitness_stds,
@@ -531,7 +543,7 @@ def average_over_seeds():
 
     ax.set_xlabel('Number of Samples', fontsize=20)
     ax.set_ylabel('Fitness', fontsize=20)
-    ax.set_title(f'Performance at Different Random Sample Sizes', fontsize=20, fontweight='bold')
+    ax.set_title(f'Performance at Different Random Sample Sizes Averaged over 10 seeds', fontsize=20, fontweight='bold')
     ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
     ax.set_ylim(10000, 30000)
     ax.grid(True, alpha=0.3)
@@ -569,16 +581,16 @@ if __name__ == "__main__":
 
     set_all_seeds(SEED)
 
-    OPTION = 4
+    OPTION = 1
 
     if OPTION == 1:
         # Create and run experiment
-        experiment_id = get_next_random_experiment_id()
-        experiment_id = EXPERIMENT_ID  # Override with command line ID
+        # experiment_id = get_next_random_experiment_id()
+        experiment_id = f"Uniform/{EXPERIMENT_ID}"  # Override with command line ID
+
         print(f"Starting random sampling experiment {experiment_id}")
 
         experiment = RandomSamplingExperiment(experiment_id)
-        # sample_sizes = [10, 30, 50, 70, 100]
 
         experiment.run_sample_size_experiment(SAMPLE_SIZES)
 

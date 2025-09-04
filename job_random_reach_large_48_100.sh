@@ -1,7 +1,7 @@
 #!/bin/bash
 #PBS -l select=1:ncpus=8:mem=64gb
 #PBS -l walltime=72:00:00
-#PBS -N Random_Sample_Reach_Large_Seed_43_100
+#PBS -N Random_Sample_Reach_Large_Seed_48_100
 
 module load Python/3.12.3-GCCcore-13.3.0
 
@@ -21,5 +21,4 @@ source .venv/bin/activate
 
 cd pymunk_experiments_tunnel_LARGE/Co-design/Other/Random_Sampling
 
-python random_sample_size_performance.py --seed 43 --sample-sizes 100
-
+python random_sample_size_performance.py --seed 48 --sample-sizes 100 --ID 29 --ID 6
