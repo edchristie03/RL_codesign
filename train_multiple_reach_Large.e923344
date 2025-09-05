@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/rds/general/user/ec724/home/msc-project/pymunk_experiments_tunnel_LARGE/Co-design/Other/train_design_multiple_times/main2.py", line 307, in <module>
+    plot_results(experiment_id)
+  File "/rds/general/user/ec724/home/msc-project/pymunk_experiments_tunnel_LARGE/Co-design/Other/train_design_multiple_times/main2.py", line 207, in plot_results
+    with open(f"{results_dir}/experiment_results.json", 'r') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'Experiments/1/results/experiment_results.json'
