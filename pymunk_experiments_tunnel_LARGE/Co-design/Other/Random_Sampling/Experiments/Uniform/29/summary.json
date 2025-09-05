@@ -7,5 +7,14 @@
     "success_rate": 1.0,
     "total_designs": 10,
     "valid_designs": 10
+  },
+  "30": {
+    "mean_fitness": 12555.2900390625,
+    "std_fitness": 5082.0927734375,
+    "best_fitness": 18910.466796875,
+    "worst_fitness": 534.4998779296875,
+    "success_rate": 1.0,
+    "total_designs": 30,
+    "valid_designs": 30
   }
 }
