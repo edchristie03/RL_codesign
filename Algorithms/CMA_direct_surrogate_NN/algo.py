@@ -2685,15 +2685,18 @@ class ExplorationAnalysis:
 
         surrogate_metrics = []
         baseline_metrics = []
+        random_metrics = []
 
         print(f"Analyzing {n_runs} runs...")
 
         for run in range(n_runs):
             surrogate_exp_id = f"{base_experiment_id}/surrogate_run{run}"
             baseline_exp_id = f"{base_experiment_id}/baseline_run{run}"
+            random_exp_id = f"{base_experiment_id}/random_run{run}"
 
             surrogate_path = f"Experiments/{surrogate_exp_id}/evolution_data/final_results.pkl"
             baseline_path = f"Experiments/{baseline_exp_id}/evolution_data/final_results.pkl"
+            random_path = f"Experiments/{random_exp_id}/results.pkl"
 
             # Load surrogate data
             if os.path.exists(surrogate_path):
@@ -2730,9 +2733,28 @@ class ExplorationAnalysis:
                 except Exception as e:
                     print(f"✗ Run {run}: Error loading baseline data - {e}")
 
-        return surrogate_metrics, baseline_metrics
+            # Load random data
+            if os.path.exists(random_path):
+                try:
+                    with open(random_path, 'rb') as f:
+                        results = pickle.load(f)
 
-    def create_simple_comparison(self, surrogate_metrics, baseline_metrics):
+                    designs = results[100]['designs']
+                    designs = np.array([list(design) for design in designs])
+                    metrics = self.calculate_three_key_metrics(designs)
+                    metrics['n_designs'] = len(designs)
+                    metrics['run'] = run
+                    random_metrics.append(metrics)
+
+                    print(f"✓ Run {run}: {len(designs)} random designs")
+
+                except Exception as e:
+                    print(f"✗ Run {run}: Error loading random data - {e}")
+
+
+        return surrogate_metrics, baseline_metrics, random_metrics
+
+    def create_simple_comparison(self, surrogate_metrics, baseline_metrics, random_metrics):
         """Create clean, focused comparison"""
 
         if not surrogate_metrics or not baseline_metrics:
@@ -2747,6 +2769,7 @@ class ExplorationAnalysis:
 
         surrogate_values = {metric: [run[metric] for run in surrogate_metrics] for metric in metrics_names}
         baseline_values = {metric: [run[metric] for run in baseline_metrics] for metric in metrics_names}
+        random_values = {metric: [run[metric] for run in random_metrics] for metric in metrics_names}
 
         # Calculate stats
         stats_data = []
@@ -2755,6 +2778,8 @@ class ExplorationAnalysis:
             surr_std = np.std(surrogate_values[metric])
             base_mean = np.mean(baseline_values[metric])
             base_std = np.std(baseline_values[metric])
+            rand_mean = np.mean(random_values[metric])
+            rand_std = np.std(random_values[metric])
 
             # Statistical significance
             t_stat, p_val = stats.ttest_ind(surrogate_values[metric], baseline_values[metric])
@@ -2766,13 +2791,15 @@ class ExplorationAnalysis:
                 'surrogate_std': surr_std,
                 'baseline_mean': base_mean,
                 'baseline_std': base_std,
+                'random_mean': rand_mean,
+                'random_std': rand_std,
                 'p_value': p_val,
                 'significance': significance,
                 'winner': 'Surrogate' if surr_mean > base_mean else 'Baseline',
                 'advantage': abs(surr_mean - base_mean) / max(surr_mean, base_mean) * 100
             })
 
-        return stats_data, (surrogate_values, baseline_values)
+        return stats_data, (surrogate_values, baseline_values, random_values)
 
     def plot_simple_comparison(self, stats_data, raw_values, experiment_id):
         """Create clean, focused visualization"""
@@ -2785,14 +2812,18 @@ class ExplorationAnalysis:
         surrogate_stds = [s['surrogate_std'] for s in stats_data]
         baseline_means = [s['baseline_mean'] for s in stats_data]
         baseline_stds = [s['baseline_std'] for s in stats_data]
+        random_means = [s['random_mean'] for s in stats_data]
+        random_stds = [s['random_std'] for s in stats_data]
 
         x = np.arange(len(metrics))
-        width = 0.35
+        width = 0.25
 
-        ax1.bar(x - width / 2, surrogate_means, width, yerr=surrogate_stds,
+        ax1.bar(x - width, surrogate_means, width, yerr=surrogate_stds,
                         label='Surrogate', color='#2E86C1', alpha=0.8, capsize=5)
-        ax1.bar(x + width / 2, baseline_means, width, yerr=baseline_stds,
+        ax1.bar(x , baseline_means, width, yerr=baseline_stds,
                         label='Baseline', color='#E74C3C', alpha=0.8, capsize=5)
+        ax1.bar(x + width, random_means, width, yerr=random_stds,
+                        label='Random Cluster Centroids', color='#95A5A6', alpha=0.8, capsize=5)
 
         # Add green reference lines for each metric
         reference_values = [0.4, 0.6, 0.6]  # One value per metric
@@ -2834,6 +2865,7 @@ class ExplorationAnalysis:
         os.makedirs(f"Experiments/{experiment_id}", exist_ok=True)
         plot_path = f"Experiments/{experiment_id}/exploration_analysis.png"
         plt.savefig(plot_path, dpi=300, bbox_inches='tight')
+
 
         plt.show()
         return

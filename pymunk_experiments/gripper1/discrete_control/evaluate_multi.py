@@ -42,7 +42,7 @@ for shape_name, vertex in shape_vertices.items():
             action, _ = model.predict(obs, deterministic=True)
             obs, reward, done, info = test_env.step(action)
             total_reward += reward
-            test_env.render() if ep == N else None
+            test_env.render() if ep == 100 else None
             if info[0]['success']:
                 shape_successes += 1
         print(f"Episode {ep} finished with total reward {total_reward}")
@@ -54,12 +54,13 @@ for shape_name, vertex in shape_vertices.items():
     labels.append(shape_name)
 
 # Now plot average returns
-plt.figure(figsize=(6,4))
+plt.figure(figsize=(9,6))
 plt.plot(range(len(shape_vertices)), avg_returns, marker='o', linewidth=2)
-plt.xticks(range(len(shape_vertices)), labels, rotation=45)
+plt.xticks(range(len(shape_vertices)), labels, rotation=45, fontsize=20)
 plt.xlabel("Vertex Configuration")
-plt.ylabel("Average Return")
-plt.title("Average Return for Grasping Different Shapes")
+plt.ylabel("Average Return", fontsize=20)
+plt.yticks(fontsize=20)
+plt.title("Average Return for Grasping Different Shapes", fontsize=22, fontweight='bold')
 plt.grid(True)
 plt.tight_layout()
 plt.show()
@@ -67,12 +68,13 @@ plt.show()
 # ball, square, RA triangle, equilateral triangle, half trapezoid, tall rectangle, wide rectangle
 
 # Plot success rates
-plt.figure(figsize=(6,4))
+plt.figure(figsize=(9,6))
 plt.bar(range(len(shape_vertices)), successes)
-plt.xticks(range(len(shape_vertices)), labels, rotation=45)
+plt.xticks(range(len(shape_vertices)), labels, rotation=45, fontsize=20)
 plt.xlabel("Vertex Configuration")
-plt.ylabel("Successes")
-plt.title("Successes when Grasping Different Shapes")
+plt.ylabel("Successes", fontsize=20)
+plt.yticks(fontsize=20)
+plt.title("Successes when Grasping Different Shapes", fontsize=22, fontweight='bold')
 plt.grid(True)
 plt.tight_layout()
 plt.show()

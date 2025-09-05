@@ -42,7 +42,7 @@ algo.BOUNDS = {
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 6  # 1: Run optimization with surrogate,
+    OPTION = 10  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
@@ -51,6 +51,7 @@ if __name__ == "__main__":
                 # 7: Run optimization without surrogate
                 # 8: Run optimization without surrogate over different shapes
                 # 9: Average results over comparison different seeds
+                # 10: Exploration analysis
 
     if OPTION == 1:
         experiment_id = algo.get_next_experiment_id()
@@ -155,7 +156,7 @@ if __name__ == "__main__":
 
         experiment_id = f"Comparisons/3/"
         # Check how many runs are in the experiment
-        algo.average_comparison_seeds(experiment_id, n_runs=6)
+        algo.average_comparison_seeds(experiment_id, n_runs=8)
 
     elif OPTION == 10:
 
@@ -166,7 +167,7 @@ if __name__ == "__main__":
         analyzer = algo.ExplorationAnalysis()
 
         # Load and analyze
-        surrogate_metrics, baseline_metrics, random_metrics = analyzer.load_and_analyze(experiment_id, n_runs=6)
+        surrogate_metrics, baseline_metrics, random_metrics = analyzer.load_and_analyze(experiment_id, n_runs=8)
 
         if not surrogate_metrics or not baseline_metrics:
             print("No data found - check your experiment paths")

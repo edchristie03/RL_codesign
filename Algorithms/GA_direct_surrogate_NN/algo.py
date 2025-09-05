@@ -3146,7 +3146,7 @@ class ExplorationAnalysis:
         ax1.bar(x , baseline_means, width, yerr=baseline_stds,
                         label='Baseline', color='#E74C3C', alpha=0.8, capsize=5)
         ax1.bar(x + width, random_means, width, yerr=random_stds,
-                        label='Random', color='#95A5A6', alpha=0.8, capsize=5)
+                        label='Random Cluster Centroids', color='#95A5A6', alpha=0.8, capsize=5)
 
         # Add green reference lines for each metric
         reference_values = [0.4, 0.6, 0.6]  # One value per metric
