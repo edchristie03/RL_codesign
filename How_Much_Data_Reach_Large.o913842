@@ -1,0 +1,434 @@
+Starting sample size study 1
+Will generate 450 designs and test sample sizes: [10, 20, 30, 50, 75, 100, 150, 200, 300, 400]
+🌱 Set master seed to 42 for reproducibility
+=== SAMPLE SIZE STUDY ===
+=== Generating Dataset (450 designs) ===
+Loading existing dataset...
+Loaded 220 existing design-fitness pairs
+Loaded 230 remaining designs to evaluate
+Need to evaluate 230 designs
+Progress: 221/450 - Evaluating new design 1/230
+  🔧 Evaluating design 220: (304, 226, 218, 209, 224, 11, 22, 16, 21, 148, 72, 155, 46, 746, 740)
+    ✅ Fitness: 14152.8 (seed: 22042)
+Progress: 222/450 - Evaluating new design 2/229
+  🔧 Evaluating design 222: (135, 222, 72, 155, 229, 24, 22, 8, 8, 73, 146, 95, 55, 384, 425)
+    ✅ Fitness: 16257.0 (seed: 22242)
+Progress: 223/450 - Evaluating new design 3/228
+  🔧 Evaluating design 224: (295, 241, 108, 203, 114, 22, 7, 23, 11, 48, 147, 73, 128, 773, 740)
+    ✅ Fitness: 16116.0 (seed: 22442)
+Progress: 224/450 - Evaluating new design 4/227
+  🔧 Evaluating design 226: (162, 94, 84, 222, 200, 9, 9, 11, 20, 57, 145, 49, 143, 325, 362)
+    ✅ Fitness: 13347.8 (seed: 22642)
+Progress: 225/450 - Evaluating new design 5/226
+  🔧 Evaluating design 228: (304, 239, 88, 204, 89, 13, 21, 8, 9, 71, 113, 141, 64, 731, 270)
+    ✅ Fitness: 16578.7 (seed: 22842)
+Progress: 226/450 - Evaluating new design 6/225
+  🔧 Evaluating design 230: (324, 214, 191, 104, 223, 23, 8, 11, 8, 49, 94, 133, 135, 371, 334)
+    ✅ Fitness: 17523.9 (seed: 23042)
+Progress: 227/450 - Evaluating new design 7/224
+  🔧 Evaluating design 232: (303, 215, 93, 132, 72, 22, 20, 20, 22, 135, 143, 59, 58, 334, 379)
+    ✅ Fitness: 14364.5 (seed: 23242)
+Progress: 228/450 - Evaluating new design 8/223
+  🔧 Evaluating design 234: (305, 214, 234, 145, 81, 9, 10, 21, 11, 54, 49, 150, 109, 316, 356)
+    ✅ Fitness: 16664.1 (seed: 23442)
+Progress: 229/450 - Evaluating new design 9/222
+  🔧 Evaluating design 236: (309, 80, 101, 231, 187, 9, 9, 22, 21, 55, 55, 60, 57, 426, 709)
+    ✅ Fitness: 13885.2 (seed: 23642)
+Progress: 230/450 - Evaluating new design 10/221
+  🔧 Evaluating design 238: (305, 126, 221, 217, 79, 21, 21, 8, 20, 43, 89, 158, 136, 422, 320)
+    ✅ Fitness: 14096.1 (seed: 23842)
+Progress: 231/450 - Evaluating new design 11/220
+  🔧 Evaluating design 240: (257, 222, 196, 98, 221, 22, 7, 18, 12, 53, 50, 142, 58, 285, 760)
+    ✅ Fitness: 16192.0 (seed: 24042)
+Progress: 232/450 - Evaluating new design 12/219
+  🔧 Evaluating design 242: (168, 183, 86, 232, 97, 23, 9, 8, 7, 59, 121, 64, 56, 395, 710)
+    ✅ Fitness: 16582.5 (seed: 24242)
+Progress: 233/450 - Evaluating new design 13/218
+  🔧 Evaluating design 244: (164, 80, 194, 209, 214, 21, 10, 9, 7, 139, 55, 156, 81, 725, 804)
+    ✅ Fitness: 16491.2 (seed: 24442)
+Progress: 234/450 - Evaluating new design 14/217
+  🔧 Evaluating design 246: (121, 232, 201, 222, 148, 23, 20, 8, 9, 156, 122, 86, 51, 402, 796)
+    ✅ Fitness: 15727.2 (seed: 24642)
+Progress: 235/450 - Evaluating new design 15/216
+  🔧 Evaluating design 248: (299, 95, 227, 91, 217, 22, 9, 9, 13, 124, 152, 141, 64, 395, 761)
+    ✅ Fitness: 15621.2 (seed: 24842)
+Progress: 236/450 - Evaluating new design 16/215
+  🔧 Evaluating design 250: (126, 228, 87, 202, 95, 20, 22, 13, 22, 53, 50, 143, 153, 735, 492)
+    ✅ Fitness: 13275.4 (seed: 25042)
+Progress: 237/450 - Evaluating new design 17/214
+  🔧 Evaluating design 252: (304, 134, 80, 133, 231, 11, 10, 20, 11, 56, 49, 69, 50, 802, 279)
+    ✅ Fitness: 16186.9 (seed: 25242)
+Progress: 238/450 - Evaluating new design 18/213
+  🔧 Evaluating design 254: (119, 196, 91, 196, 107, 9, 20, 8, 23, 140, 144, 51, 53, 347, 766)
+    ✅ Fitness: 12919.6 (seed: 25442)
+Progress: 239/450 - Evaluating new design 19/212
+  🔧 Evaluating design 256: (269, 227, 224, 238, 133, 8, 20, 8, 22, 154, 155, 69, 58, 566, 363)
+    ✅ Fitness: 14085.1 (seed: 25642)
+Progress: 240/450 - Evaluating new design 20/211
+  🔧 Evaluating design 258: (235, 208, 220, 90, 103, 8, 9, 17, 9, 38, 74, 45, 136, 336, 764)
+    ✅ Fitness: 16023.8 (seed: 25842)
+Progress: 241/450 - Evaluating new design 21/210
+  🔧 Evaluating design 260: (114, 140, 88, 204, 217, 9, 24, 11, 9, 107, 59, 128, 144, 773, 326)
+    ✅ Fitness: 15954.8 (seed: 26042)
+Progress: 242/450 - Evaluating new design 22/209
+  🔧 Evaluating design 262: (301, 238, 138, 86, 169, 8, 22, 17, 8, 149, 56, 59, 57, 417, 294)
+    ✅ Fitness: 16691.5 (seed: 26242)
+Progress: 243/450 - Evaluating new design 23/208
+  🔧 Evaluating design 264: (134, 96, 212, 105, 89, 10, 21, 21, 23, 148, 59, 56, 48, 382, 701)
+    ✅ Fitness: 12966.3 (seed: 26442)
+Progress: 244/450 - Evaluating new design 24/207
+  🔧 Evaluating design 266: (143, 224, 83, 208, 222, 21, 10, 23, 17, 46, 139, 85, 141, 775, 322)
+    ✅ Fitness: 14205.6 (seed: 26642)
+Progress: 245/450 - Evaluating new design 25/206
+  🔧 Evaluating design 268: (119, 104, 150, 161, 88, 9, 23, 10, 8, 39, 66, 147, 51, 733, 376)
+    ✅ Fitness: 16168.2 (seed: 26842)
+Progress: 246/450 - Evaluating new design 26/205
+  🔧 Evaluating design 270: (278, 135, 92, 77, 106, 8, 10, 22, 8, 53, 140, 148, 47, 650, 325)
+    ✅ Fitness: 16784.2 (seed: 27042)
+Progress: 247/450 - Evaluating new design 27/204
+  🔧 Evaluating design 272: (168, 226, 225, 77, 90, 11, 24, 24, 11, 56, 145, 81, 69, 425, 351)
+    ✅ Fitness: 15224.4 (seed: 27242)
+Progress: 248/450 - Evaluating new design 28/203
+  🔧 Evaluating design 274: (315, 96, 77, 215, 72, 20, 22, 20, 15, 45, 77, 148, 46, 554, 709)
+    ✅ Fitness: 15529.1 (seed: 27442)
+Progress: 249/450 - Evaluating new design 29/202
+  🔧 Evaluating design 276: (116, 118, 100, 208, 201, 23, 10, 8, 24, 150, 135, 122, 59, 780, 723)
+    ✅ Fitness: 12938.9 (seed: 27642)
+Progress: 250/450 - Evaluating new design 30/201
+  🔧 Evaluating design 278: (286, 75, 212, 235, 186, 21, 23, 14, 15, 41, 61, 65, 141, 828, 350)
+    ✅ Fitness: 15485.7 (seed: 27842)
+Progress: 251/450 - Evaluating new design 31/200
+  🔧 Evaluating design 280: (133, 94, 223, 210, 162, 23, 14, 24, 10, 135, 84, 150, 49, 785, 315)
+    ✅ Fitness: 15837.0 (seed: 28042)
+Progress: 252/450 - Evaluating new design 32/199
+  🔧 Evaluating design 282: (293, 76, 212, 212, 204, 19, 8, 9, 9, 147, 144, 72, 66, 760, 337)
+    ✅ Fitness: 16974.9 (seed: 28242)
+Progress: 253/450 - Evaluating new design 33/198
+  🔧 Evaluating design 284: (137, 76, 217, 219, 207, 23, 9, 23, 20, 92, 142, 54, 61, 730, 730)
+    ✅ Fitness: 13493.5 (seed: 28442)
+Progress: 254/450 - Evaluating new design 34/197
+  🔧 Evaluating design 286: (302, 85, 133, 188, 184, 20, 22, 23, 8, 115, 65, 148, 156, 311, 807)
+    ✅ Fitness: 17053.2 (seed: 28642)
+Progress: 255/450 - Evaluating new design 35/196
+  🔧 Evaluating design 288: (177, 88, 209, 110, 88, 8, 22, 9, 8, 145, 144, 53, 74, 390, 334)
+    ✅ Fitness: 15867.7 (seed: 28842)
+Progress: 256/450 - Evaluating new design 36/195
+  🔧 Evaluating design 290: (121, 209, 210, 234, 201, 22, 8, 8, 10, 55, 150, 138, 61, 615, 392)
+    ✅ Fitness: 15467.2 (seed: 29042)
+Progress: 257/450 - Evaluating new design 37/194
+  🔧 Evaluating design 292: (277, 218, 223, 93, 236, 11, 11, 20, 8, 160, 60, 154, 51, 595, 708)
+    ✅ Fitness: 17199.1 (seed: 29242)
+Progress: 258/450 - Evaluating new design 38/193
+  🔧 Evaluating design 294: (303, 221, 94, 216, 208, 22, 21, 23, 13, 55, 156, 137, 124, 353, 386)
+    ✅ Fitness: 15973.8 (seed: 29442)
+Progress: 259/450 - Evaluating new design 39/192
+  🔧 Evaluating design 296: (136, 96, 239, 217, 92, 9, 11, 23, 22, 82, 65, 152, 135, 737, 372)
+    ✅ Fitness: 12963.4 (seed: 29642)
+Progress: 260/450 - Evaluating new design 40/191
+  🔧 Evaluating design 298: (300, 93, 85, 171, 105, 22, 9, 22, 15, 137, 152, 148, 149, 805, 745)
+    ✅ Fitness: 15390.4 (seed: 29842)
+Progress: 261/450 - Evaluating new design 41/190
+  🔧 Evaluating design 300: (296, 85, 234, 127, 219, 19, 22, 8, 21, 62, 57, 49, 61, 368, 748)
+    ✅ Fitness: 13821.2 (seed: 30042)
+Progress: 262/450 - Evaluating new design 42/189
+  🔧 Evaluating design 302: (303, 100, 237, 82, 158, 10, 17, 22, 11, 126, 155, 150, 51, 724, 356)
+    ✅ Fitness: 16399.3 (seed: 30242)
+Progress: 263/450 - Evaluating new design 43/188
+  🔧 Evaluating design 304: (306, 196, 212, 148, 224, 24, 11, 23, 8, 106, 60, 56, 49, 753, 765)
+    ✅ Fitness: 16979.6 (seed: 30442)
+Progress: 264/450 - Evaluating new design 44/187
+  🔧 Evaluating design 306: (205, 239, 105, 226, 222, 10, 21, 23, 20, 49, 135, 46, 49, 355, 559)
+    ✅ Fitness: 13740.9 (seed: 30642)
+Progress: 265/450 - Evaluating new design 45/186
+  🔧 Evaluating design 308: (311, 226, 87, 82, 108, 13, 24, 8, 23, 53, 78, 125, 146, 409, 410)
+    ✅ Fitness: 13930.9 (seed: 30842)
+Progress: 266/450 - Evaluating new design 46/185
+  🔧 Evaluating design 310: (298, 100, 88, 215, 228, 22, 22, 8, 23, 62, 140, 66, 149, 654, 728)
+    ✅ Fitness: 13548.4 (seed: 31042)
+Progress: 267/450 - Evaluating new design 47/184
+  🔧 Evaluating design 312: (319, 185, 105, 85, 210, 8, 23, 10, 24, 73, 105, 53, 46, 750, 748)
+    ✅ Fitness: 13352.4 (seed: 31242)
+Progress: 268/450 - Evaluating new design 48/183
+  🔧 Evaluating design 314: (308, 105, 80, 153, 97, 8, 9, 21, 10, 73, 78, 54, 160, 393, 337)
+    ✅ Fitness: 16378.4 (seed: 31442)
+Progress: 269/450 - Evaluating new design 49/182
+  🔧 Evaluating design 316: (205, 85, 86, 106, 237, 9, 10, 21, 22, 60, 103, 43, 135, 729, 312)
+    ✅ Fitness: 13708.4 (seed: 31642)
+Progress: 270/450 - Evaluating new design 50/181
+  🔧 Evaluating design 318: (320, 88, 105, 190, 239, 23, 10, 24, 16, 155, 99, 138, 50, 468, 606)
+    ✅ Fitness: 15215.1 (seed: 31842)
+Progress: 271/450 - Evaluating new design 51/180
+  🔧 Evaluating design 320: (268, 84, 74, 79, 144, 21, 18, 22, 10, 150, 49, 72, 49, 739, 774)
+    ✅ Fitness: 16846.4 (seed: 32042)
+Progress: 272/450 - Evaluating new design 52/179
+  🔧 Evaluating design 322: (120, 196, 229, 88, 233, 22, 21, 17, 12, 45, 128, 114, 51, 314, 341)
+    ✅ Fitness: 14659.5 (seed: 32242)
+Progress: 273/450 - Evaluating new design 53/178
+  🔧 Evaluating design 324: (192, 224, 92, 79, 230, 9, 23, 21, 8, 50, 89, 140, 146, 369, 357)
+    ✅ Fitness: 16304.9 (seed: 32442)
+Progress: 274/450 - Evaluating new design 54/177
+  🔧 Evaluating design 326: (305, 140, 94, 89, 211, 21, 22, 9, 10, 151, 145, 157, 147, 523, 303)
+    ✅ Fitness: 16981.6 (seed: 32642)
+Progress: 275/450 - Evaluating new design 55/176
+  🔧 Evaluating design 328: (108, 96, 192, 100, 88, 23, 21, 8, 16, 50, 57, 86, 43, 383, 749)
+    ✅ Fitness: 13577.3 (seed: 32842)
+Progress: 276/450 - Evaluating new design 56/175
+  🔧 Evaluating design 330: (119, 81, 226, 234, 120, 8, 19, 10, 10, 98, 53, 49, 151, 328, 678)
+    ✅ Fitness: 15165.0 (seed: 33042)
+Progress: 277/450 - Evaluating new design 57/174
+  🔧 Evaluating design 332: (288, 198, 109, 247, 220, 12, 21, 10, 21, 137, 59, 54, 55, 775, 328)
+    ✅ Fitness: 13969.2 (seed: 33242)
+Progress: 278/450 - Evaluating new design 58/173
+  🔧 Evaluating design 334: (298, 140, 226, 91, 144, 11, 24, 10, 23, 59, 58, 133, 49, 773, 339)
+    ✅ Fitness: 13889.6 (seed: 33442)
+Progress: 279/450 - Evaluating new design 59/172
+  🔧 Evaluating design 336: (232, 215, 84, 88, 215, 23, 17, 9, 8, 151, 51, 89, 153, 785, 739)
+    ✅ Fitness: 17107.2 (seed: 33642)
+Progress: 280/450 - Evaluating new design 60/171
+  🔧 Evaluating design 338: (131, 90, 130, 82, 144, 23, 13, 21, 23, 137, 152, 48, 131, 343, 355)
+    ✅ Fitness: 12273.7 (seed: 33842)
+Progress: 281/450 - Evaluating new design 61/170
+  🔧 Evaluating design 340: (252, 100, 76, 210, 225, 19, 9, 22, 9, 62, 63, 45, 144, 307, 755)
+    ✅ Fitness: 16175.5 (seed: 34042)
+Progress: 282/450 - Evaluating new design 62/169
+  🔧 Evaluating design 342: (108, 114, 219, 92, 198, 8, 8, 22, 9, 151, 141, 141, 133, 516, 742)
+    ✅ Fitness: 15703.2 (seed: 34242)
+Progress: 283/450 - Evaluating new design 63/168
+  🔧 Evaluating design 344: (294, 89, 88, 99, 142, 22, 9, 15, 10, 55, 132, 55, 47, 292, 304)
+    ✅ Fitness: 16375.6 (seed: 34442)
+Progress: 284/450 - Evaluating new design 64/167
+  🔧 Evaluating design 346: (272, 178, 226, 78, 188, 8, 8, 8, 22, 150, 45, 52, 66, 421, 436)
+    ✅ Fitness: 13742.8 (seed: 34642)
+Progress: 285/450 - Evaluating new design 65/166
+  🔧 Evaluating design 348: (158, 211, 222, 221, 211, 23, 18, 9, 10, 141, 146, 128, 144, 814, 333)
+    ✅ Fitness: 15984.6 (seed: 34842)
+Progress: 286/450 - Evaluating new design 66/165
+  🔧 Evaluating design 350: (280, 85, 91, 134, 219, 23, 9, 7, 13, 66, 48, 75, 46, 774, 734)
+    ✅ Fitness: 16219.3 (seed: 35042)
+Progress: 287/450 - Evaluating new design 67/164
+  🔧 Evaluating design 352: (150, 95, 108, 227, 220, 22, 10, 23, 22, 50, 74, 148, 98, 282, 319)
+    ✅ Fitness: 13141.7 (seed: 35242)
+Progress: 288/450 - Evaluating new design 68/163
+  🔧 Evaluating design 354: (150, 220, 112, 70, 209, 20, 9, 8, 24, 46, 67, 128, 109, 384, 355)
+    ✅ Fitness: 12575.6 (seed: 35442)
+Progress: 289/450 - Evaluating new design 69/162
+  🔧 Evaluating design 356: (172, 86, 180, 97, 216, 23, 20, 12, 24, 50, 136, 162, 149, 342, 387)
+    ✅ Fitness: 13396.0 (seed: 35642)
+Progress: 290/450 - Evaluating new design 70/161
+  🔧 Evaluating design 358: (172, 83, 207, 80, 85, 19, 8, 21, 21, 68, 70, 146, 49, 337, 337)
+    ✅ Fitness: 13381.9 (seed: 35842)
+Progress: 291/450 - Evaluating new design 71/160
+  🔧 Evaluating design 360: (252, 236, 202, 78, 232, 9, 8, 22, 18, 48, 153, 138, 94, 553, 738)
+    ✅ Fitness: 14191.9 (seed: 36042)
+Progress: 292/450 - Evaluating new design 72/159
+  🔧 Evaluating design 362: (295, 173, 88, 209, 231, 22, 22, 9, 22, 46, 59, 154, 52, 648, 569)
+    ✅ Fitness: 13876.5 (seed: 36242)
+Progress: 293/450 - Evaluating new design 73/158
+  🔧 Evaluating design 364: (129, 215, 237, 213, 217, 13, 9, 9, 9, 68, 131, 74, 158, 309, 341)
+    ✅ Fitness: 15060.6 (seed: 36442)
+Progress: 294/450 - Evaluating new design 74/157
+  🔧 Evaluating design 366: (256, 89, 112, 88, 115, 8, 7, 7, 23, 64, 128, 54, 48, 377, 315)
+    ✅ Fitness: 13534.9 (seed: 36642)
+Progress: 295/450 - Evaluating new design 75/156
+  🔧 Evaluating design 368: (269, 111, 205, 215, 209, 12, 19, 21, 24, 151, 161, 106, 151, 761, 384)
+    ✅ Fitness: 13081.0 (seed: 36842)
+Progress: 296/450 - Evaluating new design 76/155
+  🔧 Evaluating design 370: (248, 234, 128, 218, 109, 7, 12, 11, 8, 48, 50, 120, 66, 797, 768)
+    ✅ Fitness: 16750.4 (seed: 37042)
+Progress: 297/450 - Evaluating new design 77/154
+  🔧 Evaluating design 372: (305, 79, 174, 112, 91, 7, 15, 23, 22, 131, 51, 118, 150, 776, 723)
+    ✅ Fitness: 13794.9 (seed: 37242)
+Progress: 298/450 - Evaluating new design 78/153
+  🔧 Evaluating design 374: (150, 71, 96, 214, 232, 12, 23, 10, 22, 58, 69, 136, 140, 311, 743)
+    ✅ Fitness: 12882.4 (seed: 37442)
+Progress: 299/450 - Evaluating new design 79/152
+  🔧 Evaluating design 376: (253, 88, 72, 71, 207, 15, 22, 23, 9, 60, 79, 45, 140, 728, 742)
+    ✅ Fitness: 16760.9 (seed: 37642)
+Progress: 300/450 - Evaluating new design 80/151
+  🔧 Evaluating design 378: (279, 229, 217, 163, 68, 23, 8, 8, 20, 111, 92, 149, 154, 490, 742)
+    ✅ Fitness: 14699.3 (seed: 37842)
+Progress: 301/450 - Evaluating new design 81/150
+  🔧 Evaluating design 380: (301, 228, 191, 129, 218, 24, 9, 20, 23, 120, 126, 58, 155, 377, 311)
+    ✅ Fitness: 13582.2 (seed: 38042)
+Progress: 302/450 - Evaluating new design 82/149
+  🔧 Evaluating design 382: (181, 235, 116, 238, 88, 17, 10, 24, 24, 103, 51, 143, 47, 385, 343)
+    ✅ Fitness: 13194.5 (seed: 38242)
+Progress: 303/450 - Evaluating new design 83/148
+  🔧 Evaluating design 384: (134, 113, 101, 213, 80, 13, 21, 20, 7, 50, 159, 54, 146, 399, 587)
+    ✅ Fitness: 16183.0 (seed: 38442)
+Progress: 304/450 - Evaluating new design 84/147
+  🔧 Evaluating design 386: (281, 92, 218, 171, 221, 8, 23, 24, 11, 140, 47, 150, 138, 715, 450)
+    ✅ Fitness: 16020.8 (seed: 38642)
+Progress: 305/450 - Evaluating new design 85/146
+  🔧 Evaluating design 388: (105, 121, 89, 98, 91, 9, 15, 11, 7, 153, 140, 71, 146, 360, 754)
+    ✅ Fitness: 16183.6 (seed: 38842)
+Progress: 306/450 - Evaluating new design 86/145
+  🔧 Evaluating design 390: (127, 180, 236, 96, 197, 7, 8, 13, 23, 146, 149, 53, 146, 656, 732)
+    ✅ Fitness: 12993.6 (seed: 39042)
+Progress: 307/450 - Evaluating new design 87/144
+  🔧 Evaluating design 392: (121, 91, 91, 221, 99, 24, 8, 12, 21, 55, 130, 141, 57, 365, 533)
+    ✅ Fitness: 13296.2 (seed: 39242)
+Progress: 308/450 - Evaluating new design 88/143
+  🔧 Evaluating design 394: (120, 211, 228, 225, 214, 8, 21, 22, 22, 119, 128, 147, 126, 708, 773)
+    ✅ Fitness: 12745.6 (seed: 39442)
+Progress: 309/450 - Evaluating new design 89/142
+  🔧 Evaluating design 396: (283, 219, 204, 232, 96, 8, 10, 20, 22, 60, 129, 104, 153, 344, 733)
+    ✅ Fitness: 13719.7 (seed: 39642)
+Progress: 310/450 - Evaluating new design 90/141
+  🔧 Evaluating design 398: (292, 226, 76, 94, 224, 13, 23, 24, 10, 57, 146, 79, 54, 788, 587)
+    ✅ Fitness: 16814.2 (seed: 39842)
+Progress: 311/450 - Evaluating new design 91/140
+  🔧 Evaluating design 400: (128, 129, 82, 104, 71, 21, 21, 21, 22, 143, 142, 142, 66, 323, 785)
+    ✅ Fitness: 13047.5 (seed: 40042)
+Progress: 312/450 - Evaluating new design 92/139
+  🔧 Evaluating design 402: (154, 205, 162, 208, 113, 7, 14, 22, 8, 137, 152, 140, 46, 309, 286)
+    ✅ Fitness: 15960.5 (seed: 40242)
+Progress: 313/450 - Evaluating new design 93/138
+  🔧 Evaluating design 404: (132, 95, 129, 95, 88, 8, 23, 12, 11, 73, 51, 55, 150, 760, 722)
+    ✅ Fitness: 16228.8 (seed: 40442)
+Progress: 314/450 - Evaluating new design 94/137
+  🔧 Evaluating design 406: (245, 121, 187, 75, 239, 13, 8, 21, 21, 152, 85, 149, 153, 327, 322)
+    ✅ Fitness: 13493.1 (seed: 40642)
+Progress: 315/450 - Evaluating new design 95/136
+  🔧 Evaluating design 408: (298, 92, 165, 190, 92, 22, 8, 24, 24, 67, 67, 55, 148, 663, 287)
+    ✅ Fitness: 13571.9 (seed: 40842)
+Progress: 316/450 - Evaluating new design 96/135
+  🔧 Evaluating design 410: (133, 75, 130, 82, 203, 9, 23, 8, 22, 132, 48, 143, 52, 448, 647)
+    ✅ Fitness: 13332.8 (seed: 41042)
+Progress: 317/450 - Evaluating new design 97/134
+  🔧 Evaluating design 412: (297, 197, 188, 234, 78, 9, 9, 21, 8, 156, 77, 107, 147, 799, 750)
+    ✅ Fitness: 16729.3 (seed: 41242)
+Progress: 318/450 - Evaluating new design 98/133
+  🔧 Evaluating design 414: (298, 160, 92, 221, 203, 7, 11, 8, 11, 61, 145, 147, 160, 638, 362)
+    ✅ Fitness: 16187.6 (seed: 41442)
+Progress: 319/450 - Evaluating new design 99/132
+  🔧 Evaluating design 416: (304, 231, 231, 212, 118, 23, 22, 12, 11, 129, 47, 110, 54, 739, 320)
+    ✅ Fitness: 16507.6 (seed: 41642)
+Progress: 320/450 - Evaluating new design 100/131
+  🔧 Evaluating design 418: (304, 191, 232, 200, 102, 8, 23, 8, 10, 122, 52, 152, 153, 623, 687)
+    ✅ Fitness: 16437.3 (seed: 41842)
+Progress: 321/450 - Evaluating new design 101/130
+  🔧 Evaluating design 420: (133, 213, 81, 227, 218, 22, 17, 21, 9, 53, 45, 140, 53, 693, 693)
+    ✅ Fitness: 15946.5 (seed: 42042)
+Progress: 322/450 - Evaluating new design 102/129
+  🔧 Evaluating design 422: (275, 86, 152, 216, 70, 8, 11, 7, 22, 135, 153, 144, 139, 366, 415)
+    ✅ Fitness: 13587.7 (seed: 42242)
+Progress: 323/450 - Evaluating new design 103/128
+  🔧 Evaluating design 424: (304, 202, 84, 102, 185, 20, 8, 8, 10, 154, 154, 82, 43, 736, 729)
+    ✅ Fitness: 17100.2 (seed: 42442)
+Progress: 324/450 - Evaluating new design 104/127
+  🔧 Evaluating design 426: (136, 235, 85, 85, 141, 21, 24, 8, 19, 149, 62, 121, 131, 391, 348)
+    ✅ Fitness: 13896.3 (seed: 42642)
+Progress: 325/450 - Evaluating new design 105/126
+  🔧 Evaluating design 428: (221, 88, 237, 82, 76, 21, 9, 10, 22, 153, 78, 77, 49, 738, 336)
+    ✅ Fitness: 14145.0 (seed: 42842)
+Progress: 326/450 - Evaluating new design 106/125
+  🔧 Evaluating design 430: (146, 198, 77, 109, 102, 22, 8, 20, 22, 133, 58, 147, 43, 772, 736)
+    ✅ Fitness: 12931.2 (seed: 43042)
+Progress: 327/450 - Evaluating new design 107/124
+  🔧 Evaluating design 432: (291, 86, 232, 205, 83, 8, 22, 23, 10, 51, 68, 74, 78, 322, 593)
+    ✅ Fitness: 16294.8 (seed: 43242)
+Progress: 328/450 - Evaluating new design 108/123
+  🔧 Evaluating design 434: (305, 222, 81, 239, 102, 14, 22, 11, 21, 64, 143, 62, 147, 724, 322)
+    ✅ Fitness: 14292.0 (seed: 43442)
+Progress: 329/450 - Evaluating new design 109/122
+  🔧 Evaluating design 436: (307, 121, 215, 227, 88, 23, 16, 23, 13, 136, 148, 158, 145, 383, 337)
+    ✅ Fitness: 15521.5 (seed: 43642)
+Progress: 330/450 - Evaluating new design 110/121
+  🔧 Evaluating design 438: (145, 227, 98, 207, 220, 23, 23, 23, 9, 145, 154, 59, 144, 405, 551)
+    ✅ Fitness: 15994.8 (seed: 43842)
+Progress: 331/450 - Evaluating new design 111/120
+  🔧 Evaluating design 440: (245, 90, 95, 222, 209, 23, 9, 9, 23, 116, 60, 60, 152, 351, 335)
+    ✅ Fitness: 13531.4 (seed: 44042)
+Progress: 332/450 - Evaluating new design 112/119
+  🔧 Evaluating design 442: (303, 94, 154, 211, 178, 7, 22, 24, 23, 147, 51, 58, 136, 333, 440)
+    ✅ Fitness: 13352.9 (seed: 44242)
+Progress: 333/450 - Evaluating new design 113/118
+  🔧 Evaluating design 444: (117, 223, 214, 114, 202, 17, 23, 8, 23, 110, 56, 67, 52, 774, 765)
+    ✅ Fitness: 12868.6 (seed: 44442)
+Progress: 334/450 - Evaluating new design 114/117
+  🔧 Evaluating design 446: (106, 217, 222, 84, 97, 21, 10, 13, 20, 141, 156, 79, 46, 350, 758)
+    ✅ Fitness: 13119.2 (seed: 44642)
+Progress: 335/450 - Evaluating new design 115/116
+  🔧 Evaluating design 448: (127, 230, 207, 114, 112, 12, 22, 22, 10, 147, 60, 63, 148, 347, 748)
+    ✅ Fitness: 15396.8 (seed: 44842)
+Progress: 336/450 - Evaluating new design 116/115
+  🔧 Evaluating design 450: (118, 108, 234, 109, 103, 20, 22, 21, 7, 58, 120, 83, 152, 778, 358)
+    ✅ Fitness: 16315.1 (seed: 45042)
+Progress: 337/450 - Evaluating new design 117/114
+  🔧 Evaluating design 452: (109, 96, 175, 208, 89, 24, 10, 21, 19, 148, 134, 112, 157, 356, 775)
+    ✅ Fitness: 13204.7 (seed: 45242)
+Progress: 338/450 - Evaluating new design 118/113
+  🔧 Evaluating design 454: (138, 209, 225, 180, 91, 23, 10, 19, 22, 58, 49, 50, 103, 778, 325)
+    ✅ Fitness: 13493.7 (seed: 45442)
+Progress: 339/450 - Evaluating new design 119/112
+  🔧 Evaluating design 456: (300, 218, 99, 198, 217, 7, 22, 11, 10, 57, 54, 83, 151, 727, 746)
+    ✅ Fitness: 16774.8 (seed: 45642)
+Progress: 340/450 - Evaluating new design 120/111
+  🔧 Evaluating design 458: (302, 71, 217, 206, 103, 22, 23, 14, 23, 157, 138, 133, 65, 747, 695)
+    ✅ Fitness: 13934.2 (seed: 45842)
+Progress: 341/450 - Evaluating new design 121/110
+  🔧 Evaluating design 460: (286, 89, 103, 146, 196, 11, 21, 7, 23, 131, 68, 141, 157, 770, 292)
+    ✅ Fitness: 13850.1 (seed: 46042)
+Progress: 342/450 - Evaluating new design 122/109
+  🔧 Evaluating design 462: (139, 121, 214, 223, 93, 8, 10, 12, 20, 153, 52, 144, 147, 320, 366)
+    ✅ Fitness: 13222.4 (seed: 46242)
+Progress: 343/450 - Evaluating new design 123/108
+  🔧 Evaluating design 464: (295, 87, 144, 169, 82, 21, 20, 22, 10, 153, 50, 46, 136, 750, 342)
+    ✅ Fitness: 16686.6 (seed: 46442)
+Progress: 344/450 - Evaluating new design 124/107
+  🔧 Evaluating design 466: (155, 221, 189, 222, 225, 18, 11, 21, 9, 147, 90, 50, 56, 283, 302)
+    ✅ Fitness: 15981.5 (seed: 46642)
+Progress: 345/450 - Evaluating new design 125/106
+  🔧 Evaluating design 468: (115, 161, 103, 83, 216, 20, 7, 8, 10, 133, 145, 62, 152, 681, 311)
+    ✅ Fitness: 15714.4 (seed: 46842)
+Progress: 346/450 - Evaluating new design 126/105
+  🔧 Evaluating design 470: (293, 91, 229, 82, 208, 12, 10, 22, 23, 59, 55, 128, 58, 774, 693)
+    ✅ Fitness: 13530.7 (seed: 47042)
+Progress: 347/450 - Evaluating new design 127/104
+  🔧 Evaluating design 472: (304, 192, 142, 250, 211, 10, 8, 20, 10, 151, 42, 145, 66, 565, 322)
+    ✅ Fitness: 16390.9 (seed: 47242)
+Progress: 348/450 - Evaluating new design 128/103
+  🔧 Evaluating design 474: (296, 222, 210, 210, 89, 22, 9, 12, 23, 119, 141, 51, 68, 776, 745)
+    ✅ Fitness: 13590.7 (seed: 47442)
+Progress: 349/450 - Evaluating new design 129/102
+  🔧 Evaluating design 476: (324, 174, 99, 85, 220, 20, 11, 9, 8, 49, 145, 53, 153, 709, 592)
+    ✅ Fitness: 17161.9 (seed: 47642)
+Progress: 350/450 - Evaluating new design 130/101
+  🔧 Evaluating design 478: (307, 234, 89, 76, 200, 21, 21, 18, 21, 124, 144, 154, 66, 326, 798)
+    ✅ Fitness: 14344.2 (seed: 47842)
+Progress: 351/450 - Evaluating new design 131/100
+  🔧 Evaluating design 480: (193, 230, 117, 96, 228, 9, 9, 22, 22, 56, 62, 54, 57, 565, 754)
+    ✅ Fitness: 13512.0 (seed: 48042)
+Progress: 352/450 - Evaluating new design 132/99
+  🔧 Evaluating design 482: (121, 165, 203, 93, 86, 10, 12, 22, 9, 146, 153, 73, 52, 778, 727)
+    ✅ Fitness: 15920.0 (seed: 48242)
+Progress: 353/450 - Evaluating new design 133/98
+  🔧 Evaluating design 484: (300, 218, 197, 108, 81, 21, 22, 21, 24, 51, 58, 66, 70, 747, 771)
+    ✅ Fitness: 13278.0 (seed: 48442)
+Progress: 354/450 - Evaluating new design 134/97
+  🔧 Evaluating design 486: (242, 97, 219, 73, 85, 8, 24, 20, 23, 142, 135, 139, 158, 445, 504)
+    ✅ Fitness: 13231.3 (seed: 48642)
+Progress: 355/450 - Evaluating new design 135/96
+  🔧 Evaluating design 488: (277, 234, 208, 220, 80, 14, 22, 8, 19, 129, 58, 45, 153, 427, 326)
+    ✅ Fitness: 14609.5 (seed: 48842)
+Progress: 356/450 - Evaluating new design 136/95
+  🔧 Evaluating design 490: (320, 199, 218, 197, 175, 23, 22, 10, 7, 73, 149, 140, 70, 281, 524)
+    ✅ Fitness: 17555.7 (seed: 49042)
+Progress: 357/450 - Evaluating new design 137/94
+  🔧 Evaluating design 492: (158, 89, 82, 86, 86, 9, 16, 23, 21, 50, 66, 146, 137, 672, 334)
+    ✅ Fitness: 13761.6 (seed: 49242)
+Progress: 358/450 - Evaluating new design 138/93
+  🔧 Evaluating design 494: (117, 91, 108, 89, 220, 20, 20, 23, 20, 157, 62, 46, 123, 604, 300)
+    ✅ Fitness: 13842.1 (seed: 49442)
+Progress: 359/450 - Evaluating new design 139/92
+  🔧 Evaluating design 496: (275, 83, 214, 206, 236, 13, 23, 21, 10, 143, 145, 49, 66, 807, 550)
+
+====================================
+CPU Time used: 88:55:35
+CPU Percent: 146%
+Memory usage: 3419820kb
+Approx Power usage: 1.067
+Walltime usage: 68:32:51
+
+====================================
