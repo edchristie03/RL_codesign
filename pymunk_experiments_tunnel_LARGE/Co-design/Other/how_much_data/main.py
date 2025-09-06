@@ -993,7 +993,7 @@ def get_next_study_id():
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 3  # 1: Run new study, 2: Analyze existing study 3: Analyse incomplete study 4: Plot fitness distribution
+    OPTION = 1  # 1: Run new study, 2: Analyze existing study 3: Analyse incomplete study 4: Plot fitness distribution
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()

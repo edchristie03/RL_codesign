@@ -2310,7 +2310,7 @@ def run_controlled_comparison(base_experiment_id, n_runs=3):
     baseline_results = []
 
     # Use same seeds for both methods to ensure fair comparison
-    base_seeds = [49 + i for i in range(n_runs)]
+    base_seeds = [51 + i for i in range(n_runs)]
 
     for run in range(n_runs):
         seed = base_seeds[run]

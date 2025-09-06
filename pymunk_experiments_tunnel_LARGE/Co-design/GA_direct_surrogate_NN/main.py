@@ -42,7 +42,7 @@ algo.BOUNDS = {
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 10  # 1: Run optimization with surrogate,
+    OPTION = 6  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
@@ -103,7 +103,7 @@ if __name__ == "__main__":
         # Run comparison study
         base_experiment_id = algo.get_next_comparison_experiment_id()
         print(f"🔬 Starting comparison study (base ID: {base_experiment_id})")
-        N_COMPARISON_RUNS = 3
+        N_COMPARISON_RUNS = 2
         surrogate_results, baseline_results = algo.run_controlled_comparison(base_experiment_id, n_runs=N_COMPARISON_RUNS)
 
     elif OPTION == 7:
