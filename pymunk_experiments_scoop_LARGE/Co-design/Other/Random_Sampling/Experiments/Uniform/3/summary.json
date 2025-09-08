@@ -1,0 +1,11 @@
+{
+  "100": {
+    "mean_fitness": 222152.515625,
+    "std_fitness": 94889.9609375,
+    "best_fitness": 593377.9375,
+    "worst_fitness": 72.84186553955078,
+    "success_rate": 1.0,
+    "total_designs": 100,
+    "valid_designs": 100
+  }
+}
