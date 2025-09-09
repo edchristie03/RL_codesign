@@ -354,6 +354,51 @@ def plot_results_only_square(results, experiment_id):
 
     print(f"Square plots saved to {results_dir}/square_results_plot.png")
 
+def plot_results_square_fitness_only(results, experiment_id):
+    """Plot mean and std of fitness for square design only - optimized for LaTeX"""
+    results_dir = f"Experiments/{experiment_id}/results"
+    os.makedirs(results_dir, exist_ok=True)
+
+    # Extract only square results
+    if 'Square' not in results:
+        print("Warning: No 'square' results found in data")
+        return
+
+    square_data = results['Square']
+    designs = list(square_data.keys())
+
+    # Calculate means and stds for square designs
+    fitness_means = []
+    fitness_stds = []
+
+    for design in designs:
+        design_data = square_data[design]
+        fitness_values = [run_data['fitness'] for run_data in design_data['runs']]
+
+        fitness_means.append(np.mean(fitness_values))
+        fitness_stds.append(np.std(fitness_values))
+
+    design_indices = range(len(designs))
+
+    # Create single plot optimized for LaTeX
+    fig, ax = plt.subplots(1, 1, figsize=(6, 4.5))
+
+    # Plot fitness
+    ax.errorbar(design_indices, fitness_means, yerr=fitness_stds,
+                marker='o', capsize=4, capthick=2, linewidth=2, markersize=6)
+    ax.set_title('Fitness for 10 Different Designs Each \n Averaged over 10 Seeded Training Runs', fontweight='bold', fontsize=14)  # Reduced from 20
+    ax.set_xlabel('Design Index', fontsize=13)  # Reduced from 20
+    ax.set_ylabel('Fitness', fontsize=13)  # Reduced from 20
+    ax.set_xticks(design_indices)
+    ax.tick_params(axis='both', which='major', labelsize=11)  # Reduced from 20
+    ax.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig(f"{results_dir}/square_fitness_only_plot.png", dpi=300, bbox_inches='tight')
+    plt.show()
+
+    print(f"Square fitness plot saved to {results_dir}/square_fitness_only_plot.png")
+
 def set_seeds(seed=42):
     """Set random seeds for reproducibility"""
     random.seed(seed)
@@ -460,4 +505,4 @@ if __name__ == "__main__":
 
 
 
-    plot_results_only_square(results, experiment_id)
+    plot_results_square_fitness_only(results, experiment_id)

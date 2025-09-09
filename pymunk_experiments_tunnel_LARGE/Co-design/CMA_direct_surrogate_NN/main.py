@@ -60,7 +60,7 @@ algo.CMAES_SIGMA = [
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 6  # 1: Run optimization with surrogate,
+    OPTION = 2  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
@@ -69,6 +69,8 @@ if __name__ == "__main__":
                 # 7: Run optimization without surrogate
                 # 8: Run optimization without surrogate over different shapes
                 # 9: Average comparison over seeds
+                # 10: Exploration analysis of surrogate vs baseline
+                # 11: Average surrogate spearman over seeds
 
     if OPTION == 1:
         experiment_id = algo.get_next_experiment_id()
@@ -89,9 +91,10 @@ if __name__ == "__main__":
         if experiment_id < 0:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Comparisons/4/surrogate_run0"
-            print(f"Testing best design from experiment {experiment_id}")
-            algo.test_best_design(experiment_id)
+            for run in range(9):
+                experiment_id = f"Comparisons/3/surrogate_run{run}"
+                print(f"Testing best design from experiment {experiment_id}")
+                algo.test_best_design(experiment_id)
 
     elif OPTION == 3:
         experiment_id = algo.get_next_experiment_id() - 1
@@ -107,7 +110,7 @@ if __name__ == "__main__":
         if experiment_id < 0:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Comparisons/1/surrogate_run2"
+            experiment_id = f"Comparisons/3/surrogate_run2"
             print(f"Analyzing surrogate predictions from experiment {experiment_id}")
             algo.analyze_surrogate_predictions(experiment_id)
 
@@ -169,34 +172,31 @@ if __name__ == "__main__":
     elif OPTION == 9:
 
         experiment_id = f"Comparisons/3/"
-        algo.average_comparison_seeds_cmaes(experiment_id, n_runs=8)
-
+        algo.average_comparison_seeds_cmaes(experiment_id, n_runs=9)
 
     elif OPTION == 10:
 
         experiment_id = f"Comparisons/3/"
 
         # # Check how many runs are in the experiment
-
-        # algo.calculate_design_space_explored(experiment_id, n_runs=6)
-
         analyzer = algo.ExplorationAnalysis()
 
         # Load and analyze
-
-        surrogate_metrics, baseline_metrics, random_metrics = analyzer.load_and_analyze(experiment_id, n_runs=8)
+        surrogate_metrics, baseline_metrics, random_metrics, random_uniform_metrics = analyzer.load_and_analyze(experiment_id, n_runs=9)
 
         if not surrogate_metrics or not baseline_metrics:
             print("No data found - check your experiment paths")
 
         # Create comparison
-
-        stats_data, raw_values = analyzer.create_simple_comparison(surrogate_metrics, baseline_metrics, random_metrics)
+        stats_data, raw_values = analyzer.create_simple_comparison(surrogate_metrics, baseline_metrics, random_metrics, random_uniform_metrics)
 
         # Plot results
-
         fig = analyzer.plot_simple_comparison(stats_data, raw_values, experiment_id)
 
         # Print summary
-
         analyzer.print_simple_summary(stats_data)
+
+    elif OPTION == 11:
+
+        experiment_id = f"Comparisons/3"
+        algo.average_spearman_over_seeds(experiment_id, n_seeds=9)

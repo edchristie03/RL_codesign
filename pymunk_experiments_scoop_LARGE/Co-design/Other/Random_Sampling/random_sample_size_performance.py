@@ -484,15 +484,15 @@ class RandomSamplingExperiment:
             else:
                 print(f"   📈 Still improving: Average improvement in last 2 steps = {avg_recent_improvement:.1f}")
 
-def average_over_seeds():
+def average_over_seeds(type='Uniform'):
 
     final_results = {'10': {'mean_fitness': [], 'best_fitness': []}, '30': {'mean_fitness': [], 'best_fitness': []},
                      '50': {'mean_fitness': [], 'best_fitness': []}, '70': {'mean_fitness': [], 'best_fitness': []},
                      '100': {'mean_fitness': [], 'best_fitness': []}}
 
-    for f in os.listdir("Experiments/Clustered"):
+    for f in os.listdir(f"Experiments/{type}"):
 
-        results_path = f"Experiments/Clustered/{f}/summary.json"
+        results_path = f"Experiments/{type}/{f}/summary.json"
 
         try:
 
@@ -530,30 +530,32 @@ def average_over_seeds():
 
     sample_sizes = [str(n) for n in sample_sizes]
 
-    # Create single plot
-    fig, ax = plt.subplots(1, 1, figsize=(14, 9))
+    # Create single plot optimized for LaTeX side-by-side placement
+    fig, ax = plt.subplots(1, 1, figsize=(6, 4.5))  # Smaller, better aspect ratio
 
     # Plot mean fitness with error bars
     ax.errorbar(sample_sizes, mean_fitness_means, yerr=mean_fitness_stds,
-                marker='o', capsize=5, linewidth=2, markersize=8,
+                marker='o', capsize=4, linewidth=2, markersize=6,
                 label='Mean ± Std', color='blue', alpha=0.7)
 
     # Plot best fitness
-    ax.errorbar(sample_sizes, best_fitness_means, yerr=best_fitness_stds, marker='o', capsize=5, linewidth=2, markersize=8, color='red', label='Best Fitness ± Std',
-            alpha=0.7)
+    ax.errorbar(sample_sizes, best_fitness_means, yerr=best_fitness_stds,
+                marker='s', linewidth=2, markersize=6, color='red',
+                label='Best Fitness', alpha=0.8)
 
-    ax.set_xlabel('Number of Samples', fontsize=20)
-    ax.set_ylabel('Fitness', fontsize=20)
-    ax.set_title(f'Performance at Different Random Sample Sizes Averaged over 10 Seeds', fontsize=20, fontweight='bold')
-    ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
+    ax.set_xlabel('Number of Samples', fontsize=14)
+    ax.set_ylabel('Fitness', fontsize=14)
+    ax.set_title('Performance at Different Random Sample Sizes\nAveraged over 10 seeds',
+                 fontsize=12, fontweight='bold')  # Smaller title, split into 2 lines
+    ax.tick_params(axis='both', which='major', labelsize=12)
     ax.set_ylim(200000, 550000)
     ax.grid(True, alpha=0.3)
-    ax.legend(fontsize=20, loc='lower left')
+    ax.legend(fontsize=11, loc='lower left')
 
     plt.tight_layout()
 
-    # Save plot
-    plot_path = f"Experiments/Clustered/seed_averaged_sampling_results.png"
+    # Save plot with high DPI for crisp text
+    plot_path = f"Experiments/{type}/seed_averaged_sampling_results.png"
     plt.savefig(plot_path, dpi=300, bbox_inches='tight')
     print(f"📈 Results plot saved to: {plot_path}")
     plt.show()
@@ -613,4 +615,4 @@ if __name__ == "__main__":
 
     elif OPTION == 3:
         # Average over multiple seeds
-        average_over_seeds()
+        average_over_seeds(type='Uniform')

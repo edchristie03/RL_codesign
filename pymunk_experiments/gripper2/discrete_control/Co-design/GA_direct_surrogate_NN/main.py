@@ -69,9 +69,9 @@ if __name__ == "__main__":
         if experiment_id < 1:
             print("No experiments found. Run optimization first.")
         else:
-            experiment_id = f"Baseline/1/"
+            experiment_id = f"Baseline/2"
             print(f"Analyzing results from experiment {experiment_id}")
-            algo.vertex = []
+            # algo.vertex = []
             algo.analyze_results(experiment_id)
 
     elif OPTION == 4:

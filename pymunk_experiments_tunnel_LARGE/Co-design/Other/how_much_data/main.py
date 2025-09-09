@@ -51,7 +51,7 @@ shape_name, vertex = "Equi Triangle", [(-30, -30), (30, -30), (0, 30)]
 # Study Parameters
 TOTAL_DATASET_SIZE = 450  # Total designs to evaluate for the study
 TEST_SET_SIZE = 50  # Hold out for final testing
-SAMPLE_SIZES = [10, 20, 30, 40, 50, 75, 100, 150, 200]#, 300, 400]  # Sample sizes to test
+SAMPLE_SIZES = [10, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
 N_RANDOM_SEEDS = 10  # Number of random seeds for each sample size
 VALIDATION_SPLIT = 0.2  # Validation split for early stopping
 MASTER_SEED = 42  # Master seed for reproducibility
@@ -614,6 +614,17 @@ class SampleSizeStudy:
             dropout_rate=NN_DROPOUT
         )
 
+        # # Plot fitness distribution
+        # plt.figure(figsize=(8, 5))
+        # plt.hist(y_train, bins=30, color='blue', edgecolor='black', alpha=0.7)
+        # plt.title(f'Train Fitness Distribution - Sample Size {sample_size} Seed: {seed}', fontsize=16)
+        # plt.xlabel('Fitness', fontsize=14)
+        # plt.ylabel('Number of Designs', fontsize=14)
+        # plt.grid(axis='y', alpha=0.3)
+        # plt.tight_layout()
+        # plt.show()
+
+
         surrogate.fit(X_train, y_train, X_val, y_val,
                      epochs=NN_EPOCHS, batch_size=NN_BATCH_SIZE,
                      learning_rate=NN_LEARNING_RATE, verbose=False)
@@ -990,10 +1001,279 @@ def get_next_study_id():
     existing_ids = [int(f) for f in os.listdir("Studies") if f.isdigit()]
     return max(existing_ids, default=0) + 1
 
+def get_dataset_from_surrogate_runs():
+
+    dataset = []
+    for run in range(9):
+
+        surrogate_path = f'../../CMA_direct_surrogate_NN/Experiments/Comparisons/3/surrogate_run{run}/evolution_data/final_results.pkl'
+
+        with open(surrogate_path, 'rb') as f:
+            results = pickle.load(f)
+
+        trained_designs_dict = results['trained_designs']
+
+        for design in trained_designs_dict.keys():
+            fitness = trained_designs_dict[design]['fitness']
+            dataset.append((design, fitness))
+
+    return dataset
+
+def load_and_analyse_two_studies(study_id1, study_id2, study1_label="Reach (High dimensions)", study2_label="Grasp (Low dimensions)"):
+    """Load and analyze results from two completed studies, plotting them together for comparison"""
+
+    def process_study_data(results):
+        """Helper function to process study results into statistics"""
+        if not results:
+            return None
+
+        # Group results by sample size
+        sample_size_groups = {}
+        for result in results:
+            size = result['sample_size']
+            if size not in sample_size_groups:
+                sample_size_groups[size] = []
+            sample_size_groups[size].append(result)
+
+        # Calculate statistics for each sample size
+        sample_sizes = sorted(sample_size_groups.keys())
+        mean_mae, std_mae = [], []
+        mean_r2, std_r2 = [], []
+        mean_rel_error, std_rel_error = [], []
+        mean_spearman, std_spearman = [], []
+
+        for size in sample_sizes:
+            results_for_size = sample_size_groups[size]
+
+            maes = [r['mae'] for r in results_for_size]
+            r2s = [r['r2'] for r in results_for_size]
+            rel_errors = [r['mean_relative_error'] for r in results_for_size]
+
+            mean_mae.append(np.mean(maes))
+            std_mae.append(np.std(maes))
+            mean_r2.append(np.mean(r2s))
+            std_r2.append(np.std(r2s))
+            mean_rel_error.append(np.mean(rel_errors))
+            std_rel_error.append(np.std(rel_errors))
+
+            # Calculate Spearman correlations
+            spearman_correlations = []
+            for result in results_for_size:
+                actual = result['test_actual']
+                predicted = result['test_predictions']
+                if len(actual) > 1:
+                    from scipy.stats import spearmanr
+                    corr, p_value = spearmanr(actual, predicted)
+                    if not np.isnan(corr):
+                        spearman_correlations.append(corr)
+
+            if spearman_correlations:
+                mean_spearman.append(np.mean(spearman_correlations))
+                std_spearman.append(np.std(spearman_correlations))
+            else:
+                mean_spearman.append(np.nan)
+                std_spearman.append(np.nan)
+
+        return {
+            'sample_sizes': sample_sizes,
+            'mean_mae': mean_mae, 'std_mae': std_mae,
+            'mean_r2': mean_r2, 'std_r2': std_r2,
+            'mean_rel_error': mean_rel_error, 'std_rel_error': std_rel_error,
+            'mean_spearman': mean_spearman, 'std_spearman': std_spearman
+        }
+
+    # Load both studies
+    results_path1 = f"Studies/2/data/sample_size_results.pkl"
+    with open(results_path1, 'rb') as f:
+        results1 = pickle.load(f)
+
+    results_path2 = f"../../../../pymunk_experiments/gripper2/discrete_control/Co-design/Other/how_much_data/Studies/1/data/sample_size_results.pkl"
+    with open(results_path2, 'rb') as f:
+        results2 = pickle.load(f)
+
+
+
+    if results1 is None or results2 is None:
+        print("Failed to load one or both studies!")
+        return
+
+    # Process both studies
+    data1 = process_study_data(results1)
+    data2 = process_study_data(results2)
+
+    if data1 is None or data2 is None:
+        print("Failed to process one or both studies!")
+        return
+
+    print(f"\n=== COMPARING STUDIES: {study1_label} vs {study2_label} ===")
+
+    # Create comparison visualizations - Only normalized metrics
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))  # Optimized for LaTeX
+    # fig.suptitle(f'Surrogate Model Performance Comparison', fontsize=14)
+
+    # Plot 1: R² vs Sample Size
+    axes[0].errorbar(data1['sample_sizes'], data1['mean_r2'], yerr=data1['std_r2'],
+                     marker='o', capsize=4, label=study1_label, alpha=0.8, linewidth=2, markersize=6, color='blue')
+    axes[0].errorbar(data2['sample_sizes'], data2['mean_r2'], yerr=data2['std_r2'],
+                     marker='s', capsize=4, label=study2_label, alpha=0.8, linewidth=2, markersize=6, color='red')
+    axes[0].set_xlabel('Training Sample Size', fontsize=12)
+    axes[0].set_ylabel('R² Score', fontsize=12)
+    axes[0].set_title('Model Fit vs Sample Size', fontsize=13, fontweight='bold')
+    axes[0].grid(True, alpha=0.3)
+    axes[0].axhline(y=0.8, color='green', linestyle='--', alpha=0.7, label='Good Fit (R²=0.8)')
+    axes[0].axhline(y=0.6, color='orange', linestyle='--', alpha=0.7, label='Moderate Fit (R²=0.6)')
+    axes[0].legend(fontsize=10)
+    axes[0].tick_params(axis='both', which='major', labelsize=10)
+    axes[0].set_ylim([-0.1, 1.05])
+
+    # Plot 2: Spearman Correlation vs Sample Size
+    # Filter out NaN values for plotting
+    valid_spearman1 = [(s, m, std) for s, m, std in
+                       zip(data1['sample_sizes'], data1['mean_spearman'], data1['std_spearman']) if not np.isnan(m)]
+    valid_spearman2 = [(s, m, std) for s, m, std in
+                       zip(data2['sample_sizes'], data2['mean_spearman'], data2['std_spearman']) if not np.isnan(m)]
+
+    if valid_spearman1:
+        sizes1, means1, stds1 = zip(*valid_spearman1)
+        axes[1].errorbar(sizes1, means1, yerr=stds1, marker='o', capsize=4,
+                         label=study1_label, alpha=0.8, linewidth=2, markersize=6, color='blue')
+
+    if valid_spearman2:
+        sizes2, means2, stds2 = zip(*valid_spearman2)
+        axes[1].errorbar(sizes2, means2, yerr=stds2, marker='s', capsize=4,
+                         label=study2_label, alpha=0.8, linewidth=2, markersize=6, color='red')
+
+    axes[1].set_xlabel('Training Sample Size', fontsize=12)
+    axes[1].set_ylabel('Spearman Rank Correlation', fontsize=12)
+    axes[1].set_title('Ranking Performance vs Sample Size', fontsize=13, fontweight='bold')
+    axes[1].grid(True, alpha=0.3)
+    axes[1].axhline(y=0.8, color='green', linestyle='--', alpha=0.7, label='Excellent Ranking (ρ=0.8)')
+    axes[1].axhline(y=0.6, color='orange', linestyle='--', alpha=0.7, label='Good Ranking (ρ=0.6)')
+    axes[1].legend(fontsize=10)
+    axes[1].set_ylim([-0.1, 1.05])
+    axes[1].tick_params(axis='both', which='major', labelsize=10)
+
+    plt.tight_layout()
+
+    # Save comparison plot
+    comparison_plot_path = f"Studies/comparison_{study_id1}_vs_{study_id2}_normalized.png"
+    plt.savefig(comparison_plot_path, dpi=300, bbox_inches='tight')
+    print(f"📊 Normalized metrics comparison plot saved to {comparison_plot_path}")
+    plt.show()
+
+    # # Create comparison visualizations - Main Analysis (3 subplots)
+    # fig, axes = plt.subplots(1, 3, figsize=(15, 5))  # Optimized for LaTeX
+    # fig.suptitle(f'Surrogate Sample Size Study Comparison', fontsize=14)  # Reduced from 16
+    #
+    # # Plot 1: MAE vs Sample Size
+    # axes[0].errorbar(data1['sample_sizes'], data1['mean_mae'], yerr=data1['std_mae'],
+    #                  marker='o', capsize=4, label=study1_label, alpha=0.8)
+    # axes[0].errorbar(data2['sample_sizes'], data2['mean_mae'], yerr=data2['std_mae'],
+    #                  marker='s', capsize=4, label=study2_label, alpha=0.8)
+    # axes[0].set_xlabel('Training Sample Size', fontsize=12)  # Reduced from default
+    # axes[0].set_ylabel('Mean Absolute Error', fontsize=12)
+    # axes[0].set_title('Prediction Error vs Sample Size', fontsize=13)
+    # axes[0].grid(True, alpha=0.3)
+    # axes[0].legend(fontsize=10)
+    # axes[0].tick_params(axis='both', which='major', labelsize=10)
+    #
+    # # Plot 2: R² vs Sample Size
+    # axes[1].errorbar(data1['sample_sizes'], data1['mean_r2'], yerr=data1['std_r2'],
+    #                  marker='o', capsize=4, label=study1_label, alpha=0.8)
+    # axes[1].errorbar(data2['sample_sizes'], data2['mean_r2'], yerr=data2['std_r2'],
+    #                  marker='s', capsize=4, label=study2_label, alpha=0.8)
+    # axes[1].set_xlabel('Training Sample Size', fontsize=12)
+    # axes[1].set_ylabel('R² Score', fontsize=12)
+    # axes[1].set_title('Model Fit vs Sample Size', fontsize=13)
+    # axes[1].grid(True, alpha=0.3)
+    # axes[1].axhline(y=0.8, color='red', linestyle='--', alpha=0.7, label='Good Fit Threshold')
+    # axes[1].legend(fontsize=10)
+    # axes[1].tick_params(axis='both', which='major', labelsize=10)
+    #
+    # # Plot 3: Relative Error vs Sample Size
+    # axes[2].errorbar(data1['sample_sizes'], data1['mean_rel_error'], yerr=data1['std_rel_error'],
+    #                  marker='o', capsize=4, label=study1_label, alpha=0.8)
+    # axes[2].errorbar(data2['sample_sizes'], data2['mean_rel_error'], yerr=data2['std_rel_error'],
+    #                  marker='s', capsize=4, label=study2_label, alpha=0.8)
+    # axes[2].set_xlabel('Training Sample Size', fontsize=12)
+    # axes[2].set_ylabel('Mean Relative Error (%)', fontsize=12)
+    # axes[2].set_title('Relative Error vs Sample Size', fontsize=13)
+    # axes[2].grid(True, alpha=0.3)
+    # axes[2].legend(fontsize=10)
+    # axes[2].tick_params(axis='both', which='major', labelsize=10)
+    #
+    # plt.tight_layout()
+    #
+    # # Save main comparison plot
+    # comparison_plot_path = f"Studies/comparison_{study_id1}_vs_{study_id2}_analysis.png"
+    # plt.savefig(comparison_plot_path, dpi=300, bbox_inches='tight')
+    # print(f"📊 Main comparison plot saved to {comparison_plot_path}")
+    # plt.show()
+    #
+    # # Create ranking comparison visualization
+    # fig, ax = plt.subplots(1, 1, figsize=(8, 6))  # Optimized for LaTeX
+    # fig.suptitle(f'Ranking Performance Comparison', fontsize=14)  # Reduced from 18
+    #
+    # # Filter out NaN values for plotting
+    # valid_spearman1 = [(s, m, std) for s, m, std in
+    #                    zip(data1['sample_sizes'], data1['mean_spearman'], data1['std_spearman']) if not np.isnan(m)]
+    # valid_spearman2 = [(s, m, std) for s, m, std in
+    #                    zip(data2['sample_sizes'], data2['mean_spearman'], data2['std_spearman']) if not np.isnan(m)]
+    #
+    # if valid_spearman1:
+    #     sizes1, means1, stds1 = zip(*valid_spearman1)
+    #     ax.errorbar(sizes1, means1, yerr=stds1, marker='o', capsize=4,
+    #                 label=study1_label, alpha=0.8)
+    #
+    # if valid_spearman2:
+    #     sizes2, means2, stds2 = zip(*valid_spearman2)
+    #     ax.errorbar(sizes2, means2, yerr=stds2, marker='s', capsize=4,
+    #                 label=study2_label, alpha=0.8)
+    #
+    # ax.set_xlabel('Training Sample Size', fontsize=12)  # Reduced from 14
+    # ax.set_ylabel('Spearman Rank Correlation', fontsize=12)  # Reduced from 14
+    # ax.set_title('Mean Ranking Performance vs Sample Size', fontsize=13)  # Reduced from 16
+    # ax.grid(True, alpha=0.3)
+    # ax.axhline(y=0.7, color='green', linestyle='--', alpha=0.7, label='Good Ranking (ρ=0.7)')
+    # ax.axhline(y=0.5, color='orange', linestyle='--', alpha=0.7, label='Moderate Ranking (ρ=0.5)')
+    # ax.legend(fontsize=10)  # Reduced from 12
+    # ax.set_ylim([-0.3, 1.05])
+    # ax.tick_params(axis='both', which='major', labelsize=10)  # Reduced from 12
+    #
+    # plt.tight_layout()
+    #
+    # # Save ranking comparison plot
+    # ranking_comparison_path = f"Studies/comparison_{study_id1}_vs_{study_id2}_ranking.png"
+    # plt.savefig(ranking_comparison_path, dpi=300, bbox_inches='tight')
+    # print(f"📊 Ranking comparison plot saved to {ranking_comparison_path}")
+    # plt.show()
+    #
+    # # Print comparison summary
+    # print(f"\n🎯 COMPARISON SUMMARY:")
+    # print(
+    #     f"{study1_label} best R²: {max(data1['mean_r2']):.3f} at {data1['sample_sizes'][np.argmax(data1['mean_r2'])]} samples")
+    # print(
+    #     f"{study2_label} best R²: {max(data2['mean_r2']):.3f} at {data2['sample_sizes'][np.argmax(data2['mean_r2'])]} samples")
+    #
+    # if valid_spearman1:
+    #     best_rank1_idx = np.argmax(means1)
+    #     print(f"{study1_label} best ranking: ρ={means1[best_rank1_idx]:.3f} at {sizes1[best_rank1_idx]} samples")
+    #
+    # if valid_spearman2:
+    #     best_rank2_idx = np.argmax(means2)
+    #     print(f"{study2_label} best ranking: ρ={means2[best_rank2_idx]:.3f} at {sizes2[best_rank2_idx]} samples")
+
+    return data1, data2
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 1  # 1: Run new study, 2: Analyze existing study 3: Analyse incomplete study 4: Plot fitness distribution
+    OPTION = 4  # 1: Run new study,
+                # 2: Analyze existing study
+                # 3: Analyse incomplete study
+                # 4: Plot fitness distribution
+                # 5: Pull dataset from surrogate runs then test sample sizes
+                # 6: Compare two studies
+
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()
@@ -1044,7 +1324,7 @@ if __name__ == "__main__":
 
     elif OPTION == 4:
 
-        study_id = 1
+        study_id = 2
 
         results_path = f"Studies/{study_id}/data/Equi Triangle_full_dataset.pkl"
         with open(results_path, 'rb') as f:
@@ -1062,3 +1342,27 @@ if __name__ == "__main__":
         plt.grid(axis='y', alpha=0.3)
         plt.tight_layout()
         plt.show()
+
+    elif OPTION == 5:
+
+        study_id = 2
+
+        study = SampleSizeStudy(study_id)
+        study.dataset = get_dataset_from_surrogate_runs()
+
+        dataset_path = f"Studies/{study_id}/data/{shape_name}_full_dataset.pkl"
+        to_train_path = f"Studies/{study_id}/data/{shape_name}_designs_to_train.pkl"
+        with open(dataset_path, 'wb') as f:
+            pickle.dump(study.dataset, f)
+        with open(to_train_path, 'wb') as f:
+            pickle.dump([], f)
+
+        print(f"Pulled {len(study.dataset)} design-fitness pairs from surrogate runs")
+
+        study.run_sample_size_study(study_id)
+
+    elif OPTION == 6:
+
+        _, _ = load_and_analyse_two_studies('Reach2', 'Grasp1' )
+
+

@@ -225,16 +225,17 @@ def plot_results(experiment_id, results=None):
     design_indices = range(len(designs))
     design_labels = [f"{i+1}" for i in range(len(designs))]
 
-    # Create plots
-    fig, (ax1) = plt.subplots(1, 1, figsize=(12, 10))
+    # Create plots optimized for LaTeX
+    fig, (ax1) = plt.subplots(1, 1, figsize=(6, 4.5))
 
     # Plot fitness
     ax1.errorbar(design_indices, fitness_means, yerr=fitness_stds,
-                 marker='o', capsize=5, capthick=2, linewidth=2, markersize=8)
-    ax1.set_title('Fitness for Design Averaged over 10 Seeded Training Runs', fontsize=20, fontweight='bold')
-    ax1.set_xlabel('Design', fontsize=20)
-    ax1.set_ylabel('Fitness (Mean Reward)', fontsize=20)
-    ax1.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
+                 marker='o', capsize=4, capthick=2, linewidth=2, markersize=6)  # Reduced markersize and capsize
+    ax1.set_title('Fitness for 10 Different Designs Each \n Averaged over 10 Seeded Training Runs',
+                  fontsize=14, fontweight='bold')  # Reduced from 20
+    ax1.set_xlabel('Design', fontsize=13)  # Reduced from 20
+    ax1.set_ylabel('Fitness (Mean Reward)', fontsize=13)  # Reduced from 20
+    ax1.tick_params(axis='both', which='major', labelsize=11)  # Reduced from 20
     ax1.set_xticks(design_indices)
     ax1.set_xticklabels(design_labels, rotation=0)
     ax1.grid(True, alpha=0.3)
@@ -304,9 +305,9 @@ if __name__ == "__main__":
     experiment_id = 1 #get_next_experiment_id()
     print(f"Starting experiment {experiment_id}")
 
-    # plot_results(experiment_id)
+    plot_results(experiment_id)
 
-    # Set master seed for reproducibility
-    MASTER_SEED = 42  # Change this value to get different but reproducible results
-    main(experiment_id, MASTER_SEED)
+    # # Set master seed for reproducibility
+    # MASTER_SEED = 42  # Change this value to get different but reproducible results
+    # main(experiment_id, MASTER_SEED)
 

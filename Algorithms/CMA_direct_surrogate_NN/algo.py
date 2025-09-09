@@ -21,6 +21,7 @@ import pandas as pd
 from sklearn.neighbors import NearestNeighbors
 from scipy.spatial.distance import pdist
 from scipy import stats
+from scipy.stats import spearmanr
 
 warnings.filterwarnings('ignore')
 
@@ -48,7 +49,6 @@ NN_BATCH_SIZE = 4
 NN_EPOCHS = 500
 NN_DROPOUT = 0.2
 NN_ENSEMBLE_SIZE = 5
-
 
 class SurrogateNN(nn.Module):
     """Neural network that directly predicts design fitness"""
@@ -695,6 +695,7 @@ class CMAESCoDesign:
         gen_stats = self.surrogate_stats[generation]
 
         for (design, predicted, uncertainty, ucb), actual_fitness in zip(predictions_data, actual_results):
+
             error = abs(actual_fitness - predicted)
 
             gen_stats['designs'].append(design)
@@ -1055,7 +1056,7 @@ def test_best_design(experiment_id):
         test_env.training = False
 
         # Run test episodes
-        for ep in range(5):
+        for ep in range(1):
             obs = test_env.reset()
             done = False
             total_reward = 0.0
@@ -1193,26 +1194,26 @@ def analyze_results_trained(experiment_id):
 def analyze_results(experiment_id):
     """Analyze CMA-ES optimization results"""
     try:
-        with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
-            results = pickle.load(f)
+        # with open(f"Experiments/{experiment_id}/evolution_data/final_results.pkl", 'rb') as f:
+        #     results = pickle.load(f)
+        # #
+        # # print("\n=== CMA-ES Co-Design Results ===")
+        # # print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
+        # # print(f"Best fitness: {results['best_fitness']:.2f}")
+        # # print(f"Found in generation: {results['best_generation']}")
+        # # print(f"Total designs trained: {results['total_designs_trained']}")
+        # # print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
+        # # print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
+        # #
+        # # Print all trained designs
+        # print(f"\nAll Trained Designs:")
+        # trained_designs = [(design, info['fitness'], info['generation']) for design, info in
+        #                    results['trained_designs'].items()]
         #
-        # print("\n=== CMA-ES Co-Design Results ===")
-        # print(f"Best design: {tuple(int(x) for x in results['best_design'])}")
-        # print(f"Best fitness: {results['best_fitness']:.2f}")
-        # print(f"Found in generation: {results['best_generation']}")
-        # print(f"Total designs trained: {results['total_designs_trained']}")
-        # print(f"Final mean design: {tuple(int(x) for x in results.get('final_mean_design', 'N/A'))}")
-        # print(f"Final sigma: {results.get('final_sigma', 'N/A')}")
+        # trained_designs.sort(key=lambda x: x[1], reverse=True)
         #
-        # Print all trained designs
-        print(f"\nAll Trained Designs:")
-        trained_designs = [(design, info['fitness'], info['generation']) for design, info in
-                           results['trained_designs'].items()]
-
-        trained_designs.sort(key=lambda x: x[1], reverse=True)
-
-        for i, (design, fitness, gen) in enumerate(trained_designs):
-            print(f"  {i + 11}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
+        # for i, (design, fitness, gen) in enumerate(trained_designs):
+        #     print(f"  {i + 11}. {tuple(int(x) for x in design)} | Fitness: {fitness:.2f} | Gen: {gen}")
 
         # Load generation progression
         generation_files = [f for f in os.listdir(f"Experiments/{experiment_id}/evolution_data")
@@ -1272,7 +1273,7 @@ def analyze_results(experiment_id):
 
             # Create the plot
             if generations:
-                fig, ax1 = plt.subplots(figsize=(12, 8))
+                fig, ax1 = plt.subplots(figsize=(7.5, 5))
 
                 # First y-axis (left) - Fitness
                 ax1.errorbar(generations, mean_fitnesses, yerr=std_fitnesses,
@@ -1281,11 +1282,11 @@ def analyze_results(experiment_id):
                 ax1.plot(generations, best_fitnesses, 'r-', marker='s',
                          label='Best Fitness', linewidth=2)
 
-                ax1.set_xlabel('Generation', fontsize=20)
-                ax1.set_ylabel('Fitness', fontsize=20, color='black')
-                ax1.tick_params(axis='y', labelcolor='black', labelsize=20)
-                ax1.tick_params(axis='x', labelsize=20)
-                # ax1.set_ylim(100000, 500000)  # Set scale to 0-100
+                ax1.set_xlabel('Generation', fontsize=14)
+                ax1.set_ylabel('Fitness', fontsize=14, color='black')
+                ax1.tick_params(axis='y', labelcolor='black', labelsize=12)
+                ax1.tick_params(axis='x', labelsize=12)
+                ax1.set_ylim(100000, 500000)  # Set scale to 0-100
                 ax1.grid(True, alpha=0.3)
 
                 # Second y-axis (right) - Cumulative Designs Trained
@@ -1293,16 +1294,16 @@ def analyze_results(experiment_id):
                 ax2.plot(generations, designs_trained_cum, 'g--', marker='^',
                          label='Cumulative Designs Trained', linewidth=2, color='green')
 
-                ax2.set_ylabel('Cumulative Designs Trained', fontsize=20, color='green')
-                ax2.tick_params(axis='y', labelcolor='green', labelsize=20)
+                ax2.set_ylabel('Cumulative Designs Trained', fontsize=14, color='green')
+                ax2.tick_params(axis='y', labelcolor='green', labelsize=12)
                 ax2.set_ylim(0, 100)  # Set scale to 0-100
 
                 # Combine legends from both axes
                 lines1, labels1 = ax1.get_legend_handles_labels()
                 lines2, labels2 = ax2.get_legend_handles_labels()
-                ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=20, loc='lower right')
+                ax1.legend(lines1 + lines2, labels1 + labels2, fontsize=12, loc='lower right')
 
-                plt.title(f'Population Fitness Evolution over Co-design Generations', fontsize=20, fontweight='bold')
+                plt.title(f'Population Fitness Evolution \n over Co-design Generations', fontsize=14, fontweight='bold')
                 plt.tight_layout()
 
                 # Save plot
@@ -1312,7 +1313,7 @@ def analyze_results(experiment_id):
 
                 plt.show()
 
-            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=1500,
+            plot_design_evolution(experiment_id=experiment_id, steps_before_screenshot=200,
                                   save_individual_frames=False)
 
     except FileNotFoundError:
@@ -1549,7 +1550,7 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
     rows = (n_designs + cols - 1) // cols  # Ceiling division
 
     fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5 * rows))
-    fig.suptitle(f'CMA-ES Design Evolution - Experiment {experiment_id}', fontsize=16)
+    fig.suptitle(f'CMA-ES Design Evolution', fontsize=16, fontweight='bold')
 
     # Handle different subplot configurations
     if rows == 1 and cols == 1:
@@ -1585,10 +1586,10 @@ def plot_design_evolution(experiment_id, steps_before_screenshot=500, save_indiv
             ax.imshow(info['frame'])
 
         # Add title with generation and design parameters
-        title = f"Gen {info['generation']}\n"
+        title = f"\nGen {info['generation']}\n"
         title += f"Mean Design: {info['mean_design']}\n"
         # title += f"Policy from: {info['closest_trained_design']}"
-        ax.set_title(title, fontsize=9)
+        ax.set_title(title, fontsize=16)
         ax.set_xticks([])
         ax.set_yticks([])
 
@@ -1678,7 +1679,6 @@ def analyze_surrogate_predictions(experiment_id):
 
             # Calculate Spearman rank coefficient for this generation
             if len(predictions) > 1:  # Need at least 2 points for correlation
-                from scipy.stats import spearmanr
                 spearman_coeff, spearman_p = spearmanr(predictions, actual_values)
                 spearman_coefficients.append(spearman_coeff)
                 spearman_generations.append(gen)
@@ -1895,6 +1895,109 @@ def analyze_surrogate_predictions(experiment_id):
         print("Make sure you've run an optimization first and that it generated predictions.")
         print(e)
         return None
+
+def average_spearman_over_seeds(experiment_id, n_seeds=5):
+
+    from collections import defaultdict
+    # Dictionary to store Spearman coefficients for each generation across all seeds
+    spearman_by_generation = defaultdict(list)
+
+    for run in range(n_seeds):
+        filepath = f"Experiments/{experiment_id}/surrogate_run{run}/Surrogate_Data/surrogate_predictions.json"
+
+        try:
+            with open(filepath, 'r') as f:
+                stats = json.load(f)
+        except FileNotFoundError:
+            print(f"Warning: File not found for run {run}: {filepath}")
+            continue
+
+        # Convert string keys back to integers
+        generations = sorted([int(gen) for gen in stats.keys() if gen != '0'])  # Skip gen 0 (no predictions)
+
+        # Store Spearman coefficients for each generation in this run
+        for gen in generations:
+            gen_str = str(gen)
+            gen_data = stats[gen_str]
+
+            predictions = gen_data['predictions']
+            actual_values = gen_data['actual_values']
+
+            # Calculate Spearman rank coefficient for this generation
+            spearman_coeff, spearman_p = spearmanr(predictions, actual_values)
+            spearman_by_generation[gen].append(spearman_coeff)
+
+    # Calculate average and standard deviation for each generation
+    generations = sorted(spearman_by_generation.keys())
+    avg_spearman_coefficients = []
+    std_spearman_coefficients = []
+
+    print("Per-Generation Analysis:")
+    print("-" * 40)
+
+    for gen in generations:
+        coeffs = spearman_by_generation[gen]
+        avg_coeff = np.mean(coeffs)
+        std_coeff = np.std(coeffs)
+
+        avg_spearman_coefficients.append(avg_coeff)
+        std_spearman_coefficients.append(std_coeff)
+
+        print(f"Generation {gen}: Mean Spearman = {avg_coeff:.3f} ± {std_coeff:.3f} (n={len(coeffs)} seeds)")
+
+    # Create the plot optimized for LaTeX half-page
+    fig2, ax2 = plt.subplots(figsize=(6, 4.5))  # Reduced from (12, 8)
+
+    # Plot with error bars
+    ax2.errorbar(generations, avg_spearman_coefficients, yerr=std_spearman_coefficients,
+                 fmt='D-', color='darkred', linewidth=2, markersize=6,  # Reduced linewidth and markersize
+                 markerfacecolor='red', markeredgecolor='darkred',
+                 markeredgewidth=1.5, alpha=0.8, capsize=5, capthick=1.5,  # Reduced cap size and thickness
+                 label=f'Mean ± Std (n={n_seeds} seeds)')
+
+    # Also plot individual seed data as lighter points for reference
+    for gen in generations:
+        coeffs = spearman_by_generation[gen]
+        ax2.scatter([gen] * len(coeffs), coeffs, alpha=0.3, color='lightcoral', s=20)  # Reduced scatter size
+
+    ax2.set_xlabel('Generation', fontsize=12)  # Reduced from 15
+    ax2.set_ylabel('Spearman Rank Coefficient', fontsize=12)  # Reduced from 15
+    ax2.set_title(f'CMA-ES Surrogate Spearman Rank Coefficient \n Over Generations (Average across {n_seeds} seeds)',
+                  fontsize=13, fontweight='bold')  # Reduced from 16
+    ax2.grid(True, alpha=0.3)
+    ax2.set_ylim(-1.1, 1.1)  # Spearman coefficient ranges from -1 to 1
+    ax2.legend(fontsize=10)  # Reduced from 12
+    ax2.tick_params(axis='both', which='major', labelsize=10)  # Added tick label size
+
+    # Add horizontal lines at key values
+    ax2.axhline(y=0, color='black', linestyle='--', alpha=0.5, linewidth=1)
+    ax2.axhline(y=1, color='green', linestyle='--', alpha=0.5, linewidth=1)
+    ax2.axhline(y=-1, color='red', linestyle='--', alpha=0.5, linewidth=1)
+
+    # Simplified text annotations (smaller and fewer)
+    ax2.text(0.02, 0.98, 'Perfect Positive (ρ=1)', transform=ax2.transAxes,
+             verticalalignment='top', fontsize=9, alpha=0.7)  # Reduced font size and simplified text
+    ax2.text(0.02, 0.52, 'No Correlation (ρ=0)', transform=ax2.transAxes,
+             verticalalignment='center', fontsize=9, alpha=0.7)  # Simplified text
+    ax2.text(0.02, 0.02, 'Perfect Negative (ρ=-1)', transform=ax2.transAxes,
+             verticalalignment='bottom', fontsize=9, alpha=0.7)  # Simplified text
+
+    # Highlight the overall mean value
+    overall_mean_spearman = np.mean(avg_spearman_coefficients)
+    ax2.axhline(y=overall_mean_spearman, color='blue', linestyle=':', alpha=0.8, linewidth=2)
+
+    # Optional: Add overall mean annotation (commented out to reduce clutter for half-page)
+    # ax2.text(0.98, overall_mean_spearman + 0.05, f'Mean: {overall_mean_spearman:.3f}',
+    #          transform=ax2.get_yaxis_transform(), horizontalalignment='right',
+    #          fontsize=10, bbox=dict(boxstyle="round,pad=0.2", facecolor='lightblue', alpha=0.8))
+
+    plt.tight_layout()
+
+    # Save separate Spearman plot
+    spearman_plot_path = f"Experiments/{experiment_id}/spearman_rank_analysis_averaged.png"
+    plt.savefig(spearman_plot_path, dpi=300, bbox_inches='tight')
+    print(f"📊 Averaged Spearman rank analysis plot saved to {spearman_plot_path}")
+    plt.show()
 
 def print_experiment_config(experiment_id):
     """Print experiment configuration in a formatted way"""
@@ -2257,50 +2360,50 @@ def average_comparison_seeds_cmaes(base_experiment_id, n_runs=3):
     fitness_max = max(all_avg_values) * 1.05
     designs_max = max(all_designs_values) * 1.1
 
-    # Create side-by-side subplots
-    fig, (ax1_baseline, ax1_surrogate) = plt.subplots(1, 2, figsize=(20, 8))
+    # Create side-by-side subplots optimized for LaTeX
+    fig, (ax1_baseline, ax1_surrogate) = plt.subplots(1, 2, figsize=(12, 5))  # Reduced from (20, 8)
 
     # === BASELINE SUBPLOT (LEFT) ===
     # Fitness data
     ax1_baseline.errorbar(common_generations, baseline_avg_means, yerr=baseline_avg_stds,
                           label=f'Average Fitness ± Std (n={len(baseline_data)})',
-                          marker='o', capsize=5, color='blue', alpha=0.7)
+                          marker='o', capsize=4, color='blue', alpha=0.7, markersize=5)
 
     ax1_baseline.errorbar(common_generations, baseline_best_means, yerr=baseline_best_stds,
                           label=f'Best Fitness ± Std (n={len(baseline_data)})',
-                          marker='s', capsize=3, color='red', linewidth=2)
+                          marker='s', capsize=3, color='red', linewidth=2, markersize=5)
 
-    ax1_baseline.set_xlabel('Generation', fontsize=18)
-    ax1_baseline.set_ylabel('Fitness', fontsize=18, color='black')
-    ax1_baseline.tick_params(axis='y', labelcolor='black', labelsize=16)
-    ax1_baseline.tick_params(axis='x', labelsize=16)
+    ax1_baseline.set_xlabel('Generation', fontsize=12)  # Reduced from 18
+    ax1_baseline.set_ylabel('Fitness', fontsize=12, color='black')  # Reduced from 18
+    ax1_baseline.tick_params(axis='y', labelcolor='black', labelsize=10)  # Reduced from 16
+    ax1_baseline.tick_params(axis='x', labelsize=10)  # Reduced from 16
     ax1_baseline.grid(True, alpha=0.3)
     ax1_baseline.set_ylim(14000, 28000)
-    ax1_baseline.set_title('Baseline CMA-ES', fontsize=18, fontweight='bold')
+    ax1_baseline.set_title('Baseline Method', fontsize=13, fontweight='bold')  # Reduced from 18
 
     # Designs trained (right y-axis for baseline)
     ax2_baseline = ax1_baseline.twinx()
     ax2_baseline.errorbar(common_generations, baseline_designs_means, yerr=baseline_designs_stds,
                           linestyle='--', marker='v', label='Designs Trained',
-                          linewidth=2, color='green', alpha=0.7, capsize=3)
-    ax2_baseline.set_ylabel('Cumulative Designs Trained', fontsize=18, color='green')
-    ax2_baseline.tick_params(axis='y', labelcolor='green', labelsize=16)
+                          linewidth=2, color='green', alpha=0.7, capsize=3, markersize=4)
+    ax2_baseline.set_ylabel('Cumulative Designs Trained', fontsize=12, color='green')  # Reduced from 18
+    ax2_baseline.tick_params(axis='y', labelcolor='green', labelsize=10)  # Reduced from 16
     ax2_baseline.set_ylim(0, designs_max)
 
     # Baseline legend
     lines1_b, labels1_b = ax1_baseline.get_legend_handles_labels()
     lines2_b, labels2_b = ax2_baseline.get_legend_handles_labels()
-    ax1_baseline.legend(lines1_b + lines2_b, labels1_b + labels2_b, fontsize=14, loc='lower right')
+    ax1_baseline.legend(lines1_b + lines2_b, labels1_b + labels2_b, fontsize=9, loc='lower right')  # Reduced from 14
 
     # === SURROGATE SUBPLOT (RIGHT) ===
     # Fitness data
     ax1_surrogate.errorbar(common_generations, surrogate_avg_means, yerr=surrogate_avg_stds,
                            label=f'Average Fitness ± Std (n={len(surrogate_data)})',
-                           marker='o', capsize=5, color='blue', alpha=0.7)
+                           marker='o', capsize=4, color='blue', alpha=0.7, markersize=5)
 
     ax1_surrogate.errorbar(common_generations, surrogate_best_means, yerr=surrogate_best_stds,
                            label=f'Best Fitness ± Std (n={len(surrogate_data)})',
-                           marker='s', capsize=3, color='red', linewidth=2)
+                           marker='s', capsize=3, color='red', linewidth=2, markersize=5)
 
     # Add significance stars above the best fitness points
     for i, (gen, best_mean, stars) in enumerate(zip(common_generations, surrogate_best_means, significance_stars)):
@@ -2308,23 +2411,23 @@ def average_comparison_seeds_cmaes(base_experiment_id, n_runs=3):
             # Position stars slightly above the error bars
             y_pos = best_mean + surrogate_best_stds[i] + (fitness_max - fitness_min) * 0.03
             ax1_surrogate.annotate(stars, (gen, y_pos), ha='center', va='bottom',
-                                   fontsize=16, fontweight='bold', color='black')
+                                   fontsize=11, fontweight='bold', color='black')  # Reduced from 16
 
-    ax1_surrogate.set_xlabel('Generation', fontsize=18)
-    ax1_surrogate.set_ylabel('Fitness', fontsize=18, color='black')
-    ax1_surrogate.tick_params(axis='y', labelcolor='black', labelsize=16)
-    ax1_surrogate.tick_params(axis='x', labelsize=16)
+    ax1_surrogate.set_xlabel('Generation', fontsize=12)  # Reduced from 18
+    ax1_surrogate.set_ylabel('Fitness', fontsize=12, color='black')  # Reduced from 18
+    ax1_surrogate.tick_params(axis='y', labelcolor='black', labelsize=10)  # Reduced from 16
+    ax1_surrogate.tick_params(axis='x', labelsize=10)  # Reduced from 16
     ax1_surrogate.grid(True, alpha=0.3)
-    ax1_surrogate.set_ylim(14000, 28000)  # Slightly more room for stars
-    ax1_surrogate.set_title('Surrogate CMA-ES', fontsize=18, fontweight='bold')
+    ax1_surrogate.set_ylim(14000, 28000)
+    ax1_surrogate.set_title('Surrogate Method', fontsize=13, fontweight='bold')  # Reduced from 18
 
     # Designs trained (right y-axis for surrogate)
     ax2_surrogate = ax1_surrogate.twinx()
     ax2_surrogate.errorbar(common_generations, surrogate_designs_means, yerr=surrogate_designs_stds,
                            linestyle='--', marker='^', label='Designs Trained',
-                           linewidth=2, color='green', alpha=0.7, capsize=3)
-    ax2_surrogate.set_ylabel('Cumulative Designs Trained', fontsize=18, color='green')
-    ax2_surrogate.tick_params(axis='y', labelcolor='green', labelsize=16)
+                           linewidth=2, color='green', alpha=0.7, capsize=3, markersize=4)
+    ax2_surrogate.set_ylabel('Cumulative Designs Trained', fontsize=12, color='green')  # Reduced from 18
+    ax2_surrogate.tick_params(axis='y', labelcolor='green', labelsize=10)  # Reduced from 16
     ax2_surrogate.set_ylim(0, designs_max)
 
     # Surrogate legend with significance explanation
@@ -2333,22 +2436,59 @@ def average_comparison_seeds_cmaes(base_experiment_id, n_runs=3):
 
     # Add significance legend explanation
     legend_labels = labels1_s + labels2_s + ['* p≤0.05, ** p≤0.01, *** p≤0.001']
-    legend_handles = lines1_s + lines2_s + [
-        plt.Line2D([0], [0], color='black', linewidth=0, marker='*', markersize=12)]
+    legend_handles = lines1_s + lines2_s + [plt.Line2D([0], [0], color='black', linewidth=0, marker='*', markersize=8)]
 
-    ax1_surrogate.legend(legend_handles, legend_labels, fontsize=12, loc='lower right')
+    ax1_surrogate.legend(legend_handles, legend_labels, fontsize=9, loc='lower right')  # Reduced from 12
 
     # Overall figure title
     fig.suptitle(f'CMA-ES Fitness Evolution Comparison Across {n_runs} Seeds',
-                 fontsize=20, fontweight='bold', y=0.99)
+                 fontsize=14, fontweight='bold', y=0.98)  # Reduced from 20, adjusted y position
     plt.tight_layout()
 
     # Save plot
     os.makedirs(f"Experiments/{base_experiment_id}", exist_ok=True)
-    plot_path = f"Experiments/{base_experiment_id}/seed_averaged_fitness_evolution_cmaes.png"
+    plot_path = f"Experiments/{base_experiment_id}/seed_averaged_fitness_evolution.png"
     plt.savefig(plot_path, dpi=300, bbox_inches='tight')
-    print(f"\nAverage CMA-ES fitness evolution plot saved to: {plot_path}")
+    print(f"\nAverage fitness evolution plot saved to: {plot_path}")
 
+    plt.show()
+
+    # Create side-by-side subplots optimized for LaTeX
+    fig, (ax1_baseline) = plt.subplots(1, 1, figsize=(7.5, 5))  # Reduced from (20, 8)
+
+    # === BASELINE SUBPLOT (LEFT) ===
+    # Fitness data
+    ax1_baseline.errorbar(common_generations, baseline_avg_means, yerr=baseline_avg_stds,
+                          label=f'Average Fitness ± Std (n={len(baseline_data)})',
+                          marker='o', capsize=4, color='blue', alpha=0.7, markersize=5)
+
+    ax1_baseline.errorbar(common_generations, baseline_best_means, yerr=baseline_best_stds,
+                          label=f'Best Fitness ± Std (n={len(baseline_data)})',
+                          marker='s', capsize=3, color='red', linewidth=2, markersize=5)
+
+    ax1_baseline.set_xlabel('Generation', fontsize=14)  # Reduced from 18
+    ax1_baseline.set_ylabel('Fitness', fontsize=14, color='black')  # Reduced from 18
+    ax1_baseline.tick_params(axis='y', labelcolor='black', labelsize=12)  # Reduced from 16
+    ax1_baseline.tick_params(axis='x', labelsize=12)  # Reduced from 16
+    ax1_baseline.grid(True, alpha=0.3)
+    ax1_baseline.set_ylim(10000, 30000)
+    ax1_baseline.set_title('Population Fitness Evolution\nAveraged over 9 Seeds', fontsize=14, fontweight='bold')  # Reduced from 18
+
+    # Designs trained (right y-axis for baseline)
+    ax2_baseline = ax1_baseline.twinx()
+    ax2_baseline.errorbar(common_generations, baseline_designs_means, yerr=baseline_designs_stds,
+                          linestyle='--', marker='v', label='Designs Trained',
+                          linewidth=2, color='green', alpha=0.7, capsize=3, markersize=4)
+    ax2_baseline.set_ylabel('Cumulative Designs Trained', fontsize=14, color='green')  # Reduced from 18
+    ax2_baseline.tick_params(axis='y', labelcolor='green', labelsize=12)  # Reduced from 16
+    ax2_baseline.set_ylim(0, designs_max)
+
+    # Baseline legend
+    lines1_b, labels1_b = ax1_baseline.get_legend_handles_labels()
+    lines2_b, labels2_b = ax2_baseline.get_legend_handles_labels()
+    ax1_baseline.legend(lines1_b + lines2_b, labels1_b + labels2_b, fontsize=12, loc='lower right')  # Reduced from 14
+
+    plt.tight_layout()
     plt.show()
 
     # Print summary statistics
@@ -2686,6 +2826,7 @@ class ExplorationAnalysis:
         surrogate_metrics = []
         baseline_metrics = []
         random_metrics = []
+        random_uniform_metrics = []
 
         print(f"Analyzing {n_runs} runs...")
 
@@ -2693,10 +2834,12 @@ class ExplorationAnalysis:
             surrogate_exp_id = f"{base_experiment_id}/surrogate_run{run}"
             baseline_exp_id = f"{base_experiment_id}/baseline_run{run}"
             random_exp_id = f"{base_experiment_id}/random_run{run}"
+            random_uniform_exp_id = f"{base_experiment_id}/random_uniform_run{run}"
 
             surrogate_path = f"Experiments/{surrogate_exp_id}/evolution_data/final_results.pkl"
             baseline_path = f"Experiments/{baseline_exp_id}/evolution_data/final_results.pkl"
             random_path = f"Experiments/{random_exp_id}/results.pkl"
+            random_uniform_path = f"Experiments/{random_uniform_exp_id}/results.pkl"
 
             # Load surrogate data
             if os.path.exists(surrogate_path):
@@ -2751,10 +2894,27 @@ class ExplorationAnalysis:
                 except Exception as e:
                     print(f"✗ Run {run}: Error loading random data - {e}")
 
+            if os.path.exists(random_uniform_path):
+                try:
+                    with open(random_uniform_path, 'rb') as f:
+                        results = pickle.load(f)
 
-        return surrogate_metrics, baseline_metrics, random_metrics
+                    designs = results[100]['designs']
+                    designs = np.array([list(design) for design in designs])
+                    metrics = self.calculate_three_key_metrics(designs)
+                    metrics['n_designs'] = len(designs)
+                    metrics['run'] = run
+                    random_uniform_metrics.append(metrics)
 
-    def create_simple_comparison(self, surrogate_metrics, baseline_metrics, random_metrics):
+                    print(f"✓ Run {run}: {len(designs)} random uniform designs")
+
+                except Exception as e:
+                    print(f"✗ Run {run}: Error loading random uniform data - {e}")
+
+
+        return surrogate_metrics, baseline_metrics, random_metrics, random_uniform_metrics
+
+    def create_simple_comparison(self, surrogate_metrics, baseline_metrics, random_metrics, random_uniform_metrics):
         """Create clean, focused comparison"""
 
         if not surrogate_metrics or not baseline_metrics:
@@ -2770,6 +2930,7 @@ class ExplorationAnalysis:
         surrogate_values = {metric: [run[metric] for run in surrogate_metrics] for metric in metrics_names}
         baseline_values = {metric: [run[metric] for run in baseline_metrics] for metric in metrics_names}
         random_values = {metric: [run[metric] for run in random_metrics] for metric in metrics_names}
+        random_uniform_values = {metric: [run[metric] for run in random_uniform_metrics] for metric in metrics_names}
 
         # Calculate stats
         stats_data = []
@@ -2780,6 +2941,8 @@ class ExplorationAnalysis:
             base_std = np.std(baseline_values[metric])
             rand_mean = np.mean(random_values[metric])
             rand_std = np.std(random_values[metric])
+            rand_uniform_mean = np.mean(random_uniform_values[metric])
+            rand_uniform_std = np.std(random_uniform_values[metric])
 
             # Statistical significance
             t_stat, p_val = stats.ttest_ind(surrogate_values[metric], baseline_values[metric])
@@ -2793,6 +2956,8 @@ class ExplorationAnalysis:
                 'baseline_std': base_std,
                 'random_mean': rand_mean,
                 'random_std': rand_std,
+                'random_uniform_mean': rand_uniform_mean,
+                'random_uniform_std': rand_uniform_std,
                 'p_value': p_val,
                 'significance': significance,
                 'winner': 'Surrogate' if surr_mean > base_mean else 'Baseline',
@@ -2804,7 +2969,7 @@ class ExplorationAnalysis:
     def plot_simple_comparison(self, stats_data, raw_values, experiment_id):
         """Create clean, focused visualization"""
 
-        fig, (ax1) = plt.subplots(1, 1, figsize=(9, 6))
+        fig, (ax1) = plt.subplots(1, 1, figsize=(12, 6))
 
         # Left plot: Bar chart with error bars
         metrics = [s['metric'] for s in stats_data]
@@ -2814,24 +2979,29 @@ class ExplorationAnalysis:
         baseline_stds = [s['baseline_std'] for s in stats_data]
         random_means = [s['random_mean'] for s in stats_data]
         random_stds = [s['random_std'] for s in stats_data]
+        random_uniform_means = [s['random_uniform_mean'] for s in stats_data]
+        random_uniform_stds = [s['random_uniform_std'] for s in stats_data]
 
         x = np.arange(len(metrics))
-        width = 0.25
+        width = 0.2  # Reduced width to accommodate 4 bars
 
-        ax1.bar(x - width, surrogate_means, width, yerr=surrogate_stds,
-                        label='Surrogate', color='#2E86C1', alpha=0.8, capsize=5)
-        ax1.bar(x , baseline_means, width, yerr=baseline_stds,
-                        label='Baseline', color='#E74C3C', alpha=0.8, capsize=5)
-        ax1.bar(x + width, random_means, width, yerr=random_stds,
-                        label='Random Cluster Centroids', color='#95A5A6', alpha=0.8, capsize=5)
+        # Position bars with equal spacing
+        ax1.bar(x - 1.5 * width, surrogate_means, width, yerr=surrogate_stds,
+                label='Surrogate', color='#2E86C1', alpha=0.8, capsize=5)
+        ax1.bar(x - 0.5 * width, baseline_means, width, yerr=baseline_stds,
+                label='Baseline', color='#E74C3C', alpha=0.8, capsize=5)
+        ax1.bar(x + 0.5 * width, random_means, width, yerr=random_stds,
+                label='Random Cluster Centroids', color='#95A5A6', alpha=0.8, capsize=5)
+        ax1.bar(x + 1.5 * width, random_uniform_means, width, yerr=random_uniform_stds,
+                label='Random Uniform', color='#F39C12', alpha=0.8, capsize=5)
 
         # Add green reference lines for each metric
         reference_values = [0.4, 0.6, 0.6]  # One value per metric
 
         for i, ref_val in enumerate(reference_values[:len(metrics)]):
             # Draw horizontal line spanning the width of each metric's bars
-            line_start = i - width
-            line_end = i + width
+            line_start = i - 1.5 * width
+            line_end = i + 1.5 * width
             # Add label only for the first line to appear once in legend
             label = 'Good Score Threshold' if i == 0 else None
             ax1.plot([line_start, line_end], [ref_val, ref_val],
@@ -2841,22 +3011,24 @@ class ExplorationAnalysis:
         for i, stat in enumerate(stats_data):
             if stat['significance']:
                 max_val = max(stat['surrogate_mean'] + stat['surrogate_std'],
-                              stat['baseline_mean'] + stat['baseline_std'])
+                              stat['baseline_mean'] + stat['baseline_std'],
+                              stat['random_mean'] + stat['random_std'],
+                              stat['random_uniform_mean'] + stat['random_uniform_std'])
                 ax1.text(i, max_val + 0.02, stat['significance'],
                          ha='center', va='bottom', fontsize=16, fontweight='bold')
 
         ax1.set_ylabel('Score', fontsize=12)
-        ax1.set_title('Key Exploration Metrics\n(100 Designs in 15D Space)', fontsize=14, fontweight='bold')
+        ax1.set_title('CMA-ES Key Exploration Metrics (100 Designs in 15D Space) \n Averaged over 9 Seeds', fontsize=14, fontweight='bold')
         ax1.set_xticks(x)
-        ax1.set_xticklabels(metrics, fontsize=10)
-        ax1.legend(fontsize=11)
+        ax1.set_xticklabels(metrics, fontsize=12)
+        ax1.legend(fontsize=12)
         ax1.grid(axis='y', alpha=0.3)
         ax1.set_ylim(0, 1.2)
 
         # Add significance legend in top left
         significance_text = "Significance:\n*** p < 0.001\n** p < 0.01\n* p < 0.05"
-        ax1.text(0.02, 0.98, significance_text, transform=ax1.transAxes,
-                 fontsize=9, verticalalignment='top',
+        ax1.text(0.02, 0.6, significance_text, transform=ax1.transAxes,
+                 fontsize=12, verticalalignment='top',
                  bbox=dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.8, edgecolor='gray'))
 
         plt.tight_layout()
@@ -2865,7 +3037,6 @@ class ExplorationAnalysis:
         os.makedirs(f"Experiments/{experiment_id}", exist_ok=True)
         plot_path = f"Experiments/{experiment_id}/exploration_analysis.png"
         plt.savefig(plot_path, dpi=300, bbox_inches='tight')
-
 
         plt.show()
         return

@@ -42,7 +42,7 @@ algo.BOUNDS = {
 
 if __name__ == "__main__":
     # Choose what to run:
-    OPTION = 6  # 1: Run optimization with surrogate,
+    OPTION = 11  # 1: Run optimization with surrogate,
                 # 2: Test best design,
                 # 3: Analyze results,
                 # 4: Analyze surrogate predictions
@@ -156,30 +156,36 @@ if __name__ == "__main__":
 
         experiment_id = f"Comparisons/3/"
         # Check how many runs are in the experiment
-        algo.average_comparison_seeds(experiment_id, n_runs=8)
+        algo.average_comparison_seeds(experiment_id, n_runs=9)
 
     elif OPTION == 10:
 
         experiment_id = f"Comparisons/3/"
-        # # Check how many runs are in the experiment
-        # algo.calculate_design_space_explored(experiment_id, n_runs=6)
 
+        # # Check how many runs are in the experiment
         analyzer = algo.ExplorationAnalysis()
 
         # Load and analyze
-        surrogate_metrics, baseline_metrics, random_metrics = analyzer.load_and_analyze(experiment_id, n_runs=8)
+        surrogate_metrics, baseline_metrics, random_metrics, random_uniform_metrics = analyzer.load_and_analyze(
+            experiment_id, n_runs=9)
 
         if not surrogate_metrics or not baseline_metrics:
             print("No data found - check your experiment paths")
 
         # Create comparison
-        stats_data, raw_values = analyzer.create_simple_comparison(surrogate_metrics, baseline_metrics, random_metrics)
+        stats_data, raw_values = analyzer.create_simple_comparison(surrogate_metrics, baseline_metrics, random_metrics,
+                                                                   random_uniform_metrics)
 
         # Plot results
         fig = analyzer.plot_simple_comparison(stats_data, raw_values, experiment_id)
 
         # Print summary
         analyzer.print_simple_summary(stats_data)
+
+    elif OPTION == 11:
+
+        experiment_id = f"Comparisons/3"
+        algo.average_spearman_over_seeds(experiment_id, n_seeds=9)
 
 
 

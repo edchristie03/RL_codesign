@@ -19,7 +19,7 @@ from pymunk_experiments_tunnel_LARGE import objects, grippers
 
 class Environment(gym.Env):
 
-    def __init__(self, vertex, training=True, render_mode=None, design_vector=(200, 150, 150, 30, 30, 10, 10, 10, 10, 1, 1, 1, 1, 100, 100)):
+    def __init__(self, vertex, training=True, render_mode=None, design_vector=(400, 100, 100, 100, 100, 4, 4, 4, 4, 70, 70, 70, 70, 500, 500)):
 
         self.render_mode = render_mode
 
@@ -359,7 +359,7 @@ if __name__ == "__main__":
     eval_env.obs_rms = train_env.obs_rms  # share running stats
 
     # Make callback to run 1 episode every eval_freq steps
-    eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=1000, render=True, verbose=0,
+    eval_callback = EvalCallback(eval_env, n_eval_episodes=1, eval_freq=50000, render=True, verbose=0,
                                  deterministic=False)
 
 

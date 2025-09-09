@@ -383,25 +383,27 @@ class RandomSamplingExperiment:
         std_fitnesses = [self.results[n]['std_fitness'] for n in sample_sizes]
         best_fitnesses = [self.results[n]['best_fitness'] for n in sample_sizes]
 
-        # Create single plot
-        fig, ax = plt.subplots(1, 1, figsize=(12, 8))
+        # Create single plot optimized for LaTeX side-by-side placement
+        fig, ax = plt.subplots(1, 1, figsize=(6, 4.5))  # Smaller, better aspect ratio
 
         # Plot mean fitness with error bars
         ax.errorbar(sample_sizes, mean_fitnesses, yerr=std_fitnesses,
-                    marker='o', capsize=5, linewidth=2, markersize=8,
+                    marker='o', capsize=4, linewidth=2, markersize=6,
                     label='Mean ± Std', color='blue', alpha=0.7)
 
         # Plot best fitness
-        ax.plot(sample_sizes, best_fitnesses, marker='s', linewidth=2, markersize=8, color='red', label='Best Fitness',
-                alpha=0.8)
+        ax.errorbar(sample_sizes, best_fitnesses,
+                    marker='s', linewidth=2, markersize=6, color='red',
+                    label='Best Fitness', alpha=0.8)
 
-        ax.set_xlabel('Number of Samples', fontsize=20)
-        ax.set_ylabel('Fitness', fontsize=20)
-        ax.set_title(f'Performance at Different Random Sample Sizes', fontsize=20, fontweight='bold')
-        ax.tick_params(axis='both', which='major', labelsize=20)  # Both x and y axes
+        ax.set_xlabel('Number of Samples', fontsize=14)
+        ax.set_ylabel('Fitness', fontsize=14)
+        ax.set_title('Performance at Different Random Sample Sizes\n',
+                     fontsize=12, fontweight='bold')  # Smaller title, split into 2 lines
+        ax.tick_params(axis='both', which='major', labelsize=12)
         ax.set_ylim(100000, 500000)
         ax.grid(True, alpha=0.3)
-        ax.legend(fontsize=20, loc='lower left')
+        ax.legend(fontsize=11, loc='lower left')
 
         plt.tight_layout()
 
