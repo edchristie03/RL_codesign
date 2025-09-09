@@ -241,7 +241,7 @@ class Environment(gym.Env):
         # 6. TASK-SPECIFIC FEATURES (3 features)
         above_object = 1.0 if base.position.y > obj.position.y else 0.0
 
-        # Object stability (low velocity indicates stable grasp)
+        # Object stability (low velocity indicates stable pymunk_grasp)
         obj_stability = 1.0 / (1.0 + np.linalg.norm(obj_vel) + abs(obj_ang_vel))
 
         # Combine all features
@@ -261,7 +261,7 @@ class Environment(gym.Env):
             finger_ang_vels,  # 4
             [gap],  # 1
 
-            # Contact & grasp quality
+            # Contact & pymunk_grasp quality
             [l_contact, r_contact],  # 2
             [l_contact_com_dist, r_contact_com_dist],  # 2
             [l_surf_dist, r_surf_dist],  # 2
@@ -394,7 +394,7 @@ class SaveBestWithStats(EvalCallback):
             if self.number is not None:
                 self.vecnormalize.save(f"{self.number}/normalise_stats/vecnormalize_stats_best.pkl")
             else:
-                self.vecnormalize.save(f"pymunk_experiments/gripper2/discrete_control/Co-design/RL_transfer_experiments/one_gripper_to_another/normalise_stats/vecnormalize_stats_best.pkl")
+                self.vecnormalize.save(f"pymunk_grasp/gripper2/discrete_control/Co-design/RL_transfer_experiments/one_gripper_to_another/normalise_stats/vecnormalize_stats_best.pkl")
 
         return continue_training
 
@@ -505,7 +505,7 @@ if __name__ == "__main__":
     best_ckpt = SaveBestWithStats(
         eval_env,
         vecnormalize=train_env,
-        best_model_save_path=f"pymunk_experiments/gripper2/discrete_control/RL/models/ppo_pymunk_gripper_best",
+        best_model_save_path=f"pymunk_grasp/gripper2/discrete_control/RL/models/ppo_pymunk_gripper_best",
         n_eval_episodes=5,
         eval_freq=20_000,
         deterministic=True,
@@ -524,7 +524,7 @@ if __name__ == "__main__":
         n_steps=256,  # 256 × 8 = 2048 steps / update
         batch_size=256,  # must divide N_ENVS × N_STEPS
         verbose=0,
-        tensorboard_log="pymunk_experiments/gripper2/discrete_control/RL/ppo_gripper_tensorboard/",
+        tensorboard_log="pymunk_grasp/gripper2/discrete_control/RL/ppo_gripper_tensorboard/",
         policy_kwargs=policy_kwargs,
         ent_coef=0.05,
         learning_rate=1e-3,
@@ -541,5 +541,5 @@ if __name__ == "__main__":
 
 
 # tensorboard --logdir ./ppo_gripper_tensorboard/
-#  python -m pymunk_experiments.gripper2.discrete_control.RL.environment
+#  python -m pymunk_grasp.gripper2.discrete_control.RL.environment
 

@@ -2,7 +2,6 @@ from stable_baselines3.common.callbacks import EvalCallback, StopTrainingOnNoMod
 from stable_baselines3.common.vec_env import VecNormalize, DummyVecEnv, SubprocVecEnv
 from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
-
 import random
 import numpy as np
 import pickle
@@ -16,7 +15,6 @@ import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 import warnings
-
 import pandas as pd
 from sklearn.neighbors import NearestNeighbors
 from scipy.spatial.distance import pdist
@@ -352,7 +350,6 @@ class CMAESCoDesign:
         )
 
         self.seed = seed
-
         self.global_best_design = None
         self.global_best_fitness = float('-inf')
         self.global_best_generation = 0
@@ -652,8 +649,7 @@ class CMAESCoDesign:
             ucb = ucb_scores[idx]
 
             # Train if: within budget, above threshold, and not already trained
-            should_train = (trained_count < MAX_POLICIES_PER_GENERATION and
-                            pred >= MIN_PREDICTED_FITNESS)
+            should_train = (trained_count < MAX_POLICIES_PER_GENERATION and pred >= MIN_PREDICTED_FITNESS)
 
             if should_train:
                 # Train this candidate
@@ -667,7 +663,7 @@ class CMAESCoDesign:
                 trained_count += 1
 
             else:
-                # Use surrogate prediction
+                # Set fitness to -inf to avoid selection
                 fitness_values[idx] = float('-inf')
                 if trained_count >= MAX_POLICIES_PER_GENERATION:
                     reason = "budget exhausted"
@@ -1028,6 +1024,15 @@ class BaselineCMAESCoDesign(CMAESCoDesign):
         self.save_surrogate_stats()
 
         return self.global_best_design, self.global_best_fitness
+
+
+
+
+
+
+
+
+### ANALYSIS FUNCTIONS ###
 
 def test_best_design(experiment_id):
     """Test the best design from optimization"""
@@ -3090,7 +3095,6 @@ class ExplorationAnalysis:
         print("• Uniformity: Are designs evenly spread or clustered together?")
         print()
         print("In sparse sampling, these matter more than absolute coverage!")
-
 
 
 if __name__ == "__main__":

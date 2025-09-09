@@ -302,5 +302,5 @@ if __name__ == "__main__":
 
 
 # tensorboard --logdir ./ppo_gripper_tensorboard/
-#  python -m pymunk_experiments.gripper2.discrete_control.RL.environment
+#  python -m pymunk_grasp.gripper2.discrete_control.RL.environment
 
