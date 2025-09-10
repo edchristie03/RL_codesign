@@ -51,7 +51,7 @@ shape_name, vertex = "Equi Triangle", [(-30, -30), (30, -30), (0, 30)]
 # Study Parameters
 TOTAL_DATASET_SIZE = 450  # Total designs to evaluate for the study
 TEST_SET_SIZE = 50  # Hold out for final testing
-SAMPLE_SIZES = [10, 20, 30, 40, 50, 75, 100, 150, 200, 300, 400]  # Sample sizes to test
+SAMPLE_SIZES = [10, 20, 30, 40, 50, 75, 100, 150, 200]#, 300, 400]  # Sample sizes to test
 N_RANDOM_SEEDS = 10  # Number of random seeds for each sample size
 VALIDATION_SPLIT = 0.2  # Validation split for early stopping
 MASTER_SEED = 42  # Master seed for reproducibility
@@ -888,8 +888,8 @@ class SampleSizeStudy:
             return None
 
         # Create ranking visualization
-        fig, ax = plt.subplots(1, 1, figsize=(10, 6))
-        fig.suptitle(f'Ranking Performance Analysis - Study {self.study_id}', fontsize=18)
+        fig, ax = plt.subplots(1, 1, figsize=(4, 4))
+        # fig.suptitle(f'Ranking Performance Analysis - Study {self.study_id}', fontsize=18)
 
         # Extract data for plotting
         sizes = [stat['sample_size'] for stat in ranking_stats]
@@ -901,14 +901,14 @@ class SampleSizeStudy:
         # Plot: Mean Spearman correlation vs Sample Size
         ax.errorbar(sizes, mean_spearmans, yerr=std_spearmans,
                     marker='o', capsize=5, color='blue')
-        ax.set_xlabel('Training Sample Size', fontsize=14)
-        ax.set_ylabel('Spearman Rank Correlation', fontsize=14)
-        ax.set_title('Mean Ranking Performance vs Sample Size', fontsize=16)
+        ax.set_xlabel('Training Sample Size', fontsize=12)
+        ax.set_ylabel('Spearman Rank Correlation', fontsize=12)
+        ax.set_title('Mean Ranking Performance\n vs Sample Size', fontsize=12,  fontweight='bold')
         ax.grid(True, alpha=0.3)
         ax.axhline(y=0.7, color='green', linestyle='--', alpha=0.7, label='Good Ranking (ρ=0.7)')
         ax.axhline(y=0.5, color='orange', linestyle='--', alpha=0.7, label='Moderate Ranking (ρ=0.5)')
         ax.legend(fontsize=12)
-        ax.set_ylim([-0.3, 1.05])
+        ax.set_ylim([0, 1.05])
         ax.tick_params(axis='both', which='major', labelsize=12)
 
         plt.tight_layout()
@@ -1016,6 +1016,34 @@ def get_dataset_from_surrogate_runs():
         for design in trained_designs_dict.keys():
             fitness = trained_designs_dict[design]['fitness']
             dataset.append((design, fitness))
+
+    return dataset
+
+def get_dataset_from_uniform_random():
+
+    dataset = []
+    random_path = f'../Random_Sampling/Experiments/Uniform'
+
+    for f in os.listdir(random_path):
+        if f.isdigit():
+            new_path = os.path.join(random_path, f)
+
+            final_path = os.path.join(new_path, 'results.pkl')
+
+            with open(final_path, 'rb') as f:
+                results_dict = pickle.load(f)
+
+            for key in results_dict.keys():
+
+                if key == 10:
+
+                    design = results_dict[key]['designs']
+                    fitness = results_dict[key]['fitnesses']
+
+                    for i in range(len(design)):
+                        design_i = design[i]
+                        fitness_i = fitness[i]
+                        dataset.append((design_i, fitness_i))
 
     return dataset
 
@@ -1273,7 +1301,7 @@ if __name__ == "__main__":
                 # 4: Plot fitness distribution
                 # 5: Pull dataset from surrogate runs then test sample sizes
                 # 6: Compare two studies
-
+                # 7: Pull dataset from uniform random sampling then test sample sizes
 
     if OPTION == 1:
         study_id = 1 #get_next_study_id()
@@ -1286,7 +1314,7 @@ if __name__ == "__main__":
         print(f"\nStudy {study_id} complete!")
 
     elif OPTION == 2:
-        study_id = get_next_study_id() - 1
+        study_id = get_next_study_id() - 2
         if study_id < 1:
             print("No studies found. Run a study first.")
         else:
@@ -1334,11 +1362,11 @@ if __name__ == "__main__":
         fitnesses = [int(fitness) for _, fitness in results]
 
         # Plot fitness distribution
-        plt.figure(figsize=(8, 5))
-        plt.hist(fitnesses, bins=30, color='skyblue', edgecolor='black', alpha=0.7)
-        plt.title(f'Fitness Distribution - Study {study_id}', fontsize=16)
-        plt.xlabel('Fitness', fontsize=14)
-        plt.ylabel('Number of Designs', fontsize=14)
+        plt.figure(figsize=(4, 4))  # smaller size so 3 fit in a row
+        plt.hist(fitnesses, bins=30, color='blue', edgecolor='black', alpha=0.7)
+        plt.title('Fitness Distribution', fontsize=12, fontweight='bold')  # smaller font
+        plt.xlabel('Fitness', fontsize=12)
+        plt.ylabel('Count', fontsize=12)
         plt.grid(axis='y', alpha=0.3)
         plt.tight_layout()
         plt.show()
@@ -1364,5 +1392,25 @@ if __name__ == "__main__":
     elif OPTION == 6:
 
         _, _ = load_and_analyse_two_studies('Reach2', 'Grasp1' )
+
+    elif OPTION == 7:
+
+        study_id = 5
+
+        study = SampleSizeStudy(study_id)
+        study.dataset = get_dataset_from_uniform_random()
+
+        print(f"Pulled {len(study.dataset)} design-fitness pairs from uniform random sampling")
+
+        dataset_path = f"Studies/{study_id}/data/{shape_name}_full_dataset.pkl"
+        to_train_path = f"Studies/{study_id}/data/{shape_name}_designs_to_train.pkl"
+        with open(dataset_path, 'wb') as f:
+            pickle.dump(study.dataset, f)
+        with open(to_train_path, 'wb') as f:
+            pickle.dump([], f)
+
+        print(f"Pulled {len(study.dataset)} design-fitness pairs from surrogate runs")
+
+        study.run_sample_size_study(study_id)
 
 
